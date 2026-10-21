@@ -106,3 +106,17 @@ Webbläsartesterna körs med `npm run test:e2e` efter `npx playwright install ch
 Q3 2026 är hämtat från den bifogade svenska rapporten, som finns i `public/reports/evo-q3-2026-swe-2026-10-23-final.pdf`. Belopp i rapportens kEUR-tabeller är omräknade till MEUR. EBITDA justerad för 12,097 MEUR engångskostnader hålls skild från rapporterad EBITDA; EBIT och periodens vinst inkluderar kostnaderna. Skatteåtaganden netto är 1 035,900 minus 624,597 MEUR. Utestående aktier den 30 september är 183 058 121 registrerade aktier minus 757 092 egna aktier.
 
 Omsättningsprognosens Q3-estimat 564,8 MEUR (Live 481,8 och RNG 83,0) finns i `revenueForecastHistory.js` med dokumentationsdatum, datatäckning och då visat intervall. Det är dokumenterat genom användarens skärmbilder den 23 oktober, inte en automatiskt tidsstämplad prognos före rapportpubliceringen. Jämförelsen hämtar utfall från rapportdata och räknar procentfel som `(estimat − utfall) / utfall`. Från Q4 2026 använder Live senaste tillgängliga rapportkvartalets intäkt per observerad spelare; äldre modellkontroller behåller tvåkvartalssnittet. RNG använder fortsatt medianen av de senaste fyra kvartalens tillväxt. Ändringen av Live är en aktuell kalibrering och har ännu inte validerats mot framtida utfall. Lägg till nya dokumenterade estimat i historiken utan att ändra tidigare värden.
+
+## Kontroller och publika informationssidor
+
+- `npm test` kör logik- och regressionstester.
+- `npm run lint` kontrollerar kodstilen och `npm run build` verifierar produktionsbygget.
+- Installera testwebbläsaren med `npx playwright install chromium` och kör `npm run test:e2e` för dator- och mobilflöden. Testerna startar en egen lokal server på port 3100 och använder simulerade API-svar för konto- och marknadsdata. Inga riktiga konton skapas och inga notifieringar skickas.
+
+Starta inte en annan Next-process i samma arbetskatalog samtidigt som webbläsartesterna; utvecklingsservern och bygget använder samma `.next`-katalog. Testutdata ligger i ignorerade `test-results/` och `playwright-report/`.
+
+De publika sidorna `/calendar`, `/methodology` och `/privacy` kräver ingen session. Kalendern underhålls i `src/app/data/financialCalendar.js` med länkar till officiella källor. Händelser utan bekräftat klockslag exporteras som heldagar; kända klockslag tolkas i `Europe/Stockholm`. Nedladdade kalenderfiler uppdateras inte automatiskt om ett datum ändras.
+
+Startsidan visar fasta exempelvärden som aldrig hämtas från den privata datainsamlingen. Kontojämförelsen använder samma historikgränser som åtkomstkontrollen. Favoritvyer sparas endast i aktuell webbläsare och ändrar inte vilka paneler kontot får öppna.
+
+Publik kontaktadress och standarddomän finns i `src/config/site.js`. Sätt `NEXT_PUBLIC_SITE_URL` till webbplatsens publika ursprung vid driftsättning så att metadata, robots och sitemap använder samma adress. Integritetstexten beskriver nuvarande lagring och måste uppdateras om leverantörer eller raderingsflöden ändras.
