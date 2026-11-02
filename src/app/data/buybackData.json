@@ -2126,5 +2126,45 @@
     "Snittkurs": 820.8063,
     "Dagsvolym": 0,
     "Procent_dagsvolym": 0
+  },
+  {
+    "Datum": "2026-10-26",
+    "Antal_aktier": 105000,
+    "Transaktionsvärde": 86382796.5,
+    "Snittkurs": 822.6933,
+    "Dagsvolym": 0,
+    "Procent_dagsvolym": 0
+  },
+  {
+    "Datum": "2026-10-27",
+    "Antal_aktier": 85000,
+    "Transaktionsvärde": 71348286,
+    "Snittkurs": 839.3916,
+    "Dagsvolym": 0,
+    "Procent_dagsvolym": 0
+  },
+  {
+    "Datum": "2026-10-28",
+    "Antal_aktier": 89509,
+    "Transaktionsvärde": 74293195.02,
+    "Snittkurs": 830.0081,
+    "Dagsvolym": 0,
+    "Procent_dagsvolym": 0
+  },
+  {
+    "Datum": "2026-10-29",
+    "Antal_aktier": 90000,
+    "Transaktionsvärde": 74480058,
+    "Snittkurs": 827.5562,
+    "Dagsvolym": 0,
+    "Procent_dagsvolym": 0
+  },
+  {
+    "Datum": "2026-10-30",
+    "Antal_aktier": 90000,
+    "Transaktionsvärde": 74542833,
+    "Snittkurs": 828.2537,
+    "Dagsvolym": 0,
+    "Procent_dagsvolym": 0
   }
 ]
