@@ -45,23 +45,23 @@ test("uses Evolution's reported treasury-share snapshot as the current holding",
   const latestBuybackDate = buybacks.at(-1).Datum;
   const snapshot = treasuryShareSnapshots.at(-1);
 
-  assert.deepEqual(snapshot, { date: "2026-11-20", shares: 4_072_255 });
+  assert.deepEqual(snapshot, { date: "2026-11-27", shares: 4_477_066 });
   assert.equal(latestBuybackDate, snapshot.date);
   assert.equal(calculateTreasuryShares({ buybackData: buybacks }), snapshot.shares);
   const bought = buybacks.filter((row) => row.Datum >= "2026-05-19")
     .reduce((sum, row) => sum + row.Antal_aktier, 0);
   assert.equal(bought - change.cancelledShares, snapshot.shares);
-  assert.equal(change.totalShares - snapshot.shares, 178_985_866);
+  assert.equal(change.totalShares - snapshot.shares, 178_581_055);
 });
 
 test("applies only post-snapshot transactions to Evolution's reported holding", () => {
   const afterSnapshot = [
     ...buybacks,
-    { Datum: "2026-11-23", Antal_aktier: 100, Transaktionsvärde: 80_000 },
-    { Datum: "2026-11-24", Antal_aktier: -50, Transaktionsvärde: 0 },
+    { Datum: "2026-11-30", Antal_aktier: 100, Transaktionsvärde: 80_000 },
+    { Datum: "2026-12-01", Antal_aktier: -50, Transaktionsvärde: 0 },
   ];
 
-  assert.equal(calculateTreasuryShares({ buybackData: afterSnapshot }), 4_072_305);
+  assert.equal(calculateTreasuryShares({ buybackData: afterSnapshot }), 4_477_116);
 });
 
 test("historical cancellations exclude the BTG treasury transfer", () => {
