@@ -109,22 +109,22 @@ test("latest Evolution buyback week updates the cumulative program total", () =>
   assert.equal(programRows.reduce((sum, row) => sum + row.Antal_aktier, 0), 8760702);
 });
 
-test("includes the verified 23–27 November 2026 buyback report", () => {
+test("includes the verified 30 November–4 December 2026 buyback report", () => {
   const current = readJson(new URL("../app/data/buybackData.json", import.meta.url));
-  const latestWeek = current.filter((row) => row.Datum >= "2026-11-23" && row.Datum <= "2026-11-27");
-  const programRows = current.filter((row) => row.Datum >= "2026-05-19" && row.Datum <= "2026-11-27");
+  const latestWeek = current.filter((row) => row.Datum >= "2026-11-30" && row.Datum <= "2026-12-04");
+  const programRows = current.filter((row) => row.Datum >= "2026-05-19" && row.Datum <= "2026-12-04");
 
   assert.deepEqual(latestWeek.map((row) => row.Datum), [
-    "2026-11-23",
-    "2026-11-24",
-    "2026-11-25",
-    "2026-11-26",
-    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
   ]);
-  assert.equal(latestWeek.reduce((sum, row) => sum + row.Antal_aktier, 0), 404_811);
+  assert.equal(latestWeek.reduce((sum, row) => sum + row.Antal_aktier, 0), 321_000);
   assert.equal(
     Math.round(latestWeek.reduce((sum, row) => sum + row.Transaktionsvärde, 0) * 100) / 100,
-    354_094_622.41,
+    283_274_646.8,
   );
-  assert.equal(programRows.reduce((sum, row) => sum + row.Antal_aktier, 0), 20_645_558);
+  assert.equal(programRows.reduce((sum, row) => sum + row.Antal_aktier, 0), 20_966_558);
 });
