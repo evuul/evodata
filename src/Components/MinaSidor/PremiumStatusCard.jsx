@@ -3,6 +3,7 @@
 // Shows the signed-in user's Premium payment and remaining access period.
 
 import WorkspacePremiumRounded from "@mui/icons-material/WorkspacePremiumRounded";
+import { useState } from "react";
 import { Box, Stack, Typography } from "@mui/material";
 import { buildPremiumStatus, formatPremiumDate } from "@/lib/premiumStatus";
 import { cardBase, text } from "./styles";
@@ -16,15 +17,16 @@ const Stat = ({ label, value, detail }) => (
 );
 
 export default function PremiumStatusCard({ user, locale, translate, preview = false }) {
+  const [now] = useState(() => Date.now());
   const previewUser = preview
     ? {
         isSubscriber: true,
         subscriberPaymentSek: 200,
-        subscriberStartedAt: new Date().toISOString(),
-        subscriberUntil: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString(),
+        subscriberStartedAt: new Date(now).toISOString(),
+        subscriberUntil: new Date(now + 180 * 24 * 60 * 60 * 1000).toISOString(),
       }
     : user;
-  const status = buildPremiumStatus(previewUser);
+  const status = buildPremiumStatus(previewUser, now);
   if (!status.paymentSek && !status.expiresAt) return null;
 
   const currency = (status.paymentSek ?? 0).toLocaleString(locale === "en" ? "en-US" : "sv-SE");

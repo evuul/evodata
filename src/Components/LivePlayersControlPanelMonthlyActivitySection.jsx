@@ -25,7 +25,7 @@ export default function LivePlayersControlPanelMonthlyActivitySection({
 }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const activeYears = Array.isArray(years) ? years.map(String) : [];
+  const activeYears = useMemo(() => Array.isArray(years) ? years.map(String) : [], [years]);
   const monthLabelKey = translate("monthSv", "monthEn");
   const latestComparison = useMemo(
     () => findLatestMonthlyComparison(chartData, activeYears),

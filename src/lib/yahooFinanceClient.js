@@ -1,16 +1,16 @@
-import yahooFinance, { ExtendedCookieJar } from "yahoo-finance2";
+// Shares a throttled Yahoo client across stock and volume requests.
+
+import YahooFinance from "yahoo-finance2";
 
 const g = globalThis;
 const MIN_YAHOO_GAP_MS = 1500;
 
-if (!g.__yahooFinanceClient) {
-  const cookieJar = new ExtendedCookieJar();
-  yahooFinance.setGlobalConfig({
-    cookieJar,
+if (!g.__yahooFinanceClient?.client) {
+  const client = new YahooFinance({
     queue: { concurrency: 1 },
   });
   g.__yahooFinanceClient = {
-    cookieJar,
+    client,
     lastRequestAt: 0,
   };
 }
@@ -27,4 +27,4 @@ export async function withYahooThrottle(fn) {
   return result;
 }
 
-export default yahooFinance;
+export default g.__yahooFinanceClient.client;

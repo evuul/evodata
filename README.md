@@ -101,8 +101,6 @@ FCFE diskonteras med avkastningskrav på eget kapital i EUR och omräknas med of
 
 Nya rapporter behöver komplett verifierat kassaflödes- och balansunderlag. Lokala beräkningsfält får bara komplettera API-data med samma period, omsättning, vinst och kassa; en ändrad rapportversion måste granskas. Saknas underlag visas datakontroll i stället för ett schablonvärde. Egna scenarier sparas under en versionsspecifik webbläsarnyckel så att äldre modellantaganden inte förs över automatiskt.
 
-Webbläsartesterna körs med `npm run test:e2e` efter `npx playwright install chromium`. De startar en egen lokal server på port 3100 och använder simulerade API-svar. Kör inte ett Next-bygge samtidigt i samma arbetskatalog.
-
 Q3 2026 är hämtat från den bifogade svenska rapporten, som finns i `public/reports/evo-q3-2026-swe-2026-10-23-final.pdf`. Belopp i rapportens kEUR-tabeller är omräknade till MEUR. EBITDA justerad för 12,097 MEUR engångskostnader hålls skild från rapporterad EBITDA; EBIT och periodens vinst inkluderar kostnaderna. Skatteåtaganden netto är 1 035,900 minus 624,597 MEUR. Utestående aktier den 30 september är 183 058 121 registrerade aktier minus 757 092 egna aktier.
 
 Omsättningsprognosens Q3-estimat 564,8 MEUR (Live 481,8 och RNG 83,0) finns i `revenueForecastHistory.js` med dokumentationsdatum, datatäckning och då visat intervall. Det är dokumenterat genom användarens skärmbilder den 23 oktober, inte en automatiskt tidsstämplad prognos före rapportpubliceringen. Jämförelsen hämtar utfall från rapportdata och räknar procentfel som `(estimat − utfall) / utfall`. Från Q4 2026 använder Live senaste tillgängliga rapportkvartalets intäkt per observerad spelare; äldre modellkontroller behåller tvåkvartalssnittet. RNG använder fortsatt medianen av de senaste fyra kvartalens tillväxt. Ändringen av Live är en aktuell kalibrering och har ännu inte validerats mot framtida utfall. Lägg till nya dokumenterade estimat i historiken utan att ändra tidigare värden.
@@ -111,9 +109,9 @@ Omsättningsprognosens Q3-estimat 564,8 MEUR (Live 481,8 och RNG 83,0) finns i `
 
 - `npm test` kör logik- och regressionstester.
 - `npm run lint` kontrollerar kodstilen och `npm run build` verifierar produktionsbygget.
-- Installera testwebbläsaren med `npx playwright install chromium` och kör `npm run test:e2e` för dator- och mobilflöden. Testerna startar en egen lokal server på port 3100 och använder simulerade API-svar för konto- och marknadsdata. Inga riktiga konton skapas och inga notifieringar skickas.
+- Installera testwebbläsaren med `npx playwright install chromium` och kör `npm run test:e2e` för dator- och mobilflöden. Testerna bygger appen och startar en lokal produktionsserver på port 3100 med simulerade API-svar för konto- och marknadsdata. Inga riktiga konton skapas och inga notifieringar skickas.
 
-Starta inte en annan Next-process i samma arbetskatalog samtidigt som webbläsartesterna; utvecklingsservern och bygget använder samma `.next`-katalog. Testutdata ligger i ignorerade `test-results/` och `playwright-report/`.
+Projektet använder Node 22, Next 16 och en gemensam instans av yahoo-finance2 v4. Starta inte en annan Next-process i samma arbetskatalog samtidigt som webbläsartesterna; testerna bygger i samma `.next`-katalog. Testutdata ligger i ignorerade `test-results/` och `playwright-report/`.
 
 De publika sidorna `/calendar`, `/methodology` och `/privacy` kräver ingen session. Kalendern underhålls i `src/app/data/financialCalendar.js` med länkar till officiella källor. Händelser utan bekräftat klockslag exporteras som heldagar; kända klockslag tolkas i `Europe/Stockholm`. Nedladdade kalenderfiler uppdateras inte automatiskt om ett datum ändras.
 

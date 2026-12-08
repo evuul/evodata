@@ -208,8 +208,8 @@ function DimensionScore({ label, score }) {
 export default function ValuationSignalCard({ translate, currentPrice, isUnlocked }) {
   const { rate: fxRate } = useFxRateContext();
   const { data: buybackMeta } = useBuybackData();
-  const reports = Array.isArray(financialReportsData?.financialReports) ? financialReportsData.financialReports : [];
-  const buybackData = Array.isArray(buybackMeta?.combined) ? buybackMeta.combined : [];
+  const reports = useMemo(() => Array.isArray(financialReportsData?.financialReports) ? financialReportsData.financialReports : [], []);
+  const buybackData = useMemo(() => Array.isArray(buybackMeta?.combined) ? buybackMeta.combined : [], [buybackMeta]);
   const latestSharesM = useMemo(() => {
     const adjusted = deriveCurrentOutstandingShares({ sharesData: amountOfShares, buybackData });
     if (Number.isFinite(adjusted?.shares) && adjusted.shares > 0) return adjusted.shares / 1_000_000;

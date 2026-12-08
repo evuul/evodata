@@ -1,5 +1,7 @@
 "use client";
 
+// Shows daily game payouts with a selectable chart and localized labels.
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Box,
@@ -99,28 +101,6 @@ const LiveTop3PayoutChart = ({ dayOptions = [], translate, locale, isLoading }) 
     });
   };
 
-  if (isLoading && !dayOptions.length) {
-    return <Skeleton variant="rounded" height={320} sx={{ backgroundColor: "rgba(15,23,42,0.55)" }} />;
-  }
-
-  if (!dayOptions.length) {
-    return (
-      <Card
-        sx={{
-          background: "rgba(15,23,42,0.55)",
-          border: "1px solid rgba(148,163,184,0.18)",
-          borderRadius: 3,
-        }}
-      >
-        <CardContent>
-          <Typography variant="body2" sx={{ color: "#e2e8f0" }}>
-            {translate("Inga vinster att visa ännu.", "No payouts available yet.")}
-          </Typography>
-        </CardContent>
-      </Card>
-    );
-  }
-
   const colorByDisplayName = useMemo(() => {
     const map = new Map();
     chartData.forEach((entry) => map.set(entry.displayName, entry.color));
@@ -148,6 +128,30 @@ const LiveTop3PayoutChart = ({ dayOptions = [], translate, locale, isLoading }) 
       },
     [colorByDisplayName]
   );
+
+
+  if (isLoading && !dayOptions.length) {
+    return <Skeleton variant="rounded" height={320} sx={{ backgroundColor: "rgba(15,23,42,0.55)" }} />;
+  }
+
+  if (!dayOptions.length) {
+    return (
+      <Card
+        sx={{
+          background: "rgba(15,23,42,0.55)",
+          border: "1px solid rgba(148,163,184,0.18)",
+          borderRadius: 3,
+        }}
+      >
+        <CardContent>
+          <Typography variant="body2" sx={{ color: "#e2e8f0" }}>
+            {translate("Inga vinster att visa ännu.", "No payouts available yet.")}
+          </Typography>
+        </CardContent>
+      </Card>
+    );
+  }
+
 
   return (
     <Card

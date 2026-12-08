@@ -1,4 +1,4 @@
-// Runs deterministic browser checks against a separate local Next development server.
+// Runs browser checks against a fresh production build on a separate local port.
 
 import { defineConfig, devices } from "@playwright/test";
 
@@ -19,7 +19,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["iPhone 13"], defaultBrowserType: "chromium", locale: "sv-SE" } },
   ],
   webServer: {
-    command: "npm run dev -- --hostname 127.0.0.1 --port 3100",
+    command: "npm run build && npm run start -- --hostname 127.0.0.1 --port 3100",
     url: "http://127.0.0.1:3100",
     reuseExistingServer: false,
     timeout: 120_000,

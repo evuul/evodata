@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+/.idea/
 
 # debug
 npm-debug.log*
@@ -42,6 +43,9 @@ next-env.d.ts
 
 # local backups
 /backups/
+
+# local browser sessions and probe reports
+/.local/
 
 # browser test output
 /test-results/

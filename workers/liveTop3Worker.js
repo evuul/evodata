@@ -1,5 +1,7 @@
 /// <reference types="@cloudflare/workers-types" />
 
+// Collects and stores the latest top-three game payout snapshot.
+
 const DEFAULT_CURRENT_KEY = "liveTop3:current";
 const DEFAULT_HISTORY_KEY = "liveTop3:history";
 const DEFAULT_HISTORY_LIMIT = 288; // ~24h at 5 min intervals
@@ -209,7 +211,7 @@ async function handleSync(env) {
   return snapshot;
 }
 
-export default {
+const liveTop3Worker = {
   async fetch(request, env) {
     if (request.method === "POST") {
       try {
@@ -230,3 +232,5 @@ export default {
     ctx.waitUntil(handleSync(env));
   },
 };
+
+export default liveTop3Worker;

@@ -76,6 +76,47 @@ const toSortedYearEntries = (records) =>
     .filter(Boolean)
     .sort((a, b) => a.year - b.year);
 
+function VoteBar({ id, votes, onVote }) {
+  const data = votes[id] ?? { up: 0, down: 0, userVote: null };
+  const voted = Boolean(data.userVote);
+  return (
+    <Box
+      sx={{
+        mt: 2.5,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 1.2,
+      }}
+    >
+      <Stack direction="row" spacing={1}>
+        <Chip
+          label={`👍 ${data.up ?? 0}`}
+          onClick={() => onVote(id, "up")}
+          clickable={!voted}
+          sx={{
+            cursor: voted ? "default" : "pointer",
+            backgroundColor: data.userVote === "up" ? "rgba(34,197,94,0.25)" : "rgba(148,163,184,0.12)",
+            color: data.userVote === "up" ? "#bbf7d0" : "#e2e8f0",
+            fontWeight: 600,
+          }}
+        />
+        <Chip
+          label={`👎 ${data.down ?? 0}`}
+          onClick={() => onVote(id, "down")}
+          clickable={!voted}
+          sx={{
+            cursor: voted ? "default" : "pointer",
+            backgroundColor: data.userVote === "down" ? "rgba(248,113,113,0.25)" : "rgba(148,163,184,0.12)",
+            color: data.userVote === "down" ? "#fecaca" : "#e2e8f0",
+            fontWeight: 600,
+          }}
+        />
+      </Stack>
+    </Box>
+  );
+}
+
 export default function ReportView({ financialReports }) {
   const { locale } = useLocale();
   const translate = useTranslate();
@@ -164,7 +205,7 @@ export default function ReportView({ financialReports }) {
   const summaryYear = yearSummary?.year != null ? String(yearSummary.year) : null;
   const commentaryDate = formatPublishDate(commentary?.publishedAt);
   const yearSummaryDate = formatPublishDate(yearSummary?.publishedAt);
-  const yearKpis = yearSummary?.kpis ?? [];
+  const yearKpis = useMemo(() => yearSummary?.kpis ?? [], [yearSummary]);
   const selectLocalizedValue = (svValue, enValue) => (locale === "en" ? enValue ?? svValue : svValue);
   const selectLocalizedList = (svValue, enValue) => {
     if (locale !== "en") return safeList(svValue);
@@ -340,46 +381,7 @@ export default function ReportView({ financialReports }) {
     }
   };
 
-  const VoteBar = ({ id }) => {
-    const data = votes[id] ?? { up: 0, down: 0, userVote: null };
-    const voted = Boolean(data.userVote);
-    return (
-      <Box
-        sx={{
-          mt: 2.5,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 1.2,
-        }}
-      >
-        <Stack direction="row" spacing={1}>
-          <Chip
-            label={`👍 ${data.up ?? 0}`}
-            onClick={() => handleVote(id, "up")}
-            clickable={!voted}
-            sx={{
-              cursor: voted ? "default" : "pointer",
-              backgroundColor: data.userVote === "up" ? "rgba(34,197,94,0.25)" : "rgba(148,163,184,0.12)",
-              color: data.userVote === "up" ? "#bbf7d0" : "#e2e8f0",
-              fontWeight: 600,
-            }}
-          />
-          <Chip
-            label={`👎 ${data.down ?? 0}`}
-            onClick={() => handleVote(id, "down")}
-            clickable={!voted}
-            sx={{
-              cursor: voted ? "default" : "pointer",
-              backgroundColor: data.userVote === "down" ? "rgba(248,113,113,0.25)" : "rgba(148,163,184,0.12)",
-              color: data.userVote === "down" ? "#fecaca" : "#e2e8f0",
-              fontWeight: 600,
-            }}
-          />
-        </Stack>
-      </Box>
-    );
-  };
+
 
   return (
     <Box
@@ -583,7 +585,7 @@ export default function ReportView({ financialReports }) {
                 </Stack>
               </Box>
 
-              {quarterVoteId ? <VoteBar id={quarterVoteId} /> : null}
+              {quarterVoteId ? <VoteBar id={quarterVoteId} votes={votes} onVote={handleVote} /> : null}
 
               {yearSummary ? (
                 <Box sx={{ mt: 3 }}>
@@ -695,7 +697,7 @@ export default function ReportView({ financialReports }) {
                         </Box>
                       ))}
                     </Stack>
-                    {yearVoteId ? <VoteBar id={yearVoteId} /> : null}
+                    {yearVoteId ? <VoteBar id={yearVoteId} votes={votes} onVote={handleVote} /> : null}
                   </Box>
                 </Box>
               ) : null}

@@ -51,7 +51,11 @@ test("language selection tolerates blocked local storage and works from the keyb
     Storage.prototype.getItem = () => { throw new DOMException("Storage blocked", "SecurityError"); };
     Storage.prototype.setItem = () => { throw new DOMException("Storage blocked", "SecurityError"); };
   });
-  await page.goto("/");
+  // Wait for hydration before sending a keyboard event to a server-rendered control.
+  await Promise.all([
+    page.waitForResponse((response) => new URL(response.url()).pathname === "/api/auth/session"),
+    page.goto("/"),
+  ]);
   const english = page.getByRole("button", { name: "EN", exact: true });
   await english.focus();
   await english.press("Space");

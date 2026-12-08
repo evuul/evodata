@@ -1,5 +1,7 @@
 "use client";
 
+// Charts portfolio value and dividends across recorded holding periods.
+
 import { useMemo, useState } from "react";
 import { Box, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -408,7 +410,6 @@ export default function HoldingsHistoryChart({ translate, profile, historicalDiv
                   >
                     {dividendsSeries.map((row, idx) => (
                       <Cell
-                        // eslint-disable-next-line react/no-array-index-key
                         key={`${row.year}-${idx}`}
                         fill={row?.isEstimate ? "url(#estimateBarPattern)" : "rgba(56,189,248,0.75)"}
                         stroke={row?.isEstimate ? "rgba(251,191,36,0.95)" : "rgba(125,211,252,0.9)"}
