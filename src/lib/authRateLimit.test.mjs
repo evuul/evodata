@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { checkAuthRateLimit, rateLimitResponseHeaders } from "./authRateLimit.js";
+import { checkAuthRateLimit, checkIpRateLimit, rateLimitResponseHeaders } from "./authRateLimit.js";
 
 const request = {
   headers: new Headers({ "x-forwarded-for": "203.0.113.8, 10.0.0.1" }),
@@ -44,4 +44,22 @@ test("allows requests within both windows", async () => {
     increment: async () => ({ count: 2, ttl: 30 }),
   });
   assert.deepEqual(result, { allowed: true, retryAfter: 0 });
+});
+
+test("limits one hashed IP without sharing a global account bucket", async () => {
+  const keys = [];
+  const result = await checkIpRateLimit({
+    request,
+    scope: "feedback",
+    limit: 8,
+    windowSeconds: 60,
+    increment: async (key) => {
+      keys.push(key);
+      return { count: 9, ttl: 25 };
+    },
+  });
+  assert.deepEqual(result, { allowed: false, retryAfter: 25 });
+  assert.equal(keys.length, 1);
+  assert.match(keys[0], /^auth:limit:feedback:ip:/);
+  assert.equal(keys[0].includes("203.0.113.8"), false);
 });

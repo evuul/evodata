@@ -3,6 +3,8 @@
 import { NextResponse } from "next/server";
 import { getJson } from "@/lib/authStore";
 import { createSupportTicket, getSupportUserTicketsKey, listSupportTicketsByIds } from "@/lib/supportStore";
+import { normalizeSupportTicketInput } from "@/lib/supportTicketValidation";
+import { readBoundedJson } from "@/lib/requestBody";
 import { getRequestSessionToken as getToken, resolveUserFromToken } from "@/lib/authSession";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +34,7 @@ export async function GET(request) {
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
 
   const email = String(resolved.user?.email || resolved.email || "").toLowerCase();
-  const ids = (await getJson(getSupportUserTicketsKey(email))) || [];
+  const ids = (await getJson(getSupportUserTicketsKey(email), { cache: false })) || [];
   const tickets = await listSupportTicketsByIds(ids, 50);
 
   return json({
@@ -49,16 +51,9 @@ export async function POST(request) {
   const resolved = await resolveUserFromToken(token);
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
 
-  let payload = null;
-  try {
-    payload = await request.json();
-  } catch {
-    payload = null;
-  }
-
-  const subject = String(payload?.subject || "").trim();
-  const message = String(payload?.message || "").trim();
-  if (subject.length < 3 || message.length < 5) {
+  const payload = await readBoundedJson(request);
+  const input = normalizeSupportTicketInput(payload);
+  if (!input) {
     return json({ error: "Invalid ticket." }, { status: 400 });
   }
 
@@ -67,8 +62,7 @@ export async function POST(request) {
     email: user.email,
     firstName: user.firstName,
     lastName: user.lastName,
-    subject,
-    message,
+    ...input,
   });
 
   return json({ ok: true, ticket: toSummary(ticket) });

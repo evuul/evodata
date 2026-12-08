@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { normalizeValuationCashFlow, readValuationBalance, valuationSourceUrls } from "./valuationFundamentals.js";
 import { computeFairValueInsights } from "./fairValueUtils.js";
+import { shareCapitalChanges, treasuryShareSnapshots } from "../app/data/shareCapital.js";
 
 const data = JSON.parse(
   readFileSync(new URL("../app/data/financialReports.json", import.meta.url), "utf8"),
@@ -76,7 +77,10 @@ test("the full valuation uses Q3 cash and avoids counting Q3 buybacks twice", ()
   assert.equal(result.dataQuality.status, "caution");
   assert.deepEqual(result.dataQuality.warnings, ["cash_below_reserve"]);
   assert.equal(result.buybackInfo.reportedShares, 182_301_029);
-  assert.equal(result.buybackInfo.currentShares, 181_151_494);
+  const latestTreasury = treasuryShareSnapshots.at(-1);
+  assert.equal(buybacks.at(-1).Datum, latestTreasury.date);
+  assert.equal(result.buybackInfo.currentShares, shareCapitalChanges.at(-1).totalShares - latestTreasury.shares);
+  assert.equal(result.buybackInfo.executedSharesAfterSnapshot, latestTreasury.shares - 757_092);
   assert.equal(result.scenarios.length, 4);
   assert.ok(result.scenarios.every((scenario) => Number.isFinite(scenario.impliedPriceSEK)));
 });

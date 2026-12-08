@@ -2,6 +2,8 @@
 
 import { NextResponse } from "next/server";
 import { getSupportTicket, updateSupportTicket } from "@/lib/supportStore";
+import { MAX_SUPPORT_MESSAGE_LENGTH } from "@/lib/supportTicketValidation";
+import { readBoundedJson } from "@/lib/requestBody";
 import { getRequestSessionToken as getToken, resolveUserFromToken } from "@/lib/authSession";
 
 export const dynamic = "force-dynamic";
@@ -39,19 +41,16 @@ export async function PUT(request, { params }) {
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
   if (!requireAdmin(resolved)) return json({ error: "Forbidden" }, { status: 403 });
 
-  let payload = null;
-  try {
-    payload = await request.json();
-  } catch {
-    payload = null;
-  }
+  const payload = await readBoundedJson(request);
 
   const id = params?.id;
   const action = String(payload?.action || "").trim();
 
   if (action === "reply") {
     const message = String(payload?.message || "").trim();
-    if (message.length < 3) return json({ error: "Invalid reply" }, { status: 400 });
+    if (message.length < 3 || message.length > MAX_SUPPORT_MESSAGE_LENGTH) {
+      return json({ error: "Invalid reply" }, { status: 400 });
+    }
     const next = await updateSupportTicket(id, {
       status: "answered",
       adminReply: {

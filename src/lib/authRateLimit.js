@@ -39,6 +39,14 @@ export function getClientIp(request) {
 
 const incrementMemoryCounter = async (key, windowSeconds) => {
   const now = Date.now();
+  if (memoryCounters.size >= 1000) {
+    for (const [storedKey, entry] of memoryCounters) {
+      if (entry.expiresAt <= now) memoryCounters.delete(storedKey);
+    }
+    while (memoryCounters.size >= 5000) {
+      memoryCounters.delete(memoryCounters.keys().next().value);
+    }
+  }
   const existing = memoryCounters.get(key);
   const entry = existing?.expiresAt > now
     ? { count: existing.count + 1, expiresAt: existing.expiresAt }
@@ -100,6 +108,24 @@ export async function checkAuthRateLimit({
   return {
     allowed: blocked.length === 0,
     retryAfter: blocked.length ? Math.max(...blocked.map((result) => result.ttl)) : 0,
+  };
+}
+
+export async function checkIpRateLimit({
+  request,
+  scope,
+  limit,
+  windowSeconds,
+  increment = process.env.NODE_ENV === "production" ? incrementDistributedCounter : incrementCounter,
+}) {
+  if (!scope || !Number.isSafeInteger(limit) || limit < 1 || !Number.isSafeInteger(windowSeconds) || windowSeconds < 1) {
+    throw new Error("Invalid IP rate-limit configuration");
+  }
+  const key = `auth:limit:${scope}:ip:${hashIdentifier(getClientIp(request))}`;
+  const result = await increment(key, windowSeconds);
+  return {
+    allowed: result.count <= limit,
+    retryAfter: result.count > limit ? Math.max(1, result.ttl) : 0,
   };
 }
 

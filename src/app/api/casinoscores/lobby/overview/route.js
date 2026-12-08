@@ -32,6 +32,7 @@ import {
   OVERVIEW_TTL_MS,
   getOverviewCache,
   getOverviewSeriesCache,
+  isPersistedOverviewFresh,
   setOverviewCache,
   setOverviewSeriesCache,
 } from "@/lib/lobbyOverviewCache";
@@ -430,8 +431,7 @@ export async function GET(req) {
         typeof snapshotMeta.staleAfter === "string"
           ? Date.parse(snapshotMeta.staleAfter)
           : Number.NaN;
-      const isFresh = Number.isFinite(staleAfterMs) ? staleAfterMs > Date.now() : true;
-      if (isFresh || !forceEffective) {
+      if (isPersistedOverviewFresh(storedSnapshot)) {
         const cachedAtMs =
           typeof snapshotMeta.cachedAt === "string"
             ? Date.parse(snapshotMeta.cachedAt)
@@ -446,7 +446,7 @@ export async function GET(req) {
           : new Date(Date.now() + refreshIntervalMs).toISOString();
         const composedSnapshotData = composeLobbyOverviewSnapshots(
           storedSnapshot.data,
-          recentSnapshot?.data,
+          isPersistedOverviewFresh(recentSnapshot) ? recentSnapshot.data : null,
           targetDays
         );
         const adjustedSnapshotData = withCorrectedDays(withExtendedStaticHistory(
@@ -464,10 +464,8 @@ export async function GET(req) {
           persisted: true,
           source:
             typeof snapshotMeta.source === "string" && snapshotMeta.source.length
-              ? `${snapshotMeta.source}${isFresh ? "" : "-stale-composite"}`
-              : isFresh
-                ? "snapshot"
-                : "snapshot-stale-composite",
+              ? snapshotMeta.source
+              : "snapshot",
         };
         setOverviewCache(overviewKey, adjustedSnapshotData, etag, baseMeta);
         const totalMs = Date.now() - t0;

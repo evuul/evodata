@@ -87,6 +87,8 @@ Tips för lokal analys:
 
 Skrivande synk- och diagnostik-endpoints kräver en bearer-token. Sätt `CRON_SECRET` som gemensam hemlighet, eller använd de mer avgränsade variablerna `BUYBACKS_SYNC_SECRET`, `SHORT_SYNC_SECRET` och `DEBUG_KV_SECRET`. Demokontot är avstängt om `DEMO_ACCOUNT_PASSWORD` saknas. Lägg aldrig dessa värden i repot.
 
+Feedback-API:t behöver `FEEDBACK_SLACK_WEBHOOK` eller både `RESEND_API_KEY` och `FEEDBACK_EMAIL_TO`. I produktion används Redis för IP-begränsning; utan Redis eller en fungerande leveranskanal returnerar API:t ett fel i stället för att bekräfta ett oskickat meddelande.
+
 ## Fair value-modell v3
 
 Fair value-modell v3 använder åtta sammanhängande kvartal för tillväxtjämförelsen och de senaste fyra för bolagets vinst- och kassaflödesbas. `valuationFundamentals.js` validerar rapportunderlaget, `valuationProjection.js` prognostiserar och diskonterar, och `fairValueUtils.js` sammanställer scenarierna. Marginalen påverkar både DCF och P/E. Bolagsvärdena delas med dagens utestående aktieantal; historisk EPS multipliceras inte med en återköpsfaktor.

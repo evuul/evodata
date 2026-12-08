@@ -28,7 +28,7 @@ export async function GET(request) {
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
   if (!requireAdmin(resolved)) return json({ error: "Forbidden" }, { status: 403 });
 
-  const ids = (await getJson(getSupportTicketsIndexKey())) || [];
+  const ids = (await getJson(getSupportTicketsIndexKey(), { cache: false })) || [];
   const tickets = await listSupportTicketsByIds(ids, 80);
 
   const rows = tickets

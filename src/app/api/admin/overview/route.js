@@ -36,7 +36,7 @@ export async function GET(request) {
   const [userIndex, activityIndex, ticketIndex, cost, unibetPilotHistory, playersSnapshot] = await Promise.all([
     getJson(getUserIndexKey()),
     getJson(ACTIVITY_INDEX_KEY),
-    getJson(getSupportTicketsIndexKey()),
+    getJson(getSupportTicketsIndexKey(), { cache: false }),
     Promise.resolve(getCostSnapshot(72)),
     getUnibetPilotHistory(288).catch(() => []),
     getLatestPlayersSnapshot().catch(() => null),

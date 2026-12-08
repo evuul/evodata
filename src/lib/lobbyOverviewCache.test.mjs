@@ -7,6 +7,7 @@ import {
   OVERVIEW_TTL_MS,
   getOverviewCache,
   getOverviewSeriesCache,
+  isPersistedOverviewFresh,
   setOverviewCache,
   setOverviewSeriesCache,
 } from "./lobbyOverviewCache.js";
@@ -30,4 +31,14 @@ test("keeps per-range series entries separate", () => {
 
   assert.deepEqual(getOverviewSeriesCache(slug, 7), [{ value: 7 }]);
   assert.deepEqual(getOverviewSeriesCache(slug, 30), [{ value: 30 }]);
+});
+
+test("rejects expired or undated persisted snapshots", () => {
+  const now = Date.parse("2026-12-08T12:00:00.000Z");
+  const snapshot = (staleAfter) => ({ data: { ok: true }, meta: { staleAfter } });
+  assert.equal(isPersistedOverviewFresh(snapshot("2026-12-08T12:00:01.000Z"), now), true);
+  assert.equal(isPersistedOverviewFresh(snapshot("2026-12-08T12:00:00.000Z"), now), false);
+  assert.equal(isPersistedOverviewFresh(snapshot("invalid"), now), false);
+  assert.equal(isPersistedOverviewFresh({ data: { ok: true } }, now), false);
+  assert.equal(isPersistedOverviewFresh(null, now), false);
 });

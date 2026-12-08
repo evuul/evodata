@@ -15,6 +15,12 @@ export const OVERVIEW_TTL_MS = (() => {
   return 6 * 60 * 60 * 1000;
 })();
 
+export function isPersistedOverviewFresh(snapshot, now = Date.now()) {
+  if (!snapshot?.data) return false;
+  const staleAfter = Date.parse(snapshot?.meta?.staleAfter || "");
+  return Number.isFinite(staleAfter) && staleAfter > now;
+}
+
 const SERIES_TTL_MS = Math.min(
   Math.max(5 * 60 * 1000, OVERVIEW_TTL_MS),
   6 * 60 * 60 * 1000

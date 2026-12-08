@@ -10,16 +10,14 @@ import { fetchOverviewSharedWithOptions } from "@/lib/csOverviewClient";
 import { fetchMonthlyLobbyActivity } from "@/lib/monthlyLobbyClient";
 import { useLocale, useTranslate } from "@/context/LocaleContext";
 import { isPrimaryAdminEmail } from "@/lib/adminAccess";
-import { normalizeLobbyTrendRows } from "@/lib/lobbyTrendEstimates";
 import { finiteNumberOrNull } from "@/lib/livePlayerSnapshot";
+import { PersistentCache } from "@/lib/persistentCache";
+import { normalizeLiveOverviewPayload } from "@/lib/liveOverviewPayload";
 import {
   getStockholmTodayYmd,
   formatDateTime,
   formatDateOnly,
   normalizeDailySeries,
-  normalizeTrendDelta,
-  normalizeTodayPeak,
-  normalizeLobbyAth,
   reconcileGamePeakWithLive,
   reconcileTodayPeak,
   computeTrendDiff,
@@ -53,61 +51,6 @@ const ASIA_GAME_KEYS = [
 const ASIA_GAME_KEY_SET = new Set(ASIA_GAME_KEYS);
 const ASIA_AGG_COLOR = "#fde047";
 const SHOW_YESTERDAY_PEAK_CARD = false;
-
-class PersistentCache {
-  constructor(prefix = "cache_v1_") {
-    this.prefix = prefix;
-  }
-  _key(key) {
-    return `${this.prefix}${key}`;
-  }
-  get(key) {
-    if (typeof window === "undefined") return null;
-    try {
-      const raw = localStorage.getItem(this._key(key));
-      if (!raw) return null;
-      const { value, exp } = JSON.parse(raw);
-      if (exp && Date.now() > exp) {
-        localStorage.removeItem(this._key(key));
-        return null;
-      }
-      return value;
-    } catch {
-      return null;
-    }
-  }
-  set(key, value, ttlMs) {
-    if (typeof window === "undefined") return;
-    try {
-      const exp = ttlMs ? Date.now() + ttlMs : undefined;
-      localStorage.setItem(this._key(key), JSON.stringify({ value, exp }));
-    } catch {
-      // ignore quota errors
-    }
-  }
-  cleanup() {
-    if (typeof window === "undefined") return;
-    try {
-      const now = Date.now();
-      const keys = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith(this.prefix)) keys.push(k);
-      }
-      for (const k of keys) {
-        const raw = localStorage.getItem(k);
-        try {
-          const { exp } = JSON.parse(raw);
-          if (exp && now > exp) localStorage.removeItem(k);
-        } catch {
-          localStorage.removeItem(k);
-        }
-      }
-    } catch {
-      // ignore cleanup failures
-    }
-  }
-}
 
 const overviewCache = new PersistentCache("overview_");
 const OVERVIEW_TTL = 2 * 60 * 1000;
@@ -219,6 +162,25 @@ export default function useLivePlayersControlPanelModel() {
     asiaTrackerDays
   );
 
+  const applyOverviewPayload = useCallback((payload) => {
+    setDailyTotals(payload.dailyTotals);
+    setSlugAverages(payload.slugAverages);
+    setSlugDetails(payload.slugDetails);
+    const entries = Array.isArray(payload.slugDailyEntries) ? payload.slugDailyEntries : [];
+    const map = new Map(entries.map(([slug, series]) => [slug, normalizeDailySeries(series)]));
+    setSlugDailyMap(map);
+    setTrendDelta(payload.trendDelta);
+    setTodayPeak(payload.todayPeak);
+    setYesterdayPeak(payload.yesterdayPeak);
+    setLobbyAth(payload.lobbyAth);
+    setGameTrendSlug((previous) => {
+      if (previous && map.has(previous)) return previous;
+      const first = map.keys().next();
+      return first.done ? previous : first.value;
+    });
+    setOverviewGeneratedAt(payload.generatedAt);
+  }, []);
+
   const fetchOverview = useCallback(async (range, options = {}) => {
     const force = Boolean(options?.force);
     const usesExtendedHistory = hasExtendedAccess && Number(range) > 180;
@@ -226,22 +188,7 @@ export default function useLivePlayersControlPanelModel() {
     const cached = force ? null : overviewCache.get(cacheKey);
     if (cached) {
       setOverviewError("");
-      setDailyTotals(cached.dailyTotals);
-      setSlugAverages(cached.slugAverages);
-      setSlugDetails(cached.slugDetails);
-      const cachedDailyEntries = Array.isArray(cached.slugDailyEntries) ? cached.slugDailyEntries : [];
-      const map = new Map(cachedDailyEntries.map(([slug, arr]) => [slug, normalizeDailySeries(arr)]));
-      setSlugDailyMap(map);
-      setTrendDelta(normalizeTrendDelta(cached.trendDelta));
-      setTodayPeak(normalizeTodayPeak(cached.todayPeak));
-      setYesterdayPeak(normalizeTodayPeak(cached.yesterdayPeak));
-      setLobbyAth(normalizeLobbyAth(cached.lobbyAth));
-      setGameTrendSlug((prev) => {
-        if (prev && map.has(prev)) return prev;
-        const first = map.keys().next();
-        return first.done ? prev : first.value;
-      });
-      setOverviewGeneratedAt(cached.generatedAt);
+      applyOverviewPayload(cached);
       return;
     }
 
@@ -253,97 +200,19 @@ export default function useLivePlayersControlPanelModel() {
         extendedAccess: usesExtendedHistory,
       });
 
-      const totals = normalizeLobbyTrendRows(json);
-
-      const averages = Array.isArray(json?.slugAverages)
-        ? json.slugAverages
-            .map((item) => ({ slug: item?.slug, avgPlayers: Number(item?.avgPlayers) }))
-            .filter((item) => typeof item.slug === "string" && Number.isFinite(item.avgPlayers))
-        : [];
-
-      const details = Array.isArray(json?.slugDetails)
-        ? json.slugDetails
-            .map((item) => {
-              if (!item || typeof item.slug !== "string") return null;
-              const latestValue = Number(item?.latest?.value);
-              const athValue = Number(item?.ath?.value);
-              return {
-                slug: item.slug,
-                latest:
-                  Number.isFinite(latestValue) && item?.latest?.at
-                    ? { value: Math.round(latestValue), at: item.latest.at }
-                    : Number.isFinite(latestValue)
-                    ? { value: Math.round(latestValue), at: null }
-                    : null,
-                ath:
-                  Number.isFinite(athValue) && item?.ath?.at
-                    ? { value: Math.round(athValue), at: item.ath.at }
-                    : Number.isFinite(athValue)
-                    ? { value: Math.round(athValue), at: null }
-                    : null,
-              };
-            })
-            .filter(Boolean)
-        : [];
-
-      const slugDailyEntries = Object.entries(json?.slugDaily ?? {}).map(([slug, series]) => [
-        slug,
-        normalizeDailySeries(series),
-      ]);
-      const trendInfo = normalizeTrendDelta(json?.trendDelta);
-      const todaysPeak = normalizeTodayPeak(json?.todayPeak);
-      const yesterdaysPeak = normalizeTodayPeak(json?.yesterdayPeak);
-      const overviewAth = normalizeLobbyAth(json?.ath);
-      const adjustedTotals = Array.isArray(json?.adjustedDailyTotals)
-        ? json.adjustedDailyTotals
-            .map((row) => ({ date: row?.date, avgPlayers: Number(row?.avgPlayers) }))
-            .filter((row) => row?.date && Number.isFinite(row?.avgPlayers))
-        : totals;
-      const rawTotals = Array.isArray(json?.rawDailyTotals)
-        ? json.rawDailyTotals
-            .map((row) => ({ date: row?.date, avgPlayers: Number(row?.avgPlayers) }))
-            .filter((row) => row?.date && Number.isFinite(row?.avgPlayers))
-        : totals;
-
-      const payload = {
-        dailyTotals: totals,
-        adjustedDailyTotals: adjustedTotals,
-        rawDailyTotals: rawTotals,
-        slugAverages: averages,
-        slugDetails: details,
-        slugDailyEntries,
-        trendDelta: trendInfo,
-        todayPeak: todaysPeak,
-        yesterdayPeak: yesterdaysPeak,
-        lobbyAth: overviewAth,
-        generatedAt: json?.generatedAt || null,
-      };
+      const payload = normalizeLiveOverviewPayload(json);
       if (!force) {
         overviewCache.set(cacheKey, payload, OVERVIEW_TTL);
       }
 
-      setDailyTotals(totals);
-      setSlugAverages(averages);
-      setSlugDetails(details);
-      const map = new Map(slugDailyEntries);
-      setSlugDailyMap(map);
-      setTrendDelta(trendInfo);
-      setTodayPeak(todaysPeak);
-      setYesterdayPeak(yesterdaysPeak);
-      setLobbyAth(overviewAth);
-      setGameTrendSlug((prev) => {
-        if (prev && map.has(prev)) return prev;
-        const first = map.keys().next();
-        return first.done ? prev : first.value;
-      });
-      setOverviewGeneratedAt(payload.generatedAt);
+      applyOverviewPayload(payload);
     } catch (error) {
       setOverviewError(error instanceof Error ? error.message : String(error));
     } finally {
       setOverviewLoading(false);
       overviewCache.cleanup();
     }
-  }, [hasExtendedAccess]);
+  }, [applyOverviewPayload, hasExtendedAccess]);
 
   useEffect(() => {
     fetchOverview(requiredOverviewDays);

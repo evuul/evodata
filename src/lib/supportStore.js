@@ -1,12 +1,14 @@
+// Stores support tickets and exposes their bounded indexes.
+
+import { randomUUID } from "node:crypto";
 import { getJson, setJson } from "@/lib/authStore";
+import { persistNewSupportTicket } from "./supportTicketPersistence.js";
 
 const normEmail = (email) => String(email || "").trim().toLowerCase();
 
 export const getSupportTicketKey = (id) => `support:ticket:${id}`;
 export const getSupportTicketsIndexKey = () => "support:tickets";
 export const getSupportUserTicketsKey = (email) => `support:user:${normEmail(email)}:tickets`;
-
-const capList = (arr, max) => (Array.isArray(arr) ? arr.slice(0, max) : []);
 
 export const createSupportTicket = async ({
   email,
@@ -18,7 +20,7 @@ export const createSupportTicket = async ({
   createdByEmail = "",
   createdByName = "",
 }) => {
-  const id = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const id = randomUUID();
   const now = new Date().toISOString();
   const safeCreatedBy = String(createdBy || "").toLowerCase() === "admin" ? "admin" : "user";
   const ticket = {
@@ -37,21 +39,18 @@ export const createSupportTicket = async ({
     updatedAt: now,
   };
 
-  await setJson(getSupportTicketKey(id), ticket);
-
-  const indexKey = getSupportTicketsIndexKey();
-  const userKey = getSupportUserTicketsKey(ticket.email);
-  const [index, userIndex] = await Promise.all([getJson(indexKey), getJson(userKey)]);
-  const nextIndex = capList([id, ...(Array.isArray(index) ? index : []).filter((x) => x !== id)], 500);
-  const nextUserIndex = capList([id, ...(Array.isArray(userIndex) ? userIndex : []).filter((x) => x !== id)], 200);
-  await Promise.all([setJson(indexKey, nextIndex), setJson(userKey, nextUserIndex)]);
+  await persistNewSupportTicket(ticket, {
+    ticket: getSupportTicketKey(id),
+    globalIndex: getSupportTicketsIndexKey(),
+    userIndex: getSupportUserTicketsKey(ticket.email),
+  });
 
   return ticket;
 };
 
 export const getSupportTicket = async (id) => {
   if (!id) return null;
-  return await getJson(getSupportTicketKey(id));
+  return await getJson(getSupportTicketKey(id), { cache: false });
 };
 
 export const updateSupportTicket = async (id, patch) => {
