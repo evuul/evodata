@@ -56,6 +56,7 @@ const ALL_GAMES = [
   { id: "turkce-lightning-rulet", label: "Türkçe Lightning Rulet", source: "unibet", unibetId: "turkce-lightning-rulet" },
   { id: "speed-auto-roulette", label: "Speed Auto Roulette", source: "unibet", unibetId: "speed-auto-roulette" },
   { id: "disco-balls", label: "Disco Balls", source: "unibet", unibetId: "disco-balls", dailyTrackingFrom: "2026-09-10" },
+  { id: "game-night", label: "Game Night", source: "unibet", unibetId: "game-night", dailyTrackingFrom: "2026-12-10" },
 ];
 
 export const GAMES = ALL_GAMES.filter((game) => game?.enabled !== false);
@@ -113,6 +114,7 @@ export const COLORS = {
   "turkce-lightning-rulet": "#EAB308",
   "speed-auto-roulette": "#38BDF8",
   "disco-balls": "#E879F9",
+  "game-night": "#A3E635",
 };
 
 /** Hur många som räknas som “Top N” i listor/header */
