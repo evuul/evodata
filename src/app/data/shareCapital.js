@@ -21,4 +21,5 @@ export const treasuryShareSnapshots = Object.freeze([
   Object.freeze({ date: "2026-11-20", shares: 4_072_255 }),
   Object.freeze({ date: "2026-11-27", shares: 4_477_066 }),
   Object.freeze({ date: "2026-12-04", shares: 4_798_066 }),
+  Object.freeze({ date: "2026-12-11", shares: 5_056_732 }),
 ]);
