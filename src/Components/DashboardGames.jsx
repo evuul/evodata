@@ -22,7 +22,11 @@ export default function DashboardGames({ games, locale, loading }) {
           {visible.length} {t("av", "of")} {games.length} · {t("Spelare", "Players")}
         </small>
       </div>
-      <ol className={s.gameList} id={id + "-list"}>
+      <ol
+        className={s.gameList}
+        id={id + "-list"}
+        style={{ "--games-per-column": Math.max(1, Math.ceil(visible.length / 2)) }}
+      >
         {visible.map((game, i) => (
           <li key={game.id}>
             <span className={s.rank} aria-hidden="true">

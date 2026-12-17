@@ -40,6 +40,7 @@ import ValuationModelDetails from './ValuationModelDetails';
 
 const currency0 = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 0 });
 const currency2 = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const number0 = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 0 });
 const number1 = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 1 });
 const number2 = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 });
 const CUSTOM_SCENARIO_STORAGE_KEY = 'evodata.valuation.custom-scenario.v3';
@@ -101,9 +102,9 @@ const formatSek2 = (value) => Number.isFinite(value) ? currency2.format(value) :
 
 function MetricCard({ label, value, helper, color = '#e2e8f0', sx = {}, testId }) {
   return (
-    <Box sx={{ ...panelSx, p: 2, height: '100%', ...sx }}>
+    <Box sx={{ ...panelSx, p: { xs: 1.25, sm: 2 }, height: '100%', ...sx }}>
       <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>{label}</Typography>
-      <Typography data-testid={testId} variant="h6" sx={{ color, fontWeight: 800, mt: 0.35 }}>{value}</Typography>
+      <Typography data-testid={testId} variant="h6" sx={{ color, fontWeight: 800, mt: 0.35, fontSize: { xs: 16, sm: 20 }, fontVariantNumeric: 'tabular-nums' }}>{value}</Typography>
       {helper && <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)', display: 'block', mt: 0.45 }}>{helper}</Typography>}
     </Box>
   );
@@ -140,8 +141,48 @@ function ScenarioCard({ scenario, selected, onSelect, translate }) {
         {selected && <Chip size="small" label={translate('Vald', 'Selected')} sx={{ height: 21, color: style.color, bgcolor: `${style.color}1c` }} />}
       </Stack>
       <Typography variant="h5" sx={{ color: '#f8fafc', fontWeight: 850, mt: 1.1 }}>{formatSek0(scenario.impliedPriceSEK)}</Typography>
-      <Typography variant="body2" sx={{ color: scenario.upsidePct >= 0 ? '#86efac' : '#fca5a5', fontWeight: 700, mt: 0.2 }}>{formatPercent(scenario.upsidePct)} {translate('mot kurs', 'vs price')}</Typography>
+      <Typography variant="body2" sx={{ color: scenario.upsidePct >= 0 ? '#86efac' : '#fca5a5', fontWeight: 700, mt: 1.2 }}>{formatPercent(scenario.upsidePct)} {translate('mot kurs', 'vs price')}</Typography>
       <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)', display: 'block', mt: 0.6 }}>{number2.format(scenario.pe)}x P/E · {number1.format(scenario.discountRate * 100)}% {translate('avkastningskrav', 'cost of equity')}</Typography>
+    </Box>
+  );
+}
+
+function SensitivityTable({ sensitivity, translate }) {
+  const title = translate('DCF-känslighet', 'DCF sensitivity');
+  return (
+    <Box sx={{ ...panelSx, p: { xs: 1.25, sm: 2 }, minWidth: 0 }}>
+      <Typography variant="subtitle1" sx={{ fontWeight: 750 }}>{title}</Typography>
+      <Typography variant="caption" sx={{ color: 'var(--sub)' }}>
+        {translate('Avkastningskrav i rader · terminal tillväxt i kolumner', 'Cost of equity in rows · terminal growth in columns')}
+      </Typography>
+      <Box component="table" aria-label={title} sx={{
+        width: '100%', mt: 1, fontSize: { xs: 12, sm: 14 }, textAlign: 'center',
+        '& th': { color: 'var(--sub)', fontWeight: 500 },
+        '& th, & td': { py: 1, borderRadius: '8px' },
+        '& td': { fontWeight: 700 },
+      }}>
+        <thead>
+          <tr>
+            <th scope="col">SEK</th>
+            {sensitivity.terminalGrowthRates.map((rate) => (
+              <th scope="col" key={rate}>{number1.format(rate * 100)}%</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {sensitivity.discountRates.map((rate, row) => (
+            <tr key={rate}>
+              <th scope="row">{number1.format(rate * 100)}%</th>
+              {sensitivity.values[row].map((value, column) => (
+                <Box component="td" key={sensitivity.terminalGrowthRates[column]}
+                  sx={{ bgcolor: row === 1 && column === 1 ? 'rgba(34,197,94,0.16)' : 'transparent' }}>
+                  {Number.isFinite(value) ? number0.format(value) : '–'}
+                </Box>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </Box>
     </Box>
   );
 }
@@ -151,7 +192,7 @@ function VerifiedBuybacksPanel({ buyback, translate }) {
   const snapshotDate = buyback?.cashSnapshotDate ?? buyback?.snapshotDate ?? '–';
 
   return (
-    <Box sx={{ ...panelSx, p: { xs: 1.7, sm: 2.2 }, minWidth: 0 }}>
+    <Box component="section" aria-label={translate('Verifierade återköp', 'Verified buybacks')} sx={{ ...panelSx, p: { xs: 1.25, sm: 2 }, minWidth: 0 }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
         <Box>
           <Typography variant="subtitle1" sx={{ color: '#f8fafc', fontWeight: 750 }}>
@@ -174,7 +215,9 @@ function VerifiedBuybacksPanel({ buyback, translate }) {
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))' },
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          '@container (min-width: 760px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' },
+          '@container (max-width: 350px)': { gridTemplateColumns: '1fr' },
           gap: 1,
           mt: 1.2,
         }}
@@ -215,7 +258,7 @@ function VerifiedBuybacksPanel({ buyback, translate }) {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' },
             gap: 1,
             mt: 0.8,
           }}
@@ -347,8 +390,8 @@ export default function LiveAiFairValue({ reports = [], buybackData = [], shares
   const scenarioOptions = fairValue.scenarios.map((scenario) => ({ ...scenario, style: SCENARIO_STYLE[scenario.id] ?? SCENARIO_STYLE.fair }));
 
   return (
-    <Box sx={{ width: '100%', background: 'var(--panel, #202938)', borderRadius: '24px', border: '1px solid rgba(148,163,184,0.18)', boxShadow: '0 28px 60px rgba(2,6,23,0.48)', px: { xs: 2, sm: 3, md: 3.6 }, py: { xs: 2.5, sm: 3.2 } }}>
-      <Stack spacing={{ xs: 2.2, sm: 2.8 }} sx={{ width: '100%', maxWidth: 1160, alignSelf: 'center', marginInline: 'auto' }}>
+    <Box sx={{ p: { xs: 1.25, sm: 2, md: 2.5 } }}>
+      <Stack spacing={2} sx={{ maxWidth: 1240, mx: 'auto' }}>
         <Stack spacing={1.1} alignItems="center" textAlign="center">
           <Stack direction="row" spacing={1} alignItems="center" justifyContent="center" flexWrap="wrap">
             <Typography variant={isMobile ? 'h5' : 'h4'} sx={{ color: '#f8fafc', fontWeight: 800 }}>{translate('Fair value-modell', 'Fair value model')}</Typography>
@@ -373,7 +416,7 @@ export default function LiveAiFairValue({ reports = [], buybackData = [], shares
               {scenarioOptions.map((scenario) => <ToggleButton key={scenario.id} value={scenario.id} sx={{ borderRadius: '999px !important', color: 'var(--sub, #cbd5e1)', bgcolor: 'var(--inset, #252d39)', textTransform: 'none', px: { xs: 1.8, sm: 3 }, '&.Mui-selected': { color: scenario.style.color, bgcolor: `${scenario.style.color}1f`, borderColor: `${scenario.style.color}66 !important` } }}>{translate(scenario.style.sv, scenario.style.en)}</ToggleButton>)}
             </ToggleButtonGroup>
 
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 2, width: '100%', maxWidth: 940, alignSelf: 'center', marginInline: 'auto' }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 2, width: '100%' }}>
               <Box>
                 <MetricCard label={translate('Aktuell kurs', 'Current price')} value={formatSek2(currentPriceSEK)} helper={translate(`Uppdaterad ${formatTime(priceUpdated) ?? '–'}`, `Updated ${formatTime(priceUpdated) ?? '–'}`)} />
               </Box>
@@ -402,28 +445,36 @@ export default function LiveAiFairValue({ reports = [], buybackData = [], shares
               />
             )}
 
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 1.5, width: '100%', maxWidth: 940, alignSelf: 'center', marginInline: 'auto' }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 1.5, width: '100%' }}>
               {scenarioOptions.map((scenario) => <ScenarioCard key={scenario.id} scenario={scenario} selected={scenario.id === scenarioId} onSelect={setScenarioId} translate={translate} />)}
             </Box>
 
-            <Box sx={{ ...panelSx, p: { xs: 1.7, sm: 2.2 }, width: '100%', maxWidth: 940, alignSelf: 'center', marginInline: 'auto', background: 'var(--inset, #252d39)' }}>
+            <Box sx={{ ...panelSx, p: { xs: 1.7, sm: 2.2 }, width: '100%', background: 'var(--inset, #252d39)' }}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }}>
                 <Box><Typography variant="subtitle1" sx={{ color: '#f8fafc', fontWeight: 750 }}>{translate('Värderingsbrygga', 'Valuation bridge')}</Typography><Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>{translate('Två metoder, ett tydligt sammanvägt värde', 'Two methods, one transparent blended value')}</Typography></Box>
                 <Typography variant="h6" sx={{ color: activeStyle.color, fontWeight: 800 }}>{selectedValueLabel}</Typography>
               </Stack>
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' }, gap: 1.5, mt: 0.2, maxWidth: 760, mx: 'auto' }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' }, gap: 1.5, mt: 1.2 }}>
                 <MetricCard testId="dcf-value" label="FCFE-DCF" value={formatSek0(activeScenario?.dcfValueSEK)} helper={`${number1.format(activeScenario?.discountRate * 100)}% ${translate('avkastningskrav', 'cost of equity')} · ${number1.format(activeScenario?.terminalGrowth * 100)}% terminal`} color="#a7f3d0" />
                 <MetricCard label="Forward P/E" value={formatSek0(activeScenario?.peValueSEK)} helper={`${number2.format(activeScenario?.pe)}x · EPS ${formatSek2(activeScenario?.fwdEpsSEK)} + ${translate('överskottskassa', 'excess cash')}`} color="#bae6fd" />
                 <MetricCard label={translate('Sammanvägt', 'Blended')} value={formatSek0(activeScenario?.impliedPriceSEK)} helper={translate('55% DCF · 45% P/E', '55% DCF · 45% P/E')} color={activeStyle.color} />
               </Box>
             </Box>
 
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 1.5, width: '100%', maxWidth: 940, alignSelf: 'center', marginInline: 'auto' }}>
-              <VerifiedBuybacksPanel buyback={buyback} translate={translate} />
-              <Box sx={{ ...panelSx, p: { xs: 1.7, sm: 2.2 }, minWidth: 0 }}><Typography variant="subtitle1" sx={{ color: '#f8fafc', fontWeight: 750 }}>{translate('DCF-känslighet', 'DCF sensitivity')}</Typography><Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>{translate('Avkastningskrav rader · terminal tillväxt kolumner', 'Cost of equity rows · terminal growth columns')}</Typography><Box sx={{ display: 'grid', gridTemplateColumns: '54px repeat(3, 1fr)', gap: 0.5, mt: 1.2 }}><Box />{activeScenario.sensitivity.terminalGrowthRates.map((rate) => <Typography key={rate} variant="caption" sx={{ textAlign: 'center', color: '#94a3b8' }}>{number1.format(rate * 100)}%</Typography>)}{activeScenario.sensitivity.discountRates.flatMap((rate, rowIndex) => [<Typography key={`r-${rate}`} variant="caption" sx={{ color: '#94a3b8', alignSelf: 'center' }}>{number1.format(rate * 100)}%</Typography>, ...activeScenario.sensitivity.values[rowIndex].map((value, columnIndex) => <Box key={`${rate}-${columnIndex}`} sx={{ py: 0.7, textAlign: 'center', borderRadius: '8px', bgcolor: rowIndex === 1 && columnIndex === 1 ? 'rgba(34,197,94,0.16)' : 'var(--inset, #252d39)' }}><Typography variant="caption" sx={{ color: '#e2e8f0', fontWeight: 700 }}>{formatSek0(value)}</Typography></Box>),])}</Box></Box>
+            <VerifiedBuybacksPanel buyback={buyback} translate={translate} />
+            <Box sx={{
+              display: 'grid',
+              gap: 1.5,
+              '@container (min-width: 800px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+            }}>
+              <SensitivityTable sensitivity={activeScenario.sensitivity} translate={translate} />
+              <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1.2 }}>
+                <MetricCard label="TTM EPS" value={formatSek2(fairValue.annualEpsTTMSEK)} />
+                <MetricCard label={translate('Normaliserad EPS', 'Normalized EPS')} value={formatSek2(fairValue.annualEpsNormSEK)} helper={translate('Justerad TTM-vinst / dagens aktier', 'Adjusted TTM earnings / current shares')} />
+                <MetricCard label={translate('FCFE/aktie', 'FCFE/share')} value={formatSek2(fairValue.ownerEarningsPerShareSEK)} helper={translate('TTM efter capex, leasing och justeringar', 'TTM after capex, leases and adjustments')} />
+                <MetricCard label={translate('Bas: omsättning', 'Base: revenue')} value={formatPercent(fairValue.revenueGrowth * 100)} helper="65% TTM · 35% senaste kvartal" />
+              </Box>
             </Box>
-
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 1.2, width: '100%', maxWidth: 940, alignSelf: 'center', marginInline: 'auto' }}><MetricCard label="TTM EPS" value={formatSek2(fairValue.annualEpsTTMSEK)} /><MetricCard label={translate('Normaliserad EPS', 'Normalized EPS')} value={formatSek2(fairValue.annualEpsNormSEK)} helper={translate('Justerad TTM-vinst / dagens aktier', 'Adjusted TTM earnings / current shares')} /><MetricCard label={translate('FCFE/aktie', 'FCFE/share')} value={formatSek2(fairValue.ownerEarningsPerShareSEK)} helper={translate('TTM efter capex, leasing och justeringar', 'TTM after capex, leases and adjustments')} /><MetricCard label={translate('Bas: omsättning', 'Base: revenue')} value={formatPercent(fairValue.revenueGrowth * 100)} helper="65% TTM · 35% senaste kvartal" /></Box>
             <ValuationModelDetails model={fairValue} scenario={activeScenario} translate={translate} />
           </>
         )}

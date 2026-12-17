@@ -2,6 +2,8 @@
 
 // Blankning-vy för short intelligence-dashboarden.
 
+import ShortChartHeader from "./ShortChartHeader";
+import ChartBlock from "./ChartBlock";
 import {
   Box,
   Chip,
@@ -41,97 +43,80 @@ export default function ShortIntellegenceBlankingSection({
 }) {
   return (
     <Box sx={{ display: "grid", minWidth: 0, gridTemplateColumns: "minmax(0,1fr)", gap: 1.25 }}>
-      <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
-        <Typography sx={{ fontSize: 13, color: "var(--sub)", mr: "auto" }}>
-          {translate(
-            "FI:s offentliga positioner rapporteras med fördröjning.",
-            "Public FI positions are reported with a delay.",
-          )}
-        </Typography>
-        {BLANKING_RANGES.map((value) => (
-          <Chip
-            key={value}
-            label={`${value}D`}
-            size="small"
-            aria-pressed={blankingRange === value}
-            onClick={() => setBlankingRange(value)}
-            sx={{
-              backgroundColor: blankingRange === value ? "rgba(96,165,250,0.35)" : "rgba(148,163,184,0.15)",
-              color: blankingRange === value ? "#f8fafc" : "rgba(226,232,240,0.75)",
-              cursor: "pointer",
-            }}
-          />
-        ))}
-      </Stack>
+      <ChartBlock label={translate("Blankningshistorik", "Short interest history")} sx={{ display: "grid", gap: 1, gridTemplateColumns: "minmax(0, 1fr)" }}>
+        <ShortChartHeader ranges={BLANKING_RANGES} selected={blankingRange} onChange={setBlankingRange}>
+          {translate("FI:s offentliga positioner rapporteras med fördröjning.", "Public FI positions are reported with a delay.")}
+        </ShortChartHeader>
 
-      <Box sx={{ height: isMobile ? 270 : "clamp(300px, 42vh, 500px)" }}>
-        {blankingSeries.length ? (
-          <Box
-            sx={{
-              width: "100%",
-              height: "100%",
-            }}
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={blankingSeries} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
-                <defs>
-                  <linearGradient id="blankingGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--sky)" stopOpacity={0.6} />
-                    <stop offset="95%" stopColor="var(--sky)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid stroke="rgba(148,163,184,0.15)" strokeDasharray="4 4" />
-                <XAxis
-                  dataKey="xLabel"
-                  tick={{
-                    fontSize: isMobile ? 10 : 12,
-                    fill: "var(--sub, #cbd5e1)",
-                  }}
-                  tickLine={false}
-                  axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
-                  interval={blankingAxisInterval}
-                  minTickGap={isMobile ? 14 : 16}
-                  height={isMobile ? 34 : 30}
-                />
-                <YAxis
-                  tick={{
-                    fontSize: isMobile ? 10 : 12,
-                    fill: "var(--sub, #cbd5e1)",
-                  }}
-                  tickLine={false}
-                  axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
-                  domain={blankingDomain}
-                  width={isMobile ? 45 : 56}
-                  tickFormatter={(value) => value.toLocaleString(undefined, { maximumFractionDigits: 2 }) + "%"}
-                />
-                <RechartsTooltip content={blankingTooltip} />
-                <Area
-                  type="linear"
-                  isAnimationActive={false}
-                  dataKey="percent"
-                  stroke="var(--sky)"
-                  strokeWidth={2.5}
-                  fill="url(#blankingGradient)"
-                  fillOpacity={1}
-                  dot={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </Box>
-        ) : (
-          <Box
-            sx={{
-              height: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "var(--sub, #cbd5e1)",
-            }}
-          >
-            <Typography>{translate("Ingen blankningshistorik att visa.", "No short history to display.")}</Typography>
-          </Box>
-        )}
-      </Box>
+        <Box sx={{ height: isMobile ? 270 : "clamp(300px, 42vh, 500px)" }}>
+          {blankingSeries.length ? (
+            <Box
+              sx={{
+                width: "100%",
+                height: "100%",
+              }}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={blankingSeries} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
+                  <defs>
+                    <linearGradient id="blankingGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--sky)" stopOpacity={0.6} />
+                      <stop offset="95%" stopColor="var(--sky)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid stroke="rgba(148,163,184,0.15)" strokeDasharray="4 4" />
+                  <XAxis
+                    dataKey="xLabel"
+                    tick={{
+                      fontSize: isMobile ? 10 : 12,
+                      fill: "var(--sub, #cbd5e1)",
+                    }}
+                    tickLine={false}
+                    axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
+                    interval={isMobile ? "preserveStartEnd" : blankingAxisInterval}
+                    minTickGap={isMobile ? 14 : 16}
+                    height={isMobile ? 34 : 30}
+                  />
+                  <YAxis
+                    tick={{
+                      fontSize: isMobile ? 10 : 12,
+                      fill: "var(--sub, #cbd5e1)",
+                    }}
+                    tickLine={false}
+                    axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
+                    domain={blankingDomain}
+                    width={isMobile ? 45 : 56}
+                    tickFormatter={(value) => value.toLocaleString(undefined, { maximumFractionDigits: 2 }) + "%"}
+                  />
+                  <RechartsTooltip content={blankingTooltip} />
+                  <Area
+                    type="linear"
+                    isAnimationActive={false}
+                    dataKey="percent"
+                    stroke="var(--sky)"
+                    strokeWidth={2.5}
+                    fill="url(#blankingGradient)"
+                    fillOpacity={1}
+                    dot={false}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </Box>
+          ) : (
+            <Box
+              sx={{
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "var(--sub, #cbd5e1)",
+              }}
+            >
+              <Typography>{translate("Ingen blankningshistorik att visa.", "No short history to display.")}</Typography>
+            </Box>
+          )}
+        </Box>
+      </ChartBlock>
 
       <Box
         sx={{

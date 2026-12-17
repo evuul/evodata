@@ -25,7 +25,7 @@ export default function ValuationModelDetails({ model, scenario, translate }) {
   ];
   const sources = model.dataQuality.sourceUrls ?? [];
   return (
-    <Box component="section" aria-label={translate('Modellens kassaflöde och terminalvärde', 'Model cash flow and terminal value')} sx={{ width: '100%', maxWidth: 940, mx: 'auto', p: { xs: 1.8, sm: 2.4 }, borderRadius: 3, border: '1px solid rgba(148,163,184,0.25)', bgcolor: 'var(--inset, #252d39)' }}>
+    <Box component="section" aria-label={translate('Modellens kassaflöde och terminalvärde', 'Model cash flow and terminal value')} sx={{ width: '100%', p: { xs: 1.8, sm: 2.4 }, borderRadius: 3, border: '1px solid rgba(148,163,184,0.25)', bgcolor: 'var(--inset, #252d39)' }}>
       <Typography component="h3" sx={{ color: '#f8fafc', fontSize: 18, fontWeight: 750 }}>{translate('Modellens kassaflöde och terminalvärde', 'Model cash flow and terminal value')}</Typography>
       <Typography data-testid="terminal-share" sx={{ color: '#c4b5fd', fontWeight: 750, my: 1.5 }}>
         {translate('Terminalvärdets andel av DCF:s rörelsevärde', 'Terminal share of DCF operating value')}: {number(breakdown.terminalSharePct)}%

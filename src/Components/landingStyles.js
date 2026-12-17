@@ -2,9 +2,9 @@
 
 export const colors = {
   border: "rgba(148, 163, 184, 0.18)",
-  surface: "var(--panel, #3b4655)",
+  surface: "var(--panel, #303b4a)",
   text: "#f8fafc",
-  muted: "var(--sub, #ccd5df)",
+  muted: "var(--sub, #cbd6e4)",
   cyan: "#82c1ff",
   amber: "#fbbf24",
 };

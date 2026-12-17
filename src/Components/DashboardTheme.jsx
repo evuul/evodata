@@ -10,9 +10,9 @@ import styles from "./Dashboard.module.css";
 const key = "evotracker_theme";
 
 export function useDashboardTheme() {
-  const [name, setName] = useState("slate");
+  const [name, setName] = useState("graphite");
   useEffect(() => {
-    if (readStoredString(key) === "graphite") setName("graphite");
+    if (readStoredString(key) === "slate") setName("slate");
   }, []);
   return {
     name,

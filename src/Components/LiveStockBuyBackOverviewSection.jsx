@@ -2,6 +2,7 @@
 
 // Overview block for the live buyback dashboard.
 
+import ChartBlock from "./ChartBlock";
 import { Box, Chip, CircularProgress, LinearProgress, Stack, Typography } from "@mui/material";
 import {
   ResponsiveContainer,
@@ -262,17 +263,7 @@ export default function LiveStockBuyBackOverviewSection({
           </Typography>
         </Box>
       ) : Array.isArray(complianceSeries) && complianceSeries.length > 0 && (
-        <Box
-          sx={{
-            mt: 2,
-            background: "var(--inset, #252d39)",
-            border: "1px solid rgba(148,163,184,0.18)",
-            borderRadius: { xs: "14px", md: "16px" },
-            mx: 0,
-            px: { xs: 1.3, sm: 3, md: 4 },
-            py: { xs: 2, md: 2.5 },
-          }}
-        >
+        <ChartBlock label={translate("Dagligt återköpsutrymme", "Daily buyback capacity")} sx={{ mt: 2, px: { xs: 1.3, sm: 3, md: 4 } }}>
           <Stack
             direction={{ xs: "column", md: "row" }}
             spacing={1.3}
@@ -428,7 +419,7 @@ export default function LiveStockBuyBackOverviewSection({
               )}
             </Typography>
           </Stack>
-        </Box>
+        </ChartBlock>
       )}
 
     </>

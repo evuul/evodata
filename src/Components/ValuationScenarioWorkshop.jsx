@@ -73,9 +73,6 @@ export default function ValuationScenarioWorkshop({ assumptions, limits, forecas
         ...panelSx,
         boxSizing: 'border-box',
         width: '100%',
-        maxWidth: 940,
-        alignSelf: 'center',
-        marginInline: 'auto',
         p: { xs: 1.8, sm: 2.4 },
       }}
     >
@@ -95,13 +92,13 @@ export default function ValuationScenarioWorkshop({ assumptions, limits, forecas
         </Button>
       </Stack>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(5, minmax(0, 1fr))' }, gap: { xs: 1.4, sm: 2 }, width: '100%', maxWidth: 880, mx: 'auto', mt: 2 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(5, minmax(0, 1fr))' }, gap: { xs: 1.4, sm: 2 }, width: '100%', mt: 2 }}>
         {CONTROL_CONFIG.map((config) => (
           <AssumptionControl key={config.key} config={config} assumptions={assumptions} limits={limits} onChange={onChange} translate={translate} />
         ))}
       </Box>
 
-      <Box sx={{ width: '100%', maxWidth: 880, mx: 'auto', mt: 2.2 }}>
+      <Box sx={{ width: '100%', mt: 2.2 }}>
         <Typography variant="subtitle2" sx={{ color: '#e2e8f0', fontWeight: 750 }}>{translate('Beräknat femårsutfall', 'Calculated five-year outcome')}</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(5, minmax(0, 1fr))' }, gap: 1, mt: 1 }}>
           {forecast.map((item) => (
