@@ -2,6 +2,7 @@
 
 // Full-width deep-dive view for the financial overview card.
 
+import ChartBlock from "./ChartBlock";
 import FinancialToolbar from "./FinancialToolbar";
 import { Box, Stack, Typography } from "@mui/material";
 import {
@@ -349,9 +350,13 @@ export default function FinancialOverviewCardWideSection({
       <FinancialToolbar metrics={metricToggleOptions} metric={[wideMetric,setWideMetric]}
         ranges={chartRangeOptions} range={[wideRange,setWideRange]}
         modes={viewToggleOptions} mode={[wideViewMode,setWideViewMode]} profit={profit} />
-      <Box sx={{ minWidth:0, height: embedded ? "auto" : {xs:265, sm:"clamp(290px, 43vh, 500px)"} }}>
-        {renderMetricChart()}
-      </Box>
+      {embedded ? renderMetricChart() : (
+        <ChartBlock label={translate("Finansiell utveckling", "Financial trends")}>
+          <Box sx={{ height: { xs: 265, sm: "clamp(290px, 43vh, 500px)" } }}>
+            {renderMetricChart()}
+          </Box>
+        </ChartBlock>
+      )}
 
             {wideMetric === "geo" && wideGeoSnapshot?.regions?.length ? (
               <Box sx={{ mt: { xs: 1.5, md: 2 } }}>

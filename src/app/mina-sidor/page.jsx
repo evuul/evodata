@@ -75,7 +75,7 @@ const PageFallback = () => (
       minHeight: "100vh",
       display: "grid",
       placeItems: "center",
-      background: "var(--bg, #22364d)",
+      background: "var(--bg, #172b42)",
     }}
   >
     <CircularProgress size={30} sx={{ color: "#7dd3fc" }} />

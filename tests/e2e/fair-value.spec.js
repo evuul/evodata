@@ -13,6 +13,26 @@ async function mockApis(page) {
   });
 }
 
+test("valuation panels align and buyback amounts fit their cards", async ({ page }) => {
+  await mockApis(page);
+  await page.goto("/?panel=fairvalue");
+  const buybacks = page.getByRole("region", { name: "Verifierade återköp" });
+  const cashFlow = page.getByRole("region", { name: "Modellens kassaflöde och terminalvärde" });
+  await expect(buybacks).toBeVisible();
+  await expect(cashFlow).toBeVisible();
+  const bounds = await buybacks.boundingBox();
+  const details = await cashFlow.boundingBox();
+  expect(details.x).toBeCloseTo(bounds.x, 0);
+  expect(details.width).toBeCloseTo(bounds.width, 0);
+  const amounts = buybacks.locator(".MuiTypography-h6");
+  await expect(amounts).toHaveCount(4);
+  for (const amount of await amounts.all()) {
+    expect(await amount.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 &&
+      el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1)).toBe(true);
+  }
+  await expect(page.getByRole("table", { name: "DCF-känslighet" }).getByRole("cell")).toHaveCount(9);
+});
+
 test("fair value margin controls update DCF and retain the versioned custom scenario", async ({ page }, testInfo) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));

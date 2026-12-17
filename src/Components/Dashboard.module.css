@@ -3,18 +3,18 @@
 .publicPage,
 .drawer,
 :global(body):has(.account) {
-  --inset: #303c4d;
-  --bg: #22364d;
-  --chrome: #1b2c40;
-  --panel: #3b4655;
-  --edge: #536070;
+  --inset: #242f3e;
+  --bg: #172b42;
+  --chrome: #14253a;
+  --panel: #303b4a;
+  --edge: #465568;
   --ink: #f8fafc;
-  --sub: #ccd5df;
-  --sky: #a5daff;
+  --sub: #cbd6e4;
+  --sky: #83d0ff;
   --sea: #91ebca;
   --gold: #ffda99;
-  --soft: #354c64;
-  --pill: #293d53;
+  --soft: #304966;
+  --pill: #20364e;
   --bar: 76px;
   background: var(--bg);
   color: var(--ink);
@@ -246,6 +246,20 @@
   box-shadow: 0 3px 8px #0f1d2b1a;
   min-width: 0;
   margin-top: 16px;
+}
+.dashboard[data-theme="slate"] :is(.card, .metrics, .detail) {
+  border-radius: 12px;
+  box-shadow: none;
+}
+.dashboard[data-theme="slate"] .metrics button:hover {
+  background: transparent;
+  color: var(--sky);
+}
+.dashboard[data-theme="slate"] .rank {
+  background: var(--inset);
+}
+.dashboard[data-theme="slate"] .card :global(.recharts-area-area) {
+  fill-opacity: 0.5;
 }
 .detail {
   min-width: 0;
@@ -725,7 +739,7 @@
   }
 }
 :global(body):has(.dashboard, .publicPage, .account) footer {
-  background-color: #1b2c40;
+  background-color: #14253a;
 }
 :global(body):has(.dashboard[data-theme="graphite"], .publicPage[data-theme="graphite"], .account[data-theme="graphite"]) footer {
   background-color: #171719;

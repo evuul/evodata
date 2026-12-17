@@ -289,13 +289,17 @@ test("dashboard themes persist, controls fit and history restores the selected p
   await expect(overview).toBeVisible();
   await expect(page.getByText("Börsvärde", { exact: true })).toBeVisible();
   await expect(page.getByText("Mest spelade just nu")).toBeVisible();
+  const gamesCard = page.getByRole("article").filter({ hasText: "Mest spelade just nu" });
+  await expect(gamesCard).toHaveCSS("background-color", "rgb(32, 32, 34)");
   await expect(page.getByText("Ingen historik för perioden")).toBeVisible();
   await expect(page.getByRole("button", { name: "30 d", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "7 d", exact: true }).click();
   await expect(page.getByRole("button", { name: "7 d", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Byt till grafit" }).click();
+  await page.getByRole("button", { name: "Byt till skifferblå" }).click();
   await page.reload();
-  await expect(page.getByRole("button", { name: "Byt till skifferblå" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Byt till grafit" })).toBeVisible();
+  await expect(gamesCard).toHaveCSS("background-color", "rgb(48, 59, 74)");
+  await expect(gamesCard).toHaveCSS("box-shadow", "none");
   await page.getByRole("button", { name: "Se detaljer" }).click();
   await expect(page).toHaveURL(/panel=buybacks/);
   await page.goBack();
@@ -338,8 +342,8 @@ test("overview ranks valid games, shows weighted buyback price and supports bloc
   await expect(ranking).not.toContainText("Funky Time");
   await expect(ranking.getByRole("progressbar")).toHaveCount(0);
   await expect(page.getByText("675 SEK", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Byt till grafit" }).click();
-  await expect(page.getByRole("button", { name: "Byt till skifferblå" })).toBeVisible();
+  await page.getByRole("button", { name: "Byt till skifferblå" }).click();
+  await expect(page.getByRole("button", { name: "Byt till grafit" })).toBeVisible();
   await page.getByRole("button", { name: /^Blankning / }).click();
   await expect(page).toHaveURL(/panel=short/);
 });
@@ -412,7 +416,7 @@ test("financial controls keep charts and summary cards inside the dashboard", as
   await mockApis(page, { signedIn: true });
   await page.goto("/?panel=financial");
   const detail = page.locator('[data-panel="financial"]');
-  const chart = detail.locator(".recharts-surface").first();
+  const chart = detail.getByRole("region", { name: "Finansiell utveckling" }).locator(".recharts-surface").first();
   await expect(chart).toBeVisible();
   const annual = detail.getByRole("button", { name: "Helår" });
   await annual.click();
@@ -432,18 +436,20 @@ test("financial controls keep charts and summary cards inside the dashboard", as
 
 test("short interest keeps the graph near the top and distinct percentage ticks in dark mode", async ({ page }) => {
   await mockApis(page, { signedIn: true });
-  await page.addInitScript(() => localStorage.setItem("evotracker_theme", "graphite"));
   const items = Array.from({ length: 30 }, (_, i) => ({
     date: new Date(Date.now() - (30 - i) * 86400000).toISOString().slice(0, 10),
     percent: 4.3 - i / 100,
   }));
   await page.route("**/api/short/history*", (route) => route.fulfill({ json: { items } }));
   await page.route("**/api/short/activity?days=30", (route) =>
-    route.fulfill({ json: { ok: true, items: [], aggregateShare: 9.7 } }),
+    route.fulfill({ json: { ok: true, items: items.map(({ date }, i) => ({ date, volumeShares: 500000 + i * 50000, shortShareOfVolumePercent: i })), aggregateShare: 9.7 } }),
   );
   await page.goto("/?panel=short");
   const panel = page.locator('[data-panel="short"]');
-  const chart = panel.locator(".recharts-surface").first();
+  const history = panel.getByRole("region", { name: "Blankningshistorik" });
+  await expect(history).toHaveCSS("background-color", "rgb(41, 41, 44)");
+  await expect(history.getByText("Beräknad exponering")).toHaveCount(0);
+  const chart = history.locator(".recharts-surface").first();
   await expect(chart).toBeVisible();
   expect((await chart.boundingBox()).y).toBeLessThan(590);
   const ticks = chart.locator(".recharts-yAxis .recharts-cartesian-axis-tick-value");
@@ -453,10 +459,20 @@ test("short interest keeps the graph near the top and distinct percentage ticks 
   await expect(panel.getByText(/Blankares andel 30D/)).toBeVisible();
   await expect(panel.getByText("Senaste FI-blankning", { exact: true })).toHaveCount(1);
   await expect(panel.getByText("Beräknad exponering").locator("..")).toHaveCSS("background-color", "rgb(41, 41, 44)");
-  const week = panel.getByRole("button", { name: "7D" });
+  const week = history.getByRole("button", { name: "7D" });
   await week.click();
   await expect(week).toHaveAttribute("aria-pressed", "true");
   await panel.getByRole("button", { name: "Handel & andelar" }).click();
+  const trading = panel.getByRole("region", { name: "Handel och andelar" });
+  await expect(trading).toHaveCSS("background-color", "rgb(41, 41, 44)");
+  await expect(trading.locator(".recharts-surface").first()).toBeVisible();
+  const positions = await trading.getByRole("button").evaluateAll((buttons) =>
+    buttons.map((button) => button.getBoundingClientRect().top));
+  expect(new Set(positions).size).toBe(1);
+  const dates = trading.locator(".recharts-xAxis .recharts-cartesian-axis-tick-value");
+  await expect(dates.first()).toBeVisible();
+  expect(await dates.evaluateAll((ticks) => ticks.every((tick, i) =>
+    i === 0 || tick.getBoundingClientRect().left >= ticks[i - 1].getBoundingClientRect().right))).toBe(true);
   expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
 
@@ -468,7 +484,6 @@ test("every account section retains the dashboard palette and fits the viewport"
   await page.goto("/mina-sidor");
   const nav = page.getByRole("navigation", { name: "Sektioner på Mina sidor" });
   await expect(nav).toBeVisible();
-  await page.getByRole("button", { name: "Byt till grafit" }).click();
   await expect(page.locator('[data-theme="graphite"]')).toHaveCSS("background-color", "rgb(16, 16, 17)");
   for (const [view, label] of Object.entries({
     oversikt: "Översikt",
@@ -496,7 +511,7 @@ test("every account section retains the dashboard palette and fits the viewport"
   }
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Byt till skifferblå" }).click();
-  await expect(page.locator('[data-theme="slate"]')).toHaveCSS("background-color", "rgb(34, 54, 77)");
+  await expect(page.locator('[data-theme="slate"]')).toHaveCSS("background-color", "rgb(23, 43, 66)");
 });
 
 for (const role of ["isAdmin", "isFounder", "isSubscriber"]) {
