@@ -24,7 +24,7 @@ const inputSx = {
   "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(148,163,184,0.35)" },
 };
 
-const inputLabelSx = { color: "rgba(226,232,240,0.7)" };
+const inputLabelSx = { color: "var(--sub)" };
 
 export function AccountSettingsDialog({
   open,
@@ -149,7 +149,7 @@ export function AccountSettingsDialog({
       maxWidth="sm"
       PaperProps={{
         sx: {
-          background: "rgba(15,23,42,0.96)",
+          background: "var(--panel)",
           border: "1px solid rgba(148,163,184,0.2)",
         },
       }}
@@ -162,15 +162,16 @@ export function AccountSettingsDialog({
           <Tabs
             value={tab}
             onChange={(_, value) => setTab(value)}
+            variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile
             textColor="inherit"
-            TabIndicatorProps={{ style: { backgroundColor: "rgba(56,189,248,0.9)" } }}
+            TabIndicatorProps={{ style: { backgroundColor: "var(--sky)" } }}
             sx={{
               "& .MuiTab-root": {
-                color: "rgba(226,232,240,0.75)",
+                color: "var(--sub)",
                 textTransform: "none",
                 fontWeight: 700,
               },
-              "& .Mui-selected": { color: "#e0f2fe!important" },
+              "& .Mui-selected": { color: "var(--sky)!important" },
             }}
           >
             <Tab value="profile" label={translate("Profil", "Profile")} />
@@ -284,7 +285,7 @@ export function AccountSettingsDialog({
                   "This permanently deletes your account. To confirm: enter your password and your email address."
                 )}
               </Alert>
-              <Typography sx={{ color: "rgba(226,232,240,0.75)", fontSize: "0.9rem" }}>
+              <Typography sx={{ color: "var(--sub)", fontSize: "0.9rem" }}>
                 {translate("Bekräftelse kräver exakt e-post:", "Confirmation requires exact email:")}{" "}
                 <strong>{email || "—"}</strong>
               </Typography>

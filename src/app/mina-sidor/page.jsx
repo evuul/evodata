@@ -2,6 +2,9 @@
 
 // Renders the authenticated portfolio dashboard and coordinates its feature sections.
 
+import { useDashboardTheme } from "@/Components/DashboardTheme";
+import styles from "@/Components/Dashboard.module.css";
+import { canViewExtendedLobby } from "@/lib/subscriberAccess";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Box, Button, CircularProgress, Divider, Stack, Typography } from "@mui/material";
@@ -21,7 +24,7 @@ import UpcomingCalendarHighlights from "@/Components/MinaSidor/UpcomingCalendarH
 import SupportCallout from "@/Components/SupportCallout";
 import PremiumStatusCard from "@/Components/MinaSidor/PremiumStatusCard";
 import DeferredSection from "@/Components/DeferredSection";
-import { pageShell, sectionDivider, sectionHeader, sectionRule, statusColors } from "@/Components/MinaSidor/styles";
+import { sectionDivider, sectionHeader, sectionRule, statusColors } from "@/Components/MinaSidor/styles";
 
 import dividendData from "@/app/data/dividendData.json";
 import financialCalendarEvents from "@/app/data/financialCalendar";
@@ -54,7 +57,7 @@ const AdminSupportInboxDialog = dynamic(() =>
 const NotificationCenterCard = dynamic(() => import("@/app/mina-sidor/components/NotificationCenterCard"));
 const ExtendedLobbyPanel = dynamic(() => import("@/Components/ExtendedLobbyPanel"), { loading: SectionLoader });
 
-const contentWrapSx = { width: "100%", maxWidth: 1500, mx: "auto" };
+const contentWrapSx = { width: "100%", maxWidth: 1280, mx: "auto" };
 
 const SectionHeading = ({ children }) => (
   <Box sx={contentWrapSx}>
@@ -72,7 +75,7 @@ const PageFallback = () => (
       minHeight: "100vh",
       display: "grid",
       placeItems: "center",
-      background: "#0b1220",
+      background: "var(--bg, #22364d)",
     }}
   >
     <CircularProgress size={30} sx={{ color: "#7dd3fc" }} />
@@ -88,6 +91,7 @@ export default function MinaSidorPage() {
 }
 
 function MinaSidorContent() {
+  const theme = useDashboardTheme();
   const translate = useTranslate();
   const { locale } = useLocale();
   const router = useRouter();
@@ -365,7 +369,7 @@ function MinaSidorContent() {
     router.push("/");
   };
 
-  const hasExtendedLobbyAccess = Boolean(effectiveIsAdmin || isSubscriber || isFounder);
+  const hasExtendedLobbyAccess = canViewExtendedLobby(user);
   const activeView = normalizeMinaSidorView(searchParams.get("vy"), {
     isAdmin: effectiveIsAdmin,
     hasExtendedAccess: hasExtendedLobbyAccess,
@@ -389,27 +393,12 @@ function MinaSidorContent() {
   const dashboardTodayYmd = getStockholmTodayYmd();
 
   return (
-    <Box
-      sx={{
-        width: "100%",
-        py: 0,
-        px: 0,
-        minHeight: "100vh",
-        background: "#0b1220",
-      }}
-    >
-      <Box
-        sx={{
-          ...pageShell,
-          p: { xs: 2.5, md: 4 },
-          width: "100%",
-          borderRadius: 0,
-          minHeight: "100vh",
-        }}
-      >
-        <Stack spacing={{ xs: 2, md: 4 }} alignItems="center">
+    <Box className={styles.account} data-theme={theme.name}>
+      <Box sx={{ px: { xs: 1.5, sm: 3, md: 4 }, py: { xs: 1.25, md: 2 } }}>
+        <Stack spacing={{ xs: 1.5, md: 2 }} alignItems="center">
           <Box sx={contentWrapSx}>
             <MinaSidorHeader
+              theme={theme}
               translate={translate}
               totalLivePlayers={totalLivePlayers}
               livePlayersMeta={livePlayersMeta}
@@ -486,16 +475,6 @@ function MinaSidorContent() {
 
           </Box>
 
-          <Box sx={contentWrapSx}>
-            <UpcomingCalendarHighlights
-              events={financialCalendarEvents}
-              todayYmd={dashboardTodayYmd}
-              locale={locale}
-              translate={translate}
-            />
-          </Box>
-
-          <Box sx={contentWrapSx}>
             <MinaSidorSectionNav
               activeView={activeView}
               isAdmin={effectiveIsAdmin}
@@ -503,14 +482,13 @@ function MinaSidorContent() {
               onChange={handleViewChange}
               translate={translate}
             />
-          </Box>
+
 
           {error ? <Typography sx={{ color: statusColors.warning, fontWeight: 600 }}>{error}</Typography> : null}
 
-          <Box id="mina-sidor-view-content" sx={{ ...contentWrapSx, scrollMarginTop: "92px" }}>
+          <Box id="mina-sidor-view-content" data-view={activeView} sx={{ ...contentWrapSx, scrollMarginTop: "92px" }}>
             {activeView === "oversikt" ? (
-              <Stack spacing={{ xs: 2, md: 4 }}>
-                <PremiumStatusCard user={user} locale={locale} translate={translate} />
+              <Stack spacing={{ xs: 1.5, md: 2 }}>
                 <PortfolioHeroCard
                   translate={translate}
                   totalValue={totalValue}
@@ -532,12 +510,14 @@ function MinaSidorContent() {
                   totalValue={totalValue}
                   dividendsReceived={dividendsReceivedSafe}
                 />
+                <UpcomingCalendarHighlights events={financialCalendarEvents} todayYmd={dashboardTodayYmd} locale={locale} translate={translate} />
+                <PremiumStatusCard user={user} locale={locale} translate={translate} />
                 {isTraderMode ? <TraderPnlRow translate={translate} pnl={traderPnl} /> : null}
               </Stack>
             ) : null}
 
             {activeView === "transaktioner" ? (
-              <Stack spacing={{ xs: 2, md: 4 }}>
+              <Stack spacing={{ xs: 1.5, md: 2 }}>
                 <SectionHeading>{translate("Transaktioner & historik", "Transactions & history")}</SectionHeading>
                 <DeferredSection minHeight={280}>
                   <PortfolioTimelineCard
@@ -565,7 +545,7 @@ function MinaSidorContent() {
             ) : null}
 
             {activeView === "utdelning" ? (
-              <Stack spacing={{ xs: 2, md: 4 }}>
+              <Stack spacing={{ xs: 1.5, md: 2 }}>
                 <SectionHeading>{translate("Utdelning", "Dividends")}</SectionHeading>
                 <DeferredSection minHeight={320}>
                   <DividendCenterCard
@@ -583,7 +563,7 @@ function MinaSidorContent() {
             ) : null}
 
             {activeView === "agande" ? (
-              <Stack spacing={{ xs: 2, md: 4 }}>
+              <Stack spacing={{ xs: 1.5, md: 2 }}>
                 <SectionHeading>{translate("Återköp & ditt ägande", "Buybacks & your ownership")}</SectionHeading>
                 <OwnershipCards
                   translate={translate}
@@ -597,7 +577,7 @@ function MinaSidorContent() {
             ) : null}
 
             {activeView === "verktyg" ? (
-              <Stack spacing={{ xs: 2, md: 4 }}>
+              <Stack spacing={{ xs: 1.5, md: 2 }}>
                 <SectionHeading>{translate("Köpsimulator", "Purchase simulator")}</SectionHeading>
                 <DeferredSection minHeight={300}>
                   <BuyImpactSimulatorCard
@@ -620,14 +600,14 @@ function MinaSidorContent() {
             ) : null}
 
             {activeView === "extended" && hasExtendedLobbyAccess ? (
-              <Stack spacing={{ xs: 2, md: 4 }}>
+              <Stack spacing={{ xs: 1.5, md: 2 }}>
                 <SectionHeading>{translate("Extended lobby", "Extended lobby")}</SectionHeading>
-                <ExtendedLobbyPanel accessGranted embedded />
+                <ExtendedLobbyPanel embedded />
               </Stack>
             ) : null}
 
             {activeView === "admin" && effectiveIsAdmin ? (
-              <Stack spacing={{ xs: 2, md: 4 }}>
+              <Stack spacing={{ xs: 1.5, md: 2 }}>
                 <SectionHeading>{translate("Admin", "Admin")}</SectionHeading>
                 <PremiumStatusCard user={user} locale={locale} translate={translate} preview />
                 <AdminPanel

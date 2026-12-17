@@ -1,6 +1,7 @@
 "use client";
 
 // Dashboard summaries share the same live values and shortcuts as the detail views.
+import GameLabel from "./GameLabel";
 import { FiArrowUpRight } from "react-icons/fi";
 import DashboardGames from "./DashboardGames";
 import { buybackMetrics } from "@/lib/dashboardOverview";
@@ -112,7 +113,7 @@ export default function LiveHeaderOverviewSection({ model: m }) {
           {games.map((game, i) => (
             <div className={s.row} key={game.id}>
               <span className={s.rank}>{i + 1}</span>
-              {game.label}
+              <GameLabel id={game.id}>{game.label}</GameLabel>
               <b>{game.players.toLocaleString(locale)}</b>
             </div>
           ))}

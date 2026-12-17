@@ -1,4 +1,5 @@
 
+// Handles password changes.
 import {
     Dialog,
     DialogTitle,
@@ -29,7 +30,7 @@ export function PasswordDialog({
             maxWidth="xs"
             PaperProps={{
                 sx: {
-                    background: "rgba(15,23,42,0.96)",
+                    background: "var(--panel)",
                     border: "1px solid rgba(148,163,184,0.2)",
                 },
             }}
@@ -51,7 +52,7 @@ export function PasswordDialog({
                             "& .MuiInputBase-input": { color: "#f8fafc" },
                             "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(148,163,184,0.35)" },
                         }}
-                        InputLabelProps={{ sx: { color: "rgba(226,232,240,0.7)" } }}
+                        InputLabelProps={{ sx: { color: "var(--sub)" } }}
                     />
                     <TextField
                         type="password"
@@ -63,7 +64,7 @@ export function PasswordDialog({
                             "& .MuiInputBase-input": { color: "#f8fafc" },
                             "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(148,163,184,0.35)" },
                         }}
-                        InputLabelProps={{ sx: { color: "rgba(226,232,240,0.7)" } }}
+                        InputLabelProps={{ sx: { color: "var(--sub)" } }}
                     />
                     <TextField
                         type="password"
@@ -75,13 +76,13 @@ export function PasswordDialog({
                             "& .MuiInputBase-input": { color: "#f8fafc" },
                             "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(148,163,184,0.35)" },
                         }}
-                        InputLabelProps={{ sx: { color: "rgba(226,232,240,0.7)" } }}
+                        InputLabelProps={{ sx: { color: "var(--sub)" } }}
                     />
                     <Stack direction="row" spacing={1} justifyContent="flex-end">
                         <Button
                             variant="text"
                             onClick={onClose}
-                            sx={{ color: "rgba(226,232,240,0.75)", textTransform: "none" }}
+                            sx={{ color: "var(--sub)", textTransform: "none" }}
                         >
                             {translate("Stäng", "Close")}
                         </Button>

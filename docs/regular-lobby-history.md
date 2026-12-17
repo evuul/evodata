@@ -29,3 +29,19 @@ För publicering används samma kommando med `node --env-file=<vald miljöfil>` 
 Verifiering: `npm test` och `npm run build`. Sätt `LOBBY_DAILY_TEST_REDIS_URL` till en separat Redis-instans på localhost för tester av atomär publicering och samtidiga skrivningar. Dessa tester får inte köras mot produktionsdatabasen.
 
 Den 9 september 2026 fylls i lobbytrenden med ett uttryckligen godkänt estimat: snittet av de uppmätta dygnsvärdena den 8 och 10 september. `estimatedDates`, punktens `estimated` och `dailyQuality` anger ursprung och grann-datum. Grafen märker värdet som uppskattat. Rådata, spelsnitt och täckningsstatus ändras inte av estimatet. Det räknas om från grann-dagarna och ersätts av uppmätt data om dagen senare blir komplett.
+
+## Rekonstruktion av korta luckor i spelargraferna
+
+Efter att vanliga korrigeringar och cache har lästs lägger `recoverLobbyTrends` till markerade punkter i lobby- och spelgraferna. Värden med komplett eller partiell mätning har företräde. Råserier, CSV, prognosunderlag och dygnsrapporter får inga nya estimat. ETag räknas om för det kompletterade svaret.
+
+- För 20 november samt 4, 15 och 16 december 2026 används verifierade tiominutersvärden per spel ur timarkivet. Högsta giltiga värde från de två källorna räknas en gång per intervall. Vid minst 130 av 144 intervall används spelets observerade snitt.
+- Vid lägre täckning jämförs samma lokala klockslag på de tre närmaste kompletta likadana veckodagarna inom fyra veckor. Ett saknat intervall får medianen om minst två jämförelser finns. Minst 130 intervall måste täckas efter komplettering. Om alla bevarade mätningar är noll används det observerade nollsnittet och dagen märks som uppskattad vid låg täckning. Inga värden skapas för spel helt utan observationer.
+- För 21–24 februari, 25–26 april och 5 september 2026 används samma veckodag en vecka före och efter. Båda dagarna måste ha värden för de ursprungliga spelen. Septemberdagar med godkända grannestimat kan även visa respektive spels grannsnitt.
+- För 8 juli–24 september 2025 saknas tillräckligt jämförelseunderlag. Den luckan lämnas öppen.
+
+För att återskapa arkivunderlaget används en lokal katalog med `live.json` (översiktens `dailyQuality`) och en fil per datum, `YYYY-MM-DD.json`, med `points` från `cs:hourly:candidates:v1:day:YYYY-MM-DD`. Varje punkt är en avkodad rad med spel-id, tid i millisekunder, antal spelare, källa och verifieringsflagga. Ta med jämförelsedagarna. Skriptet läser bara lokala filer och skriver aggregerade snitt och täckning till standardutmatningen för granskning.
+
+```sh
+node scripts/recoverLobbyGaps.mjs /path/to/archive 2026-11-20 2026-12-04 2026-12-15 2026-12-16 > /tmp/review-lobby-days.js
+diff -u src/app/data/recoveredLobbyDays.js /tmp/review-lobby-days.js
+```

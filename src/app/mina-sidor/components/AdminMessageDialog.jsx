@@ -26,7 +26,7 @@ export default function AdminMessageDialog({
             maxWidth="sm"
             PaperProps={{
                 sx: {
-                    background: "rgba(15,23,42,0.96)",
+                    background: "var(--panel)",
                     border: "1px solid rgba(148,163,184,0.2)",
                 },
             }}
@@ -36,7 +36,7 @@ export default function AdminMessageDialog({
             </DialogTitle>
             <DialogContent sx={{ pt: 1 }}>
                 <Stack spacing={1.2}>
-                    <Typography sx={{ color: "rgba(226,232,240,0.78)", fontSize: "0.88rem" }}>
+                    <Typography sx={{ color: "var(--sub)", fontSize: "0.88rem" }}>
                         {translate("Mottagare (måste vara registrerad användare)", "Recipient (must be a registered user)")}: {adminPmRecipient?.email || "—"}
                     </Typography>
                     <TextField
@@ -44,11 +44,11 @@ export default function AdminMessageDialog({
                         value={adminPmToEmail || ""}
                         onChange={(e) => setAdminPmToEmail?.(e.target.value)}
                         fullWidth
-                        InputLabelProps={{ sx: { color: "rgba(226,232,240,0.75)" } }}
+                        InputLabelProps={{ sx: { color: "var(--sub)" } }}
                         InputProps={{ sx: { color: "#f8fafc" } }}
                         sx={{
                             "& .MuiOutlinedInput-root": {
-                                backgroundColor: "rgba(2,6,23,0.15)",
+                                backgroundColor: "var(--inset)",
                                 borderRadius: "12px",
                                 "& fieldset": { borderColor: "rgba(148,163,184,0.25)" },
                                 "&:hover fieldset": { borderColor: "rgba(148,163,184,0.4)" },
@@ -61,11 +61,11 @@ export default function AdminMessageDialog({
                         value={adminPmSubject}
                         onChange={(e) => setAdminPmSubject?.(e.target.value)}
                         fullWidth
-                        InputLabelProps={{ sx: { color: "rgba(226,232,240,0.75)" } }}
+                        InputLabelProps={{ sx: { color: "var(--sub)" } }}
                         InputProps={{ sx: { color: "#f8fafc" } }}
                         sx={{
                             "& .MuiOutlinedInput-root": {
-                                backgroundColor: "rgba(2,6,23,0.15)",
+                                backgroundColor: "var(--inset)",
                                 borderRadius: "12px",
                                 "& fieldset": { borderColor: "rgba(148,163,184,0.25)" },
                                 "&:hover fieldset": { borderColor: "rgba(148,163,184,0.4)" },
@@ -80,11 +80,11 @@ export default function AdminMessageDialog({
                         fullWidth
                         multiline
                         minRows={5}
-                        InputLabelProps={{ sx: { color: "rgba(226,232,240,0.75)" } }}
+                        InputLabelProps={{ sx: { color: "var(--sub)" } }}
                         InputProps={{ sx: { color: "#f8fafc" } }}
                         sx={{
                             "& .MuiOutlinedInput-root": {
-                                backgroundColor: "rgba(2,6,23,0.15)",
+                                backgroundColor: "var(--inset)",
                                 borderRadius: "12px",
                                 "& fieldset": { borderColor: "rgba(148,163,184,0.25)" },
                                 "&:hover fieldset": { borderColor: "rgba(148,163,184,0.4)" },

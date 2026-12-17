@@ -6,8 +6,6 @@ import { Box, Chip, CircularProgress, LinearProgress, Stack, Typography } from "
 import {
   ResponsiveContainer,
   ComposedChart,
-  AreaChart,
-  Area,
   Bar,
   Line,
   XAxis,
@@ -35,13 +33,8 @@ export default function LiveStockBuyBackOverviewSection({
   fmtEuroMillions,
   loading,
   error,
-  chartData,
-  overviewXAxisInterval,
-  overviewXAxisTickFormatter,
-  viewMode,
-  fmtThousands,
+  weeklyDetails,
   weekNow,
-  weekPrev,
   weekDeltaShares,
   weekDeltaSharesPct,
   avgDaily,
@@ -64,22 +57,6 @@ export default function LiveStockBuyBackOverviewSection({
       ? recentMeasuredComplianceRows.reduce((sum, row) => sum + Number(row.utilizationPct), 0) / recentMeasuredComplianceRows.length
       : null;
   const complianceXAxisInterval = Math.max(Math.ceil((complianceSeries?.length || 0) / (isMobile ? 5 : 10)) - 1, 0);
-  const weekDirection = Number.isFinite(weekDeltaShares) && weekDeltaShares !== 0 ? (weekDeltaShares > 0 ? "up" : "down") : "flat";
-  const weekDeltaTone = weekDirection === "up" ? "#34d399" : weekDirection === "down" ? "#f87171" : "#cbd5e1";
-  const weekRangeLabel =
-    weekNow?.periodStart && weekNow?.periodEnd
-      ? translate(
-          `Senaste vecka: ${weekNow.periodStart.toLocaleDateString("sv-SE")}–${weekNow.periodEnd.toLocaleDateString("sv-SE")}`,
-          `Last week: ${weekNow.periodStart.toLocaleDateString("sv-SE")}–${weekNow.periodEnd.toLocaleDateString("sv-SE")}`
-        )
-      : null;
-  const prevWeekLabel =
-    weekPrev?.periodStart && weekPrev?.periodEnd
-      ? translate(
-          `Föregående vecka: ${weekPrev.periodStart.toLocaleDateString("sv-SE")}–${weekPrev.periodEnd.toLocaleDateString("sv-SE")}`,
-          `Previous week: ${weekPrev.periodStart.toLocaleDateString("sv-SE")}–${weekPrev.periodEnd.toLocaleDateString("sv-SE")}`
-        )
-      : null;
   const weekDeltaLabel =
     Number.isFinite(weekDeltaShares) && Number.isFinite(weekDeltaSharesPct)
       ? translate(
@@ -104,6 +81,8 @@ export default function LiveStockBuyBackOverviewSection({
             `If the pace holds: about ${fmtNum(est.daysToCompletion)} trading days left.`
           )
         : null;
+  if (loading) return <CircularProgress size={22} aria-label={translate("Laddar återköp", "Loading buybacks")} />;
+  if (error) return <Typography role="alert" sx={{ color: "#fecaca" }}>{error}</Typography>;
   return (
     <>
       {Number.isFinite(buybackBudgetSek) && (
@@ -199,6 +178,7 @@ export default function LiveStockBuyBackOverviewSection({
               <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", mt: 0.8, fontWeight: 600 }}>
                 {avgDailyLabel}
               </Typography>
+              {weeklyDetails}
             </Box>
 
             <Box
@@ -451,93 +431,6 @@ export default function LiveStockBuyBackOverviewSection({
         </Box>
       )}
 
-      <Box
-        sx={{
-          mt: 2,
-          background: "var(--inset, #252d39)",
-          border: "1px solid rgba(148,163,184,0.18)",
-          borderRadius: { xs: "14px", md: "16px" },
-          mx: 0,
-          px: { xs: 1, sm: 3, md: 4 },
-          py: { xs: 2, md: 2.5 },
-          height: isMobile ? 240 : 280,
-          overflow: "visible",
-        }}
-      >
-        {loading ? (
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", gap: 1 }}>
-            <CircularProgress size={20} sx={{ color: "#38bdf8" }} />
-            <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
-              {translate("Laddar tidslinje…", "Loading timeline…")}
-            </Typography>
-          </Box>
-        ) : error ? (
-          <Typography sx={{ color: "#fecaca" }}>
-            {translate("Fel", "Error")}: {error}
-          </Typography>
-        ) : chartData.length ? (
-          <Box
-            sx={{
-              width: { xs: "calc(100% + 16px)", sm: "100%" },
-              mx: { xs: -1, sm: 0, md: 0 },
-            }}
-          >
-            <ResponsiveContainer width="100%" height={isMobile ? 220 : 250}>
-              <AreaChart data={chartData} margin={{ top: 8, right: isMobile ? 0 : 8, left: isMobile ? 0 : 8, bottom: 8 }}>
-                <defs>
-                  <linearGradient id="bbGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.6} />
-                    <stop offset="95%" stopColor="#0f172a" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid stroke="rgba(148,163,184,0.15)" strokeDasharray="4 4" />
-                <XAxis
-                  dataKey="x"
-                  tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }}
-                  tickLine={false}
-                  axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
-                  height={isMobile ? 36 : viewMode === "daily" ? 42 : 30}
-                  interval={overviewXAxisInterval}
-                  minTickGap={isMobile ? 18 : viewMode === "daily" ? 14 : 8}
-                  angle={isMobile ? 0 : viewMode === "daily" ? -30 : 0}
-                  textAnchor={isMobile ? "middle" : viewMode === "daily" ? "end" : "middle"}
-                  tickFormatter={overviewXAxisTickFormatter}
-                />
-                <YAxis
-                  tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }}
-                  tickLine={false}
-                  axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
-                  width={isMobile ? 40 : 60}
-                  tickFormatter={(v) => {
-                    if (!Number.isFinite(v)) return "–";
-                    if (isMobile) {
-                      if (Math.abs(v) >= 1_000_000) return `${(v / 1_000_000).toLocaleString("sv-SE", { maximumFractionDigits: 1 })}M`;
-                      if (Math.abs(v) >= 1_000) return `${(v / 1_000).toLocaleString("sv-SE", { maximumFractionDigits: 1 })}k`;
-                      return Number(v).toLocaleString("sv-SE");
-                    }
-                    return `${fmtThousands(v, 1)} k`;
-                  }}
-                />
-                <RechartsTooltip
-                  contentStyle={{ background: "var(--inset, #252d39)", border: "1px solid rgba(96,165,250,0.25)", borderRadius: 12, color: "#f8fafc" }}
-                  formatter={(v) => [
-                    translate(`${fmtThousands(v, 1)} k aktier`, `${fmtThousands(v, 1)} k shares`),
-                    translate("Återköp", "Buybacks"),
-                  ]}
-                />
-                <Area type="monotone" dataKey="sharesK" stroke="#38bdf8" strokeWidth={2.5} fill="url(#bbGradient)" fillOpacity={1} dot={false} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </Box>
-        ) : (
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "var(--sub, #cbd5e1)" }}>
-            {translate(
-              `Inga rader i nya mandatet ännu. Historik finns i övriga flikar från ${FORECAST_CAPITAL_UPDATE_DATE}.`,
-              `No rows in the new mandate yet. Historical data is available in the other tabs from ${FORECAST_CAPITAL_UPDATE_DATE}.`
-            )}
-          </Box>
-        )}
-      </Box>
     </>
   );
 }

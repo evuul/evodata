@@ -24,7 +24,7 @@ import {
   buildNiceYAxisConfig,
   formatBuybackAxisTick,
 } from "./buybacks/utils";
-import { toLabel, fmtEuroMillions, fmtNum, fmtPercent, fmtCurrency, fmtThousands } from "./buybackDisplay";
+import { fmtEuroMillions, fmtNum, fmtPercent, fmtCurrency } from "./buybackDisplay";
 import useBuybackCompliance from "./useBuybackCompliance";
 import useBuybackOwnership from "./useBuybackOwnership";
 import { Box, Stack, Typography, Chip } from "@mui/material";
@@ -52,7 +52,6 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) 
 
   const [subView, setSubView] = useState('overview');
   const [viewMode, setViewMode] = useState('weekly');
-  const [showWeeklyEstimate, setShowWeeklyEstimate] = useState(false);
 
   const {
     data: buybackResponse,
@@ -144,35 +143,10 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) 
     return { absolute, percent, shares, averagePrice, invested: value };
   }, [historicalTotals, currentSharePrice]);
 
-  const chartData = useMemo(() => {
-    let base = [];
-    if (viewMode === 'daily') base = buildDaily(currentMandateData);
-    else if (viewMode === 'weekly') base = buildWeekly(currentMandateData);
-    else if (viewMode === 'monthly') base = buildMonthly(currentMandateData);
-    else base = buildYearly(currentMandateData);
-    return base
-      .map((row) => ({ x: toLabel(row.Datum), sharesK: (row.Antal_aktier || 0) / 1_000 }))
-      .filter((r) => Number.isFinite(r.sharesK));
-  }, [viewMode, currentMandateData]);
   const {
     complianceLoading, complianceError, complianceSummary, weeklyBuybackEstimate,
     complianceSeriesWithForecast,
   } = useBuybackCompliance({ combinedBuybacks });
-
-  const overviewXAxisInterval = useMemo(() => {
-    const len = chartData.length;
-    if (!len) return 0;
-    const targetTicks = isMobile ? 6 : viewMode === 'daily' ? 14 : 18;
-    return Math.max(Math.ceil(len / targetTicks) - 1, 0);
-  }, [chartData.length, isMobile, viewMode]);
-  const overviewXAxisTickFormatter = useMemo(() => {
-    if (viewMode !== 'daily') return undefined;
-    return (value) => {
-      if (typeof value !== 'string') return value;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return isMobile ? value.slice(5) : value.slice(2);
-      return value;
-    };
-  }, [isMobile, viewMode]);
 
   // ---- Subview derived data ----
   const {
@@ -324,38 +298,27 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) 
           fmtEuroMillions={fmtEuroMillions}
           loading={loading}
           error={error}
-          chartData={chartData}
-          overviewXAxisInterval={overviewXAxisInterval}
-          overviewXAxisTickFormatter={overviewXAxisTickFormatter}
-          viewMode={viewMode}
-          fmtThousands={fmtThousands}
           weekNow={weekNow}
           weekPrev={weekPrev}
           weekDeltaShares={weekDeltaShares}
           weekDeltaSharesPct={weekDeltaSharesPct}
           avgDaily={avgDaily}
+          weeklyDetails={
+            <BuybackWeeklySummary
+              translate={translate}
+              weekNow={weekNow}
+              weekPrev={weekPrev}
+              weekNowPercentOfShares={weekNowPercentOfShares}
+              weekPrevPercentOfShares={weekPrevPercentOfShares}
+              estimate={weeklyBuybackEstimate}
+              averagePrice={stats.averagePrice}
+            />
+          }
           complianceSeries={complianceSeriesWithForecast}
           complianceSummary={complianceSummary}
           complianceLoading={complianceLoading}
           complianceError={complianceError}
         />
-      )}
-
-      {subView === 'overview' && (
-        <BuybackWeeklySummary
-          translate={translate}
-          loading={loading}
-          weekNow={weekNow}
-          weekNowPercentOfShares={weekNowPercentOfShares}
-          avgDaily={avgDaily}
-          setShowWeeklyEstimate={setShowWeeklyEstimate}
-          showWeeklyEstimate={showWeeklyEstimate}
-          weeklyBuybackEstimate={weeklyBuybackEstimate}
-          weekPrev={weekPrev}
-          weekPrevPercentOfShares={weekPrevPercentOfShares}
-          stats={stats}
-        />
-
       )}
 
       {subView === 'ownership' && (

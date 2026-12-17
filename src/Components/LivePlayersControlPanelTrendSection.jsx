@@ -351,8 +351,8 @@ export default function LivePlayersControlPanelTrendSection({
       {estimatedRows.length ? (
         <Typography variant="caption" sx={{ color: "#fde68a" }}>
           {translate(
-            `Saknade dagar är uppskattade från närliggande kompletta dagar: ${estimatedRows.map((row) => formatDateOnly(row.date)).join(", ")}.`,
-            `Missing days are estimated from adjacent complete days: ${estimatedRows.map((row) => formatDateOnly(row.date)).join(", ")}.`
+            `Uppskattade dygn baseras på tillgängliga mätningar och jämförbara dagar · ${estimatedRows.map((row) => formatDateOnly(row.date)).join(", ")}.`,
+            `Estimated days use available readings and comparable dates · ${estimatedRows.map((row) => formatDateOnly(row.date)).join(", ")}.`
           )}
         </Typography>
       ) : null}

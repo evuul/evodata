@@ -14,8 +14,10 @@ export function buybackMetrics(summary) {
 }
 
 export function dailyWindow(rows, days, today) {
-  const start = Date.parse(today) - (days - 1) * 86400000;
   const byDate = new Map(rows.map((row) => [row.date, row]));
+  // The daily feed usually ends at yesterday. Never slide past a missing closed day.
+  const includesToday = Number.isFinite(byDate.get(today)?.avgPlayers);
+  const start = Date.parse(today) - (days - Number(includesToday)) * 86400000;
   return Array.from({ length: days }, (_, index) => {
     const date = new Date(start + index * 86400000).toISOString().slice(0, 10);
     return byDate.get(date) ?? { date, avgPlayers: null };

@@ -69,7 +69,7 @@ export default function FounderAchievementBadge({
               isAdminBadge ? "ADMIN ACHIEVEMENT" : "FOUNDER ACHIEVEMENT"
             )}
           </Typography>
-          <Typography sx={{ color: "rgba(226,232,240,0.7)", fontSize: "0.7rem", mt: 0.05 }}>
+          <Typography sx={{ color: "var(--sub)", fontSize: "0.7rem", mt: 0.05 }}>
             {isAdminBadge
               ? translate("Full tillgång till all data", "Full access to all data")
               : recognizedAt
@@ -87,7 +87,7 @@ export default function FounderAchievementBadge({
           justifyContent={{ xs: "space-between", sm: "flex-start" }}
           sx={{ pl: { sm: 1.3 }, borderLeft: { sm: "1px solid rgba(245,158,11,0.2)" } }}
         >
-          <Typography sx={{ color: "rgba(203,213,225,0.72)", fontSize: "0.7rem", whiteSpace: "nowrap" }}>
+          <Typography sx={{ color: "var(--sub)", fontSize: "0.7rem", whiteSpace: "nowrap" }}>
             {translate("Visa på Founder-väggen", "Show on Founders wall")}
           </Typography>
           <Switch

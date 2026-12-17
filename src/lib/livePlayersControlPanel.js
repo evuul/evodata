@@ -65,7 +65,7 @@ export const normalizeDailySeries = (value) => {
       const avgRaw = row?.avgPlayers ?? row?.avg ?? row?.Players ?? row?.players;
       const avg = Number(avgRaw);
       if (!date || !Number.isFinite(avg)) return null;
-      return { date, players: Math.round(avg) };
+      return { date, players: Math.round(avg), ...(row.estimated === true ? { estimated: true } : {}) };
     })
     .filter(Boolean)
     .sort((a, b) => a.date.localeCompare(b.date));

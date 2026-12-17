@@ -101,7 +101,7 @@ export default function DividendCenterCard({
         {scenarios.length ? (
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 1.4, mt: 1.5 }}>
             {scenarios.map((scenario) => (
-              <Box key={scenario.id} sx={{ p: 1.6, borderRadius: "12px", background: scenario.id === "base" ? "rgba(56,189,248,0.1)" : "rgba(15,23,42,0.45)", border: scenario.id === "base" ? "1px solid rgba(56,189,248,0.3)" : "1px solid rgba(148,163,184,0.14)" }}>
+              <Box key={scenario.id} sx={{ p: 1.6, borderRadius: "12px", background: scenario.id === "base" ? "rgba(56,189,248,0.1)" : "var(--inset)", border: scenario.id === "base" ? "1px solid rgba(56,189,248,0.3)" : "1px solid rgba(148,163,184,0.14)" }}>
                 <Typography sx={{ color: scenario.id === "base" ? "#7dd3fc" : text.muted, fontSize: "0.76rem", fontWeight: 800 }}>
                   {translate(scenario.labelSv, scenario.labelEn)}
                 </Typography>

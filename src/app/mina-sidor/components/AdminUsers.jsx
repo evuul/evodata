@@ -56,13 +56,13 @@ export default function AdminUsers({
             </Stack>
 
             <Stack direction="row" spacing={1} justifyContent="center" flexWrap="wrap">
-                <Typography sx={{ color: "rgba(226,232,240,0.78)", fontSize: "0.9rem", fontWeight: 700 }}>
+                <Typography sx={{ color: "var(--sub)", fontSize: "0.9rem", fontWeight: 700 }}>
                     {translate(
                         `ATH På/Av: ${athOnCount}/${athOffCount}`,
                         `ATH On/Off: ${athOnCount}/${athOffCount}`
                     )}
                 </Typography>
-                <Typography sx={{ color: "rgba(226,232,240,0.78)", fontSize: "0.9rem", fontWeight: 700 }}>
+                <Typography sx={{ color: "var(--sub)", fontSize: "0.9rem", fontWeight: 700 }}>
                     {translate(
                         `Daily AVG På/Av: ${dailyAvgOnCount}/${dailyAvgOffCount}`,
                         `Daily AVG On/Off: ${dailyAvgOnCount}/${dailyAvgOffCount}`
@@ -83,7 +83,7 @@ export default function AdminUsers({
                     sx={{
                         minWidth: { xs: "100%", md: 320 },
                         "& .MuiOutlinedInput-root": {
-                            backgroundColor: "rgba(2,6,23,0.2)",
+                            backgroundColor: "var(--inset)",
                             color: "#f8fafc",
                             borderRadius: "10px",
                             "& fieldset": { borderColor: "rgba(148,163,184,0.25)" },
@@ -154,7 +154,7 @@ export default function AdminUsers({
                                 sx={{
                                     border: "1px solid rgba(148,163,184,0.22)",
                                     borderRadius: "12px",
-                                    background: "rgba(15,23,42,0.45)",
+                                    background: "var(--inset)",
                                     px: 1.4,
                                     py: 1.1,
                                     display: "grid",
@@ -184,7 +184,7 @@ export default function AdminUsers({
                                     {email ? (
                                         <Typography
                                             sx={{
-                                                color: "rgba(226,232,240,0.65)",
+                                                color: "var(--sub)",
                                                 fontSize: "0.82rem",
                                                 overflow: "hidden",
                                                 textOverflow: "ellipsis",
@@ -204,15 +204,15 @@ export default function AdminUsers({
                                     {statusLabel}
                                 </Typography>
                                 <Stack spacing={0.25}>
-                                    <Typography sx={{ color: "rgba(226,232,240,0.75)" }}>
+                                    <Typography sx={{ color: "var(--sub)" }}>
                                         {translate("Senast online", "Last online")}: {whenLabel}
                                     </Typography>
-                                    <Typography sx={{ color: "rgba(226,232,240,0.7)", fontSize: "0.82rem" }}>
+                                    <Typography sx={{ color: "var(--sub)", fontSize: "0.82rem" }}>
                                         {athLabel}
                                         {" • "}
                                         {dailyAvgLabel}
                                     </Typography>
-                                    <Typography sx={{ color: "rgba(226,232,240,0.7)", fontSize: "0.82rem" }}>
+                                    <Typography sx={{ color: "var(--sub)", fontSize: "0.82rem" }}>
                                         {translate("PM olästa", "Unread PM")}: {Number(row?.pmUnreadCount || 0)}
                                     </Typography>
                                     {email ? (
@@ -241,7 +241,7 @@ export default function AdminUsers({
                     })}
                 </Stack>
             ) : !adminUsersLoading ? (
-                <Typography sx={{ color: "rgba(226,232,240,0.7)", textAlign: "center" }}>
+                <Typography sx={{ color: "var(--sub)", textAlign: "center" }}>
                     {normalizedUserEmailFilter
                         ? translate("Ingen användare matchar e-postsökningen.", "No users match the email search.")
                         : translate("Inga användare ännu.", "No users yet.")}

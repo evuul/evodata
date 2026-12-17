@@ -25,7 +25,7 @@ export default function AdminOverview({
                     [translate("Öppna supportärenden", "Open support tickets"), adminOverview?.totals?.openTickets ?? "—", "#fb7185"],
                     [translate("ATH-notiser", "ATH alerts"), adminOverview?.alerts ? adminOverview.alerts.lobbyAth + adminOverview.alerts.gameAth : "—", "#34d399"],
                 ].map(([label, value, color]) => (
-                    <Box key={label} sx={{ p: 1.35, borderRadius: "12px", background: "rgba(15,23,42,0.35)", border: "1px solid rgba(148,163,184,0.14)" }}>
+                    <Box key={label} sx={{ p: 1.35, borderRadius: "12px", background: "var(--inset)", border: "1px solid rgba(148,163,184,0.14)" }}>
                         <Typography sx={{ color, fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase" }}>{label}</Typography>
                         <Typography sx={{ color: "#f8fafc", fontSize: "1.25rem", fontWeight: 900 }}>{value}</Typography>
                     </Box>
@@ -36,7 +36,7 @@ export default function AdminOverview({
                     p: 1.4,
                     borderRadius: "12px",
                     border: "1px solid rgba(56,189,248,0.24)",
-                    background: "rgba(15,23,42,0.35)",
+                    background: "var(--inset)",
                     display: "grid",
                     gridTemplateColumns: { xs: "1fr 1fr", sm: "1.4fr repeat(3, 1fr)" },
                     gap: 1.2,
@@ -47,13 +47,13 @@ export default function AdminOverview({
                     <Typography sx={{ color: "#38bdf8", fontSize: "0.7rem", fontWeight: 850, textTransform: "uppercase", letterSpacing: 0.7 }}>
                         {translate("Extended lobby", "Extended lobby")}
                     </Typography>
-                    <Typography sx={{ color: "rgba(226,232,240,0.62)", fontSize: "0.72rem", mt: 0.3 }}>
+                    <Typography sx={{ color: "var(--sub)", fontSize: "0.72rem", mt: 0.3 }}>
                         {translate(
                             "Fyller endast spel som fastnat i primärkällan och kan uppdatera deras ATH.",
                             "Fills only games stuck in the primary feed and can update their ATH."
                         )}
                     </Typography>
-                    <Typography sx={{ color: "rgba(148,163,184,0.78)", fontSize: "0.7rem", mt: 0.45 }}>
+                    <Typography sx={{ color: "var(--sub)", fontSize: "0.7rem", mt: 0.45 }}>
                         {adminOverview?.unibetPilot?.latestSuccess?.collectedAt
                             ? translate("Senaste data ", "Latest data ") + new Date(adminOverview.unibetPilot.latestSuccess.collectedAt).toLocaleString(locale === "en" ? "en-GB" : "sv-SE")
                             : translate("Väntar på första datapunkten", "Waiting for the first data point")}
@@ -78,7 +78,7 @@ export default function AdminOverview({
                     ],
                 ].map(([label, value]) => (
                     <Box key={label}>
-                        <Typography sx={{ color: "rgba(148,163,184,0.7)", fontSize: "0.66rem", fontWeight: 750, textTransform: "uppercase" }}>
+                        <Typography sx={{ color: "var(--sub)", fontSize: "0.66rem", fontWeight: 750, textTransform: "uppercase" }}>
                             {label}
                         </Typography>
                         <Typography sx={{ color: "#f8fafc", fontWeight: 850, fontSize: "1rem", mt: 0.2 }}>
@@ -118,8 +118,8 @@ export default function AdminOverview({
                         ],
                         [translate("Fyllda fastnade", "Recovered stuck"), adminOverview?.unibetComparison?.recoveredGames ?? "—"],
                     ].map(([label, value]) => (
-                        <Typography key={label} sx={{ color: "rgba(203,213,225,0.78)", fontSize: "0.7rem" }}>
-                            <Box component="span" sx={{ color: "rgba(148,163,184,0.7)", textTransform: "uppercase", fontWeight: 800, mr: 0.65 }}>{label}</Box>
+                        <Typography key={label} sx={{ color: "var(--sub)", fontSize: "0.7rem" }}>
+                            <Box component="span" sx={{ color: "var(--sub)", textTransform: "uppercase", fontWeight: 800, mr: 0.65 }}>{label}</Box>
                             <Box component="span" sx={{ color: "#e2e8f0", fontWeight: 850 }}>{value}</Box>
                         </Typography>
                     ))}

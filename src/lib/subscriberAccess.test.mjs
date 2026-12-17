@@ -2,7 +2,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isSubscriberActive } from "./subscriberAccess.js";
+import { isSubscriberActive, canViewExtendedLobby } from "./subscriberAccess.js";
 
 const NOW = Date.parse("2026-08-05T12:00:00.000Z");
 
@@ -25,4 +25,13 @@ test("removes access at and after the expiry", () => {
 
 test("fails closed for an invalid explicit expiry", () => {
   assert.equal(isSubscriberActive({ isSubscriber: true, subscriberUntil: "invalid" }, NOW), false);
+});
+
+test("Extended lobby requires an active membership, verified Founder or administrator", () => {
+  for (const flag of ["isAdmin", "isSubscriber", "isFounder"]) {
+    assert.equal(canViewExtendedLobby({ [flag]: true }, NOW), true);
+  }
+  for (const user of [null, {}, { isSubscriber: true, subscriberUntil: "2026-01-01" }]) {
+    assert.equal(canViewExtendedLobby(user, NOW), false);
+  }
 });

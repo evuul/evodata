@@ -209,7 +209,10 @@ test("financial charts disclose the report source and period", async ({ page }) 
 test("buyback navigation switches between mandate and share history", async ({ page }) => {
   await mockApis(page, { signedIn: true });
   await page.goto("/?panel=buybacks");
-  await expect(page.getByText("Denna vecka", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Veckotakt", { exact: true })).toBeVisible();
+  await expect(page.getByText("Denna vecka", { exact: true })).toHaveCount(0);
+  await page.getByText("Veckodetaljer", { exact: true }).click();
+  await expect(page.getByText("Snittpris i programmet", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Totala aktier", exact: true }).click();
   await expect(page.getByText("Totala aktier över tid", { exact: true })).toBeVisible();
 });
@@ -369,6 +372,7 @@ test("failed trend requests recover and the footer stays above mobile navigation
 
 test("overview expands regular games without requesting premium data", async ({ page }) => {
   await mockApis(page, { signedIn: true });
+  await page.clock.setFixedTime(new Date("2026-12-17T10:00:00Z"));
   let extendedRequests = 0;
   page.on("request", (request) => {
     if (new URL(request.url()).pathname === "/api/extended-lobby") extendedRequests++;
@@ -396,6 +400,7 @@ test("overview expands regular games without requesting premium data", async ({ 
   await expect(collapse).toHaveAttribute("aria-expanded", "true");
   expect(await games.getByRole("listitem").count()).toBeGreaterThan(10);
   await expect(games).not.toContainText("extended-only");
+  await expect(games.getByText("New", { exact: true })).toHaveCount(1);
   await collapse.click();
   await expect(games.getByRole("listitem")).toHaveCount(10);
   await page.goto("/?panel=extended");
@@ -453,4 +458,83 @@ test("short interest keeps the graph near the top and distinct percentage ticks 
   await expect(week).toHaveAttribute("aria-pressed", "true");
   await panel.getByRole("button", { name: "Handel & andelar" }).click();
   expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test("every account section retains the dashboard palette and fits the viewport", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  const user = { ...testUser, isAdmin: true };
+  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: true, user } }));
+  await page.route("**/api/user/profile", (route) => route.fulfill({ json: { ...user, ok: true } }));
+  await page.goto("/mina-sidor");
+  const nav = page.getByRole("navigation", { name: "Sektioner på Mina sidor" });
+  await expect(nav).toBeVisible();
+  await page.getByRole("button", { name: "Byt till grafit" }).click();
+  await expect(page.locator('[data-theme="graphite"]')).toHaveCSS("background-color", "rgb(16, 16, 17)");
+  for (const [view, label] of Object.entries({
+    oversikt: "Översikt",
+    transaktioner: "Transaktioner",
+    utdelning: "Utdelning",
+    agande: "Ägande",
+    verktyg: "Verktyg",
+    extended: "Extended lobby",
+    admin: "Admin",
+  })) {
+    const picker = nav.getByRole("combobox");
+    if (await picker.isVisible()) await picker.selectOption(view);
+    else await nav.getByRole("button", { name: label, exact: true }).click();
+    const content = page.locator('[data-view="' + view + '"]');
+    await expect(content).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  }
+  await page.getByRole("button", { name: "Öppna inställningar" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveCSS("background-color", "rgb(32, 32, 34)");
+  for (const name of ["Profil", "Lösenord", "Radera konto"]) {
+    const tab = dialog.getByRole("tab", { name, exact: true });
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+  }
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Byt till skifferblå" }).click();
+  await expect(page.locator('[data-theme="slate"]')).toHaveCSS("background-color", "rgb(34, 54, 77)");
+});
+
+for (const role of ["isAdmin", "isFounder", "isSubscriber"]) {
+  test("Extended lobby and Game Night are available for " + role, async ({ page }) => {
+    await mockApis(page, { signedIn: true });
+    await page.clock.setFixedTime(new Date("2026-12-17T10:00:00Z"));
+    const user = { ...testUser, [role]: true };
+    await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: true, user } }));
+    await page.route("**/api/user/profile", (route) => route.fulfill({ json: { ...user, ok: true } }));
+    await page.route("**/api/extended-lobby", (route) =>
+      route.fulfill({
+        json: { ok: true, games: [{ id: "game-night", name: "Game Night", category: "gameshows", players: 123 }] },
+      }),
+    );
+    for (const url of ["/?panel=extended", "/mina-sidor?vy=extended"]) {
+      await page.goto(url);
+      await expect(page.getByText("New", { exact: true }).first()).toBeVisible();
+      await expect(page.getByText(/Game Night/).first()).toBeVisible();
+    }
+  });
+}
+
+test("Extended lobby API rejects anonymous requests before fetching game data", async ({ request }) => {
+  const response = await request.get("/api/extended-lobby");
+  expect(response.status()).toBe(401);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+});
+
+test("holding tabs fit on small screens without writing portfolio changes", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  await page.route("**/api/user/profile", (route) => route.fulfill({ json: { ...testUser, ok: true } }));
+  await page.goto("/mina-sidor");
+  await page.getByRole("button", { name: "Hantera innehav", exact: true }).first().click();
+  const dialog = page.getByRole("dialog");
+  for (const name of ["Köp/Öka", "Sälj/Minska", "Justera GAV", "Utdelning", "Import"]) {
+    const tab = dialog.getByRole("tab", { name, exact: true });
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
 });

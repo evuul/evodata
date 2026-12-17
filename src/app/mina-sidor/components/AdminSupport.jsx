@@ -109,7 +109,7 @@ export default function AdminSupport({
                                     <Typography sx={{ color: "#f8fafc", fontWeight: 900 }}>
                                         {row?.subject || translate("Support ticket", "Support ticket")}
                                     </Typography>
-                                    <Typography sx={{ color: "rgba(226,232,240,0.65)", fontSize: "0.82rem" }}>
+                                    <Typography sx={{ color: "var(--sub)", fontSize: "0.82rem" }}>
                                         {identity}
                                         {" • "}
                                         {translate("Uppdaterad", "Updated")}: {whenLabel}
@@ -121,7 +121,7 @@ export default function AdminSupport({
                     })}
                 </Stack>
             ) : !adminSupportLoading ? (
-                <Typography sx={{ color: "rgba(226,232,240,0.7)", textAlign: "center" }}>
+                <Typography sx={{ color: "var(--sub)", textAlign: "center" }}>
                     {translate("Inga support tickets ännu.", "No support tickets yet.")}
                 </Typography>
             ) : null}

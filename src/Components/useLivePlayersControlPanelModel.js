@@ -2,6 +2,7 @@
 
 // Coordinates live rankings, trend selections and access to history panels.
 
+import { canViewExtendedLobby } from "@/lib/subscriberAccess";
 import { usePlayersLive } from "../context/PlayersLiveContext";
 import { useLocale, useTranslate } from "@/context/LocaleContext";
 import { useAuth } from "@/context/AuthContext";
@@ -48,9 +49,7 @@ export default function useLivePlayersControlPanelModel() {
   } = usePlayersLive();
   const { locale } = useLocale();
   const { user } = useAuth();
-  const hasExtendedAccess = Boolean(
-    user?.isAdmin || user?.isFounder || user?.isSubscriber
-  );
+  const hasExtendedAccess = canViewExtendedLobby(user);
   const trendDayOptions = EXTENDED_TREND_DAY_OPTIONS;
   const athDayOptions = EXTENDED_ATH_DAY_OPTIONS;
   const translate = useTranslate();

@@ -1,5 +1,6 @@
 "use client";
 
+// Compares annual dividend income.
 import { useMemo } from "react";
 import { Box, Stack, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -192,7 +193,7 @@ export default function DividendYearChart({ translate, profile, historicalDivide
                 />
                 <RechartsTooltip
                   contentStyle={{
-                    background: "rgba(15,23,42,0.96)",
+                    background: "var(--panel)",
                     border: "1px solid rgba(96,165,250,0.25)",
                     borderRadius: 12,
                     color: "#f8fafc",

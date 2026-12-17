@@ -1,5 +1,6 @@
 "use client";
 
+// Breaks down trading gains and losses.
 import { Box, Paper, Stack, Typography } from "@mui/material";
 import { formatPercent, formatSek } from "./utils";
 import { cardBase, equalHeightCard, gradientCards, statusColors, text } from "./styles";
@@ -53,7 +54,7 @@ export default function TraderPnlRow({ translate, pnl }) {
         </Box>
 
         <Box sx={{ display: "flex" }}>
-          <Paper sx={{ ...cardSx, background: "linear-gradient(135deg, rgba(17,94,89,0.35), rgba(15,23,42,0.7))" }}>
+          <Paper sx={{ ...cardSx, background: "var(--panel)" }}>
             <Typography sx={{ color: text.subtle }}>{translate("Realiserat P/L", "Realized P/L")}</Typography>
             <Typography variant="h4" sx={{ fontWeight: 900, color: realizedColor }}>
               {formatSek(pnl.realizedPnl)}
@@ -77,7 +78,7 @@ export default function TraderPnlRow({ translate, pnl }) {
         </Box>
 
         <Box sx={{ display: "flex" }}>
-          <Paper sx={{ ...cardSx, background: "linear-gradient(135deg, rgba(30,41,59,0.55), rgba(15,23,42,0.7))" }}>
+          <Paper sx={{ ...cardSx, background: "var(--panel)" }}>
             <Typography sx={{ color: text.subtle }}>{translate("Courtage totalt", "Total fees")}</Typography>
             <Typography variant="h4" sx={{ fontWeight: 900, color: text.heading }}>
               {formatSek(pnl.feesTotal)}

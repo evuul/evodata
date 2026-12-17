@@ -1,5 +1,6 @@
 "use client";
 
+// Lists support tickets for administrators.
 import { Box, Button, Dialog, DialogContent, DialogTitle, Stack, Typography } from "@mui/material";
 
 export function AdminSupportInboxDialog({
@@ -33,7 +34,7 @@ export function AdminSupportInboxDialog({
       maxWidth="md"
       PaperProps={{
         sx: {
-          background: "rgba(15,23,42,0.96)",
+          background: "var(--panel)",
           border: "1px solid rgba(148,163,184,0.2)",
         },
       }}
@@ -98,7 +99,7 @@ export function AdminSupportInboxDialog({
                       <Typography sx={{ color: "#f8fafc", fontWeight: 900 }}>
                         {row?.subject || translate("Support ticket", "Support ticket")}
                       </Typography>
-                      <Typography sx={{ color: "rgba(226,232,240,0.65)", fontSize: "0.82rem" }}>
+                      <Typography sx={{ color: "var(--sub)", fontSize: "0.82rem" }}>
                         {identity}
                         {" • "}
                         {translate("Uppdaterad", "Updated")}: {whenLabel}
@@ -112,7 +113,7 @@ export function AdminSupportInboxDialog({
               })}
             </Stack>
           ) : (
-            <Typography sx={{ color: "rgba(226,232,240,0.7)", textAlign: "center" }}>
+            <Typography sx={{ color: "var(--sub)", textAlign: "center" }}>
               {loading
                 ? translate("Laddar support tickets...", "Loading support tickets...")
                 : translate("Inga support tickets ännu.", "No support tickets yet.")}
