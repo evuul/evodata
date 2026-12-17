@@ -39,7 +39,7 @@ export default function AdminCost({
                     <Typography sx={{ color: "#f8fafc", fontWeight: 800 }}>
                         {translate("Request 72h", "Requests 72h")}: {Number(adminCostData?.totals?.totalRequests || 0)}
                     </Typography>
-                    <Typography sx={{ color: "rgba(226,232,240,0.85)", fontWeight: 700 }}>
+                    <Typography sx={{ color: "var(--sub)", fontWeight: 700 }}>
                         {translate("Cron request", "Cron requests")}: {Number(adminCostData?.totals?.cronRequests || 0)}
                     </Typography>
                     <Typography sx={{ color: "rgba(187,247,208,0.95)", fontWeight: 700 }}>
@@ -48,7 +48,7 @@ export default function AdminCost({
                     <Typography sx={{ color: "rgba(191,219,254,0.95)", fontWeight: 700 }}>
                         {translate("Undvikna sample-writes", "Avoided sample writes")}: {Number(adminCostData?.totals?.sampleWriteAvoided || 0)}
                     </Typography>
-                    <Typography sx={{ color: "rgba(226,232,240,0.75)", fontWeight: 700 }}>
+                    <Typography sx={{ color: "var(--sub)", fontWeight: 700 }}>
                         {translate("Hourly-jämförelse anrop", "Hourly comparison calls")}: {Number(adminCostData?.totals?.includeHourlyRequests || 0)}
                     </Typography>
                     <Typography sx={{ color: "rgba(191,219,254,0.95)", fontWeight: 700 }}>
@@ -65,7 +65,7 @@ export default function AdminCost({
                     sx={{
                         border: "1px solid rgba(148,163,184,0.18)",
                         borderRadius: "14px",
-                        background: "rgba(15,23,42,0.42)",
+                        background: "var(--inset)",
                         p: { xs: 1.4, sm: 2 },
                     }}
                 >
@@ -84,7 +84,7 @@ export default function AdminCost({
                             );
                         })}
                     </Box>
-                    <Typography sx={{ color: "rgba(148,163,184,0.65)", fontSize: "0.72rem", mt: 0.8 }}>
+                    <Typography sx={{ color: "var(--sub)", fontSize: "0.72rem", mt: 0.8 }}>
                         {translate("Senaste 24 timmar med registrerad trafik. Håll muspekaren över staplarna för detaljer.", "Latest 24 hours with recorded traffic. Hover bars for details.")}
                     </Typography>
                 </Box>
@@ -92,7 +92,7 @@ export default function AdminCost({
 
             {Array.isArray(adminCostData?.endpoints) && adminCostData.endpoints.length ? (
                 <Stack spacing={0.8}>
-                    <Typography sx={{ color: "rgba(226,232,240,0.82)", textAlign: "center", fontWeight: 800 }}>
+                    <Typography sx={{ color: "var(--sub)", textAlign: "center", fontWeight: 800 }}>
                         {translate("Top endpoints (72h)", "Top endpoints (72h)")}
                     </Typography>
                     {adminCostData.endpoints.slice(0, 6).map((row) => (
@@ -101,7 +101,7 @@ export default function AdminCost({
                             sx={{
                                 border: "1px solid rgba(148,163,184,0.22)",
                                 borderRadius: "12px",
-                                background: "rgba(15,23,42,0.45)",
+                                background: "var(--inset)",
                                 px: 1.4,
                                 py: 1.05,
                                 display: "flex",
@@ -123,7 +123,7 @@ export default function AdminCost({
             {Array.isArray(adminCostData?.notes) && adminCostData.notes.length ? (
                 <Stack spacing={0.4}>
                     {adminCostData.notes.map((note, idx) => (
-                        <Typography key={`${idx}-${note}`} sx={{ color: "rgba(226,232,240,0.6)", textAlign: "center", fontSize: "0.82rem" }}>
+                        <Typography key={`${idx}-${note}`} sx={{ color: "var(--sub)", textAlign: "center", fontSize: "0.82rem" }}>
                             {note}
                         </Typography>
                     ))}

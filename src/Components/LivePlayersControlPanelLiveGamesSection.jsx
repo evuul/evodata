@@ -2,6 +2,7 @@
 
 // Live games grid for the live players control panel.
 
+import GameLabel from "./GameLabel";
 import React, { useEffect, useMemo, useState } from "react";
 import { Box, Chip, CircularProgress, FormControl, Grid, InputLabel, MenuItem, Select, Stack, Typography } from "@mui/material";
 
@@ -50,7 +51,7 @@ export default function LivePlayersControlPanelLiveGamesSection({
         <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 600 }}>#{index + 1}</Typography>
         <Chip size="small" label={renderPlayersLabel(item)} sx={{ backgroundColor: item.stuck ? "rgba(120,53,15,0.28)" : "var(--inset, #252d39)", color: item.stuck ? "#fbbf24" : item.color, border: `1px solid ${item.stuck ? "rgba(251,191,36,0.4)" : `${item.color}55`}`, borderRadius: "999px", fontWeight: 700 }} />
       </Stack>
-      <Typography variant="h6" sx={{ fontWeight: 700, color: "#f8fafc", fontSize: compact ? "1.05rem" : undefined }}>{item.label}</Typography>
+      <Typography variant="h6" sx={{ fontWeight: 700, color: "#f8fafc", fontSize: compact ? "1.05rem" : undefined }}><GameLabel id={item.id}>{item.label}</GameLabel></Typography>
       <Typography variant="caption" sx={{ color: item.stuck ? "#fbbf24" : "rgba(148,163,184,0.7)" }}>{renderUpdatedLabel(item)}</Typography>
     </Box>
   );
@@ -113,7 +114,7 @@ export default function LivePlayersControlPanelLiveGamesSection({
                 >
                   {liveGamesList.map((item, index) => (
                     <MenuItem key={item.id} value={String(item.id)}>
-                      #{index + 1} · {item.label}
+                      #{index + 1} · <GameLabel id={item.id}>{item.label}</GameLabel>
                     </MenuItem>
                   ))}
                 </Select>
@@ -177,7 +178,7 @@ export default function LivePlayersControlPanelLiveGamesSection({
                     />
                   </Stack>
                   <Typography variant="h6" sx={{ fontWeight: 700, color: "#f8fafc" }}>
-                    {item.label}
+                    <GameLabel id={item.id}>{item.label}</GameLabel>
                   </Typography>
                   <Typography variant="caption" sx={{ color: item.stuck ? "#fbbf24" : "rgba(148,163,184,0.7)" }}>
                     {item.stuck

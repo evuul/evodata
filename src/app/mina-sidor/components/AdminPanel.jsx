@@ -124,7 +124,7 @@ export function AdminPanel({
                             p: { xs: 1.2, sm: 1.5 },
                             borderRadius: "14px",
                             border: "1px solid rgba(148,163,184,0.18)",
-                            background: "rgba(15,23,42,0.5)",
+                            background: "var(--inset)",
                             minWidth: 0,
                         }}
                     >
@@ -134,12 +134,23 @@ export function AdminPanel({
                         <Typography sx={{ color: "#f8fafc", fontWeight: 900, fontSize: { xs: "1.2rem", sm: "1.45rem" }, lineHeight: 1.2, mt: 0.35 }}>
                             {typeof card.value === "number" ? card.value.toLocaleString(locale === "sv" ? "sv-SE" : "en-US") : card.value}
                         </Typography>
-                        <Typography sx={{ color: "rgba(226,232,240,0.58)", fontSize: "0.72rem", mt: 0.4 }}>
+                        <Typography sx={{ color: "var(--sub)", fontSize: "0.72rem", mt: 0.4 }}>
                             {card.detail}
                         </Typography>
                     </Box>
                 ))}
             </Box>
+            <ToggleButtonGroup value={adminPanel} exclusive onChange={(_, value) => value && setAdminPanel(value)}
+                aria-label={translate("Adminverktyg", "Admin tools")}
+                sx={{ display:"flex", flexWrap:"wrap", gap:0.5, p:0.5, background:"var(--chrome)", borderRadius:"14px",
+                    "& .MuiToggleButton-root": { flex:"1 0 auto", minHeight:40, textTransform:"none", color:"var(--sub)", border:"0!important", borderRadius:"10px!important", px:1.5, py:0.5 },
+                    "& .MuiToggleButton-root.Mui-selected": { color:"var(--sky)", background:"var(--soft)" },
+                }}>
+                {[
+                    ["overview", "Översikt", "Overview"], ["tools", "Verktyg", "Tools"], ["activity", "Aktivitet", "Activity"],
+                    ["users", "Användare", "Users"], ["cost", "Kostnad", "Cost"], ["support", "Support", "Support"],
+                ].map(([value, sv, en]) => <ToggleButton key={value} value={value}>{translate(sv,en)}</ToggleButton>)}
+            </ToggleButtonGroup>
             {adminPanel === "overview" ? (
                 <AdminOverview
                     translate={translate}
@@ -151,89 +162,7 @@ export function AdminPanel({
                 />
 
             ) : null}
-            <ToggleButtonGroup
-                value={adminPanel}
-                exclusive
-                onChange={(_, value) => value && setAdminPanel(value)}
-                size="small"
-                sx={{
-                    backgroundColor: "rgba(148,163,184,0.12)",
-                    borderRadius: "999px",
-                    p: 0.5,
-                }}
-            >
-                <ToggleButton
-                    value="overview"
-                    sx={{ textTransform: "none", border: 0, borderRadius: "999px!important", px: 1.4, color: "rgba(226,232,240,0.8)", "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(56,189,248,0.25)" } }}
-                >
-                    {translate("Översikt", "Overview")}
-                </ToggleButton>
-                <ToggleButton
-                    value="tools"
-                    sx={{
-                        textTransform: "none",
-                        border: 0,
-                        borderRadius: "999px!important",
-                        px: 1.4,
-                        color: "rgba(226,232,240,0.8)",
-                        "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(56,189,248,0.25)" },
-                    }}
-                >
-                    {translate("Verktyg", "Tools")}
-                </ToggleButton>
-                <ToggleButton
-                    value="activity"
-                    sx={{
-                        textTransform: "none",
-                        border: 0,
-                        borderRadius: "999px!important",
-                        px: 1.4,
-                        color: "rgba(226,232,240,0.8)",
-                        "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(34,197,94,0.25)" },
-                    }}
-                >
-                    {translate("Aktivitet", "Activity")}
-                </ToggleButton>
-                <ToggleButton
-                    value="users"
-                    sx={{
-                        textTransform: "none",
-                        border: 0,
-                        borderRadius: "999px!important",
-                        px: 1.4,
-                        color: "rgba(226,232,240,0.8)",
-                        "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(167,139,250,0.28)" },
-                    }}
-                >
-                    {translate("Användare", "Users")}
-                </ToggleButton>
-                <ToggleButton
-                    value="cost"
-                    sx={{
-                        textTransform: "none",
-                        border: 0,
-                        borderRadius: "999px!important",
-                        px: 1.4,
-                        color: "rgba(226,232,240,0.8)",
-                        "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(14,165,233,0.28)" },
-                    }}
-                >
-                    {translate("Kostnad", "Cost")}
-                </ToggleButton>
-                <ToggleButton
-                    value="support"
-                    sx={{
-                        textTransform: "none",
-                        border: 0,
-                        borderRadius: "999px!important",
-                        px: 1.4,
-                        color: "rgba(226,232,240,0.8)",
-                        "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(245,158,11,0.22)" },
-                    }}
-                >
-                    {translate("Support", "Support")}
-                </ToggleButton>
-            </ToggleButtonGroup>
+
 
             {adminPanel === "tools" ? (
                 <AdminTools
@@ -266,7 +195,7 @@ export function AdminPanel({
             ) : null}
 
             {mailTestMessage ? (
-                <Typography sx={{ color: "rgba(226,232,240,0.78)", textAlign: "center" }}>
+                <Typography sx={{ color: "var(--sub)", textAlign: "center" }}>
                     {mailTestMessage}
                 </Typography>
             ) : null}

@@ -2,6 +2,8 @@
 
 // Renders the private Extended lobby shared by the dashboard and Mina sidor.
 
+import { canViewExtendedLobby } from "@/lib/subscriberAccess";
+import GameLabel from "./GameLabel";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -100,8 +102,8 @@ function LockedExtendedLobby({ translate }) {
       </Typography>
       <Typography sx={{ color: "var(--sub, #cbd5e1)", maxWidth: 610, mx: "auto", mt: 1.2, lineHeight: 1.65 }}>
         {translate(
-          "Extended lobby är tillgänglig för Founders och Premium-medlemmar som frivilligt hjälper till att dela på EvoTrackers data- och driftkostnader.",
-          "Extended lobby is available to Founders and Premium members who voluntarily help share EvoTracker's data and operating costs."
+          "Extended lobby är tillgänglig för administratörer, Founders och aktiva Premium-medlemmar.",
+          "Extended lobby is available to administrators, Founders and active Premium members."
         )}
       </Typography>
       <Stack direction={{ xs: "column", sm: "row" }} justifyContent="center" spacing={1.1} sx={{ mt: 2.5 }}>
@@ -116,13 +118,11 @@ function LockedExtendedLobby({ translate }) {
   );
 }
 
-export default function ExtendedLobbyPanel({ accessGranted = null, embedded = false }) {
+export default function ExtendedLobbyPanel({ embedded = false }) {
   const { user, token } = useAuth();
   const { locale } = useLocale();
   const translate = useTranslate();
-  const hasAccess = accessGranted == null
-    ? Boolean(user?.isAdmin || user?.isFounder || user?.isSubscriber)
-    : Boolean(accessGranted);
+  const hasAccess = canViewExtendedLobby(user);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [state, setState] = useState({ loading: hasAccess, error: "", data: null });
@@ -138,10 +138,10 @@ export default function ExtendedLobbyPanel({ accessGranted = null, embedded = fa
         })
         .catch((error) => {
           if (active) {
-            setState((current) => ({
+            setState(() => ({
               loading: false,
               error: error?.message || translate("Kunde inte uppdatera Extended lobby.", "Could not refresh Extended lobby."),
-              data: current.data,
+              data: null,
             }));
           }
         });
@@ -328,7 +328,7 @@ export default function ExtendedLobbyPanel({ accessGranted = null, embedded = fa
                         {index + 1}
                       </Box>
                       <Box sx={{ minWidth: 0 }}>
-                        <Typography sx={{ color: "#f8fafc", fontWeight: 750, fontSize: { xs: 13.5, sm: 14.5 }, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{game.name}</Typography>
+                        <Typography sx={{ color: "#f8fafc", fontWeight: 750, fontSize: { xs: 13.5, sm: 14.5 }, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><GameLabel id={game.id}>{game.name}</GameLabel></Typography>
                         <Chip
                           label={getCategoryLabel(game.category, translate)}
                           size="small"

@@ -9,7 +9,7 @@ import { buildPremiumStatus, formatPremiumDate } from "@/lib/premiumStatus";
 import { cardBase, text } from "./styles";
 
 const Stat = ({ label, value, detail }) => (
-  <Box sx={{ p: 1.35, borderRadius: "12px", background: "rgba(15,23,42,0.44)", border: "1px solid rgba(125,211,252,0.13)" }}>
+  <Box sx={{ p: 1.35, borderRadius: "12px", background: "var(--inset)", border: "1px solid rgba(125,211,252,0.13)" }}>
     <Typography sx={{ color: text.muted, fontSize: "0.75rem" }}>{label}</Typography>
     <Typography sx={{ color: "#f8fafc", fontWeight: 850, fontSize: "1.15rem", mt: 0.25 }}>{value}</Typography>
     {detail ? <Typography sx={{ color: text.muted, fontSize: "0.75rem", mt: 0.25 }}>{detail}</Typography> : null}
@@ -37,7 +37,7 @@ export default function PremiumStatusCard({ user, locale, translate, preview = f
       : translate(`${status.remainingDays} dagar kvar`, `${status.remainingDays} days left`);
 
   return (
-    <Box sx={{ ...cardBase, p: { xs: 1.7, md: 2.2 }, borderColor: "rgba(125,211,252,0.24)", background: "linear-gradient(135deg, rgba(14,116,144,0.16), rgba(15,23,42,0.68))" }}>
+    <Box sx={{ ...cardBase, p: { xs: 1.7, md: 2.2 }, borderColor: "rgba(125,211,252,0.24)", background: "var(--panel)" }}>
       <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" spacing={1.5} sx={{ mb: 1.5 }}>
         <Stack direction="row" spacing={1} alignItems="center">
           <WorkspacePremiumRounded sx={{ color: "#7dd3fc" }} />

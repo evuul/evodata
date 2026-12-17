@@ -1,6 +1,7 @@
 "use client";
 
 // Only display the configured regular lobby. Expanding never requests another feed.
+import GameLabel from "./GameLabel";
 import { useId, useState } from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { useTranslate } from "@/context/LocaleContext";
@@ -27,7 +28,7 @@ export default function DashboardGames({ games, locale, loading }) {
             <span className={s.rank} aria-hidden="true">
               {i + 1}
             </span>
-            <span>{game.label}</span>
+            <GameLabel id={game.id}>{game.label}</GameLabel>
             {game.players != null ? (
               <b>{game.players.toLocaleString(locale)}</b>
             ) : (

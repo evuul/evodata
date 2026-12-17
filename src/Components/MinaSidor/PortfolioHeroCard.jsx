@@ -44,7 +44,7 @@ export default function PortfolioHeroCard({
         overflow: "hidden",
         position: "relative",
         p: { xs: 2.2, md: 3.2 },
-        background: "rgba(15,23,42,0.62)",
+        background: "var(--panel)",
         boxShadow: "none",
       }}
     >

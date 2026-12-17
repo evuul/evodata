@@ -9,7 +9,7 @@ export default function AdminAlertSettings({
   }) {
     return (
         <Stack spacing={0.8} sx={{ width: "100%", maxWidth: 980 }}>
-            <Typography sx={{ color: "rgba(226,232,240,0.78)", textAlign: "center", fontWeight: 800 }}>
+            <Typography sx={{ color: "var(--sub)", textAlign: "center", fontWeight: 800 }}>
                 {translate("Alert-inställningar", "Alert settings")}
             </Typography>
             {alertsSettingsError ? (
@@ -27,7 +27,7 @@ export default function AdminAlertSettings({
                         saveAlertsSettings({ testOnlyAdmin: value === "admin" });
                     }}
                     sx={{
-                        backgroundColor: "rgba(15,23,42,0.45)",
+                        backgroundColor: "var(--inset)",
                         borderRadius: "999px",
                         p: 0.3,
                     }}
@@ -39,7 +39,7 @@ export default function AdminAlertSettings({
                             border: 0,
                             borderRadius: "999px!important",
                             px: 1.4,
-                            color: "rgba(226,232,240,0.8)",
+                            color: "var(--sub)",
                             "&.Mui-selected": { color: "#bbf7d0", backgroundColor: "rgba(34,197,94,0.22)" },
                         }}
                     >
@@ -52,7 +52,7 @@ export default function AdminAlertSettings({
                             border: 0,
                             borderRadius: "999px!important",
                             px: 1.4,
-                            color: "rgba(226,232,240,0.8)",
+                            color: "var(--sub)",
                             "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(148,163,184,0.18)" },
                         }}
                     >
@@ -66,7 +66,7 @@ export default function AdminAlertSettings({
                     value={alertsAthEnabled ? "on" : "off"}
                     onChange={(_, value) => value && saveAlertsSettings({ athEnabled: value === "on" })}
                     sx={{
-                        backgroundColor: "rgba(15,23,42,0.45)",
+                        backgroundColor: "var(--inset)",
                         borderRadius: "999px",
                         p: 0.3,
                     }}
@@ -78,7 +78,7 @@ export default function AdminAlertSettings({
                             border: 0,
                             borderRadius: "999px!important",
                             px: 1.4,
-                            color: "rgba(226,232,240,0.8)",
+                            color: "var(--sub)",
                             "&.Mui-selected": { color: "#fde68a", backgroundColor: "rgba(245,158,11,0.18)" },
                         }}
                     >
@@ -91,7 +91,7 @@ export default function AdminAlertSettings({
                             border: 0,
                             borderRadius: "999px!important",
                             px: 1.4,
-                            color: "rgba(226,232,240,0.8)",
+                            color: "var(--sub)",
                             "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(148,163,184,0.18)" },
                         }}
                     >
@@ -105,7 +105,7 @@ export default function AdminAlertSettings({
                     value={alertsDailyAvgEnabled ? "on" : "off"}
                     onChange={(_, value) => value && saveAlertsSettings({ dailyAvgEnabled: value === "on" })}
                     sx={{
-                        backgroundColor: "rgba(15,23,42,0.45)",
+                        backgroundColor: "var(--inset)",
                         borderRadius: "999px",
                         p: 0.3,
                     }}
@@ -117,7 +117,7 @@ export default function AdminAlertSettings({
                             border: 0,
                             borderRadius: "999px!important",
                             px: 1.4,
-                            color: "rgba(226,232,240,0.8)",
+                            color: "var(--sub)",
                             "&.Mui-selected": { color: "#bfdbfe", backgroundColor: "rgba(59,130,246,0.18)" },
                         }}
                     >
@@ -130,7 +130,7 @@ export default function AdminAlertSettings({
                             border: 0,
                             borderRadius: "999px!important",
                             px: 1.4,
-                            color: "rgba(226,232,240,0.8)",
+                            color: "var(--sub)",
                             "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(148,163,184,0.18)" },
                         }}
                     >
@@ -139,7 +139,7 @@ export default function AdminAlertSettings({
                 </ToggleButtonGroup>
             </Stack>
             {alertsSettingsLoading ? (
-                <Typography sx={{ color: "rgba(226,232,240,0.6)", textAlign: "center" }}>
+                <Typography sx={{ color: "var(--sub)", textAlign: "center" }}>
                     {translate("Laddar...", "Loading...")}
                 </Typography>
             ) : null}

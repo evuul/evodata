@@ -1,5 +1,6 @@
 // Selects the memory, persisted or freshly calculated lobby overview for a history range.
 
+import { recoverLobbyTrends } from "./lobbyHistoryRecovery.js";
 import { refreshOverviewEntry, OVERVIEW_TTL_MS, getOverviewCache } from "./lobbyOverviewCache.js";
 import { correctOverview, makeEtag, stockholmTodayYMD } from "./lobbyOverviewHistory.js";
 import { withManualDailyOverrides } from "./lobbyOverviewBackfill.js";
@@ -62,8 +63,7 @@ async function rebuildOverview(context) {
   return { ...result, meta: { ...result.meta, fetchMs: sources.fetchMs, aggMs } };
 }
 
-export async function getLobbyOverview(targetDays) {
-  const todayYmd = stockholmTodayYMD();
+async function loadOverview(targetDays, todayYmd) {
   const [gameAthSnapshot, corrections] = await Promise.all([
     getGameAthSnapshot().catch(() => null), getRegularLobbyDailyHistory(),
   ]);
@@ -80,4 +80,11 @@ export async function getLobbyOverview(targetDays) {
     if (restored) return restored;
   }
   return rebuildOverview(context);
+}
+
+export async function getLobbyOverview(targetDays) {
+  const today = stockholmTodayYMD();
+  const result = await loadOverview(targetDays, today);
+  const data = recoverLobbyTrends(result.data, targetDays, today);
+  return data === result.data ? result : { ...result, data, etag: makeEtag(data) };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+// Shows recent portfolio activity.
 import { Box, Paper, Stack, Typography } from "@mui/material";
 import { formatDate } from "./utils";
 import { softCardBase, text } from "./styles";
@@ -32,7 +33,7 @@ export default function ActivityTable({ translate, activity }) {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                background: "rgba(15,23,42,0.45)",
+                background: "var(--inset)",
                 borderRadius: "10px",
                 border: "1px solid rgba(148,163,184,0.2)",
                 px: 1.5,

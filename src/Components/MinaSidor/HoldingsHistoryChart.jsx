@@ -296,7 +296,7 @@ export default function HoldingsHistoryChart({ translate, profile, historicalDiv
             value={mode}
             onChange={(_, value) => value && setMode(value)}
             sx={{
-              backgroundColor: "rgba(15,23,42,0.45)",
+              backgroundColor: "var(--inset)",
               borderRadius: "999px",
               p: 0.3,
               "& .MuiToggleButton-root": {
@@ -304,7 +304,7 @@ export default function HoldingsHistoryChart({ translate, profile, historicalDiv
                 border: 0,
                 borderRadius: "999px!important",
                 px: 1.3,
-                color: "rgba(226,232,240,0.75)",
+                color: "var(--sub)",
               },
               "& .Mui-selected": {
                 color: "#0f172a",
@@ -366,7 +366,7 @@ export default function HoldingsHistoryChart({ translate, profile, historicalDiv
                   />
                   <RechartsTooltip
                     contentStyle={{
-                      background: "rgba(15,23,42,0.96)",
+                      background: "var(--panel)",
                       border: "1px solid rgba(96,165,250,0.25)",
                       borderRadius: 12,
                       color: "#f8fafc",
@@ -462,7 +462,7 @@ export default function HoldingsHistoryChart({ translate, profile, historicalDiv
                 />
                 <RechartsTooltip
                   contentStyle={{
-                    background: "rgba(15,23,42,0.96)",
+                    background: "var(--panel)",
                     border: "1px solid rgba(34,197,94,0.22)",
                     borderRadius: 12,
                     color: "#f8fafc",

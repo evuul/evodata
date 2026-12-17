@@ -25,3 +25,10 @@ test("date range includes today and retains gaps, quality and zero values across
     today,
   ]);
 });
+
+test("an open day without a reading does not displace a completed day or mask yesterday's gap", () => {
+  const prior = { date: "2026-12-30", avgPlayers: 250 };
+  const last = { date: "2026-12-31", avgPlayers: 350 };
+  assert.deepEqual(dailyWindow([prior, last], 2, "2027-01-01"), [prior, last]);
+  assert.deepEqual(dailyWindow([prior], 2, "2027-01-01"), [prior, { date: last.date, avgPlayers: null }]);
+});

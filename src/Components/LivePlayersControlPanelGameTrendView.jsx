@@ -2,6 +2,7 @@
 
 // Game trend card for the live players overview.
 
+import GameLabel from "./GameLabel";
 import React, { useCallback, useMemo } from "react";
 import {
   Box,
@@ -154,7 +155,7 @@ export default function LivePlayersControlPanelGameTrendView({
               return (
                 <Chip
                   key={option.slug}
-                  label={option.label}
+                  label={<GameLabel id={option.slug}>{option.label}</GameLabel>}
                   onClick={() => onSelectSlug && onSelectSlug(option.slug)}
                   clickable
                   sx={{
@@ -283,6 +284,11 @@ export default function LivePlayersControlPanelGameTrendView({
         </Stack>
       )}
 
+      {chartData.some(row => row.estimated) && (
+        <Typography variant="caption" sx={{ color:"var(--sub)" }}>
+          {translate("Uppskattade dagar", "Estimated days")} · {chartData.filter(row => row.estimated).map(row => formatDateOnly(row.date)).join(", ")}
+        </Typography>
+      )}
       <Box sx={{ height: { xs: 248, md: 260 }, mx: { xs: -1, md: 0 } }}>
         {overviewLoading ? (
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", gap: 1.2 }}>
@@ -324,7 +330,10 @@ export default function LivePlayersControlPanelGameTrendView({
                   borderRadius: 12,
                   color: "#f8fafc",
                 }}
-                formatter={(value) => [`${numberFormatter.format(value)} ${translate("spelare", "players")}`, tooltipLabel]}
+                formatter={(value, _, item) => [
+                  `${numberFormatter.format(value)} ${translate("spelare", "players")}`,
+                  item.payload.estimated ? translate("Uppskattat", "Estimated") : tooltipLabel,
+                ]}
               />
               <Bar dataKey="players" fill={activeColor} radius={[6, 6, 0, 0]} maxBarSize={isMobile ? 20 : 28} />
             </BarChart>

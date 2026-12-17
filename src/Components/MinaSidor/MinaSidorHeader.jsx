@@ -2,43 +2,41 @@
 
 // Renders account controls and the shared live market summary on Mina Sidor.
 
+import { ThemeButton } from "../DashboardTheme";
 import { useState } from "react";
 import NextLink from "next/link";
-import { Box, Button, Link, Stack, ToggleButton, ToggleButtonGroup, Typography, IconButton, Menu, MenuItem } from "@mui/material";
+import {
+  Box,
+  Button,
+  Link,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+  IconButton,
+  Menu,
+  MenuItem,
+} from "@mui/material";
 import Switch from "@mui/material/Switch";
-import NotificationsRoundedIcon from '@mui/icons-material/NotificationsRounded';
+import NotificationsRoundedIcon from "@mui/icons-material/NotificationsRounded";
 import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import { LOCALE_OPTIONS, useLocale } from "@/context/LocaleContext";
-import { liveDot, text } from "./styles";
+import { liveDot } from "./styles";
 import { formatPercent, formatSek } from "./utils";
 import FounderAchievementBadge from "./FounderAchievementBadge";
 
-const PlayerAlertToggle = ({
-  label,
-  description,
-  checked,
-  disabled,
-  onChange,
-  activeColor,
-}) => (
-  <MenuItem
-    disableRipple
-    sx={{ "&:hover": { backgroundColor: "transparent" }, cursor: "default", py: 0.8 }}
-  >
+const PlayerAlertToggle = ({ label, description, checked, disabled, onChange, activeColor }) => (
+  <MenuItem disableRipple sx={{ "&:hover": { backgroundColor: "transparent" }, cursor: "default", py: 0.8 }}>
     <Stack
       direction="row"
       spacing={1.5}
       alignItems="center"
       justifyContent="space-between"
-      sx={{ width: "100%", minWidth: { xs: 250, sm: 310 } }}
+      sx={{ width: "100%", minWidth: 0, whiteSpace: "normal" }}
     >
       <Box>
-        <Typography sx={{ fontSize: "0.86rem", fontWeight: 700 }}>
-          {label}
-        </Typography>
-        <Typography sx={{ color: "rgba(203,213,225,0.66)", fontSize: "0.72rem", mt: 0.15 }}>
-          {description}
-        </Typography>
+        <Typography sx={{ fontSize: "0.86rem", fontWeight: 700 }}>{label}</Typography>
+        <Typography sx={{ color: "var(--sub)", fontSize: "0.72rem", mt: 0.15 }}>{description}</Typography>
       </Box>
       <Switch
         size="small"
@@ -59,6 +57,7 @@ const PlayerAlertToggle = ({
 );
 
 export default function MinaSidorHeader({
+  theme,
   translate,
   totalLivePlayers,
   livePlayersMeta,
@@ -116,24 +115,12 @@ export default function MinaSidorHeader({
     return {
       label: translate(
         `${hour}:00 · ${hourlyComparison.comparableGames} spel · ${hourlyComparison.requestedDays}d snitt ${sign}${delta.toFixed(1)}%`,
-        `${hour}:00 · ${hourlyComparison.comparableGames} games · ${hourlyComparison.requestedDays}d avg ${sign}${delta.toFixed(1)}%`
+        `${hour}:00 · ${hourlyComparison.comparableGames} games · ${hourlyComparison.requestedDays}d avg ${sign}${delta.toFixed(1)}%`,
       ),
       color: delta > 0 ? "#86efac" : delta < 0 ? "#fecaca" : "rgba(226,232,240,0.85)",
-      bg:
-        delta > 0
-          ? "rgba(34,197,94,0.16)"
-          : delta < 0
-          ? "rgba(248,113,113,0.16)"
-          : "rgba(148,163,184,0.14)",
-      border:
-        delta > 0
-          ? "1px solid rgba(34,197,94,0.4)"
-          : delta < 0
-          ? "1px solid rgba(248,113,113,0.4)"
-          : "1px solid rgba(148,163,184,0.35)",
       title: translate(
         `Bas ${Math.round(baseline).toLocaleString("sv-SE")} spelare`,
-        `Base ${Math.round(baseline).toLocaleString("sv-SE")} players`
+        `Base ${Math.round(baseline).toLocaleString("sv-SE")} players`,
       ),
     };
   })();
@@ -155,7 +142,8 @@ export default function MinaSidorHeader({
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          mb: { xs: 1.5, md: 3 },
+          mb: 1.5,
+          flexWrap: "wrap",
         }}
       >
         <Link
@@ -163,7 +151,7 @@ export default function MinaSidorHeader({
           href="/"
           underline="none"
           sx={{
-            color: "rgba(125,211,252,0.95)",
+            color: "var(--sky)",
             fontSize: "0.9rem",
             fontWeight: 700,
             display: "inline-flex",
@@ -176,17 +164,18 @@ export default function MinaSidorHeader({
           <Box component="span" sx={{ display: "inline-flex", fontSize: "1.1rem" }}>
             ←
           </Box>
-          {translate("Tillbaka till startsidan", "Back to start")}
+          EvoTracker
         </Link>
 
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={0.25} alignItems="center">
+          <ThemeButton theme={theme} />
           <IconButton
             onClick={onOpenSettings}
             aria-label={translate("Öppna inställningar", "Open settings")}
             size="small"
             sx={{
-              color: "rgba(226,232,240,0.75)",
-              "&:hover": { color: "#fff", backgroundColor: "rgba(255,255,255,0.05)" }
+              color: "var(--sub)",
+              "&:hover": { color: "#fff", backgroundColor: "rgba(255,255,255,0.05)" },
             }}
           >
             <SettingsRoundedIcon fontSize="small" />
@@ -198,8 +187,8 @@ export default function MinaSidorHeader({
             aria-label={translate("Öppna notiser", "Open notifications")}
             size="small"
             sx={{
-              color: "rgba(226,232,240,0.75)",
-              "&:hover": { color: "#fff", backgroundColor: "rgba(255,255,255,0.05)" }
+              color: "var(--sub)",
+              "&:hover": { color: "#fff", backgroundColor: "rgba(255,255,255,0.05)" },
             }}
           >
             <NotificationsRoundedIcon fontSize="small" />
@@ -210,33 +199,35 @@ export default function MinaSidorHeader({
             open={openNotif}
             onClose={handleNotifClose}
             MenuListProps={{
-              'aria-labelledby': 'notifications-button',
+              "aria-labelledby": "notifications-button",
             }}
             PaperProps={{
               sx: {
-                backgroundColor: "#1e293b",
+                backgroundColor: "var(--panel)",
+                width: 360,
+                "& .MuiMenuItem-root": { whiteSpace: "normal" },
                 border: "1px solid rgba(148,163,184,0.15)",
                 color: "#e2e8f0",
-                mt: 1
-              }
+                mt: 1,
+              },
             }}
           >
-            <MenuItem
-              disableRipple
-              sx={{ "&:hover": { backgroundColor: "transparent" }, cursor: "default", pb: 0.7 }}
-            >
+            <MenuItem disableRipple sx={{ "&:hover": { backgroundColor: "transparent" }, cursor: "default", pb: 0.7 }}>
               <Box>
                 <Typography sx={{ color: "#f8fafc", fontSize: "0.9rem", fontWeight: 800 }}>
                   {translate("Spelarbevakningar", "Player alerts")}
                 </Typography>
-                <Typography sx={{ color: "rgba(203,213,225,0.62)", fontSize: "0.72rem", mt: 0.15 }}>
+                <Typography sx={{ color: "var(--sub)", fontSize: "0.72rem", mt: 0.15 }}>
                   {translate("Skickas som e-postnotiser", "Delivered as email notifications")}
                 </Typography>
               </Box>
             </MenuItem>
             <PlayerAlertToggle
               label={translate("Nytt lobby-ATH", "New lobby ATH")}
-              description={translate("När totalt antal live-spelare slår rekord", "When total live players reach a record")}
+              description={translate(
+                "När totalt antal live-spelare slår rekord",
+                "When total live players reach a record",
+              )}
               checked={lobbyAthEmailEnabled}
               disabled={notificationsSaving}
               onChange={onToggleLobbyAthEmail}
@@ -259,7 +250,15 @@ export default function MinaSidorHeader({
               activeColor="rgba(59,130,246,0.4)"
             />
 
-            <MenuItem disableRipple sx={{ "&:hover": { backgroundColor: "transparent" }, cursor: "default", pt: 1.5, borderTop: "1px solid rgba(148,163,184,0.15)" }}>
+            <MenuItem
+              disableRipple
+              sx={{
+                "&:hover": { backgroundColor: "transparent" },
+                cursor: "default",
+                pt: 1.5,
+                borderTop: "1px solid rgba(148,163,184,0.15)",
+              }}
+            >
               <Stack
                 direction="row"
                 spacing={1}
@@ -284,9 +283,17 @@ export default function MinaSidorHeader({
             </MenuItem>
 
             {isAdminView ? (
-              <MenuItem disableRipple sx={{ "&:hover": { backgroundColor: "transparent" }, cursor: "default", pt: 1.3, borderTop: "1px solid rgba(148,163,184,0.15)" }}>
+              <MenuItem
+                disableRipple
+                sx={{
+                  "&:hover": { backgroundColor: "transparent" },
+                  cursor: "default",
+                  pt: 1.3,
+                  borderTop: "1px solid rgba(148,163,184,0.15)",
+                }}
+              >
                 <Stack spacing={0.9} sx={{ width: "100%" }}>
-                  <Typography sx={{ fontSize: "0.8rem", fontWeight: 700, color: "rgba(226,232,240,0.78)" }}>
+                  <Typography sx={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--sub)" }}>
                     {translate("Preview notiser", "Preview notifications")}
                   </Typography>
                   <Stack direction="row" spacing={0.8} flexWrap="wrap">
@@ -332,7 +339,7 @@ export default function MinaSidorHeader({
             value={locale}
             onChange={(_, value) => value && setLocale(value)}
             sx={{
-              backgroundColor: "rgba(15,23,42,0.45)",
+              backgroundColor: "var(--inset)",
               borderRadius: "999px",
               p: 0.3,
             }}
@@ -345,7 +352,7 @@ export default function MinaSidorHeader({
                   textTransform: "none",
                   border: 0,
                   borderRadius: "999px!important",
-                  color: "rgba(226,232,240,0.75)",
+                  color: "var(--sub)",
                   fontSize: "0.75rem",
                   minHeight: 28,
                   px: 1.1,
@@ -363,218 +370,124 @@ export default function MinaSidorHeader({
         </Stack>
       </Box>
 
-      {/* Main Content Area */}
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: { xs: "column", md: "row" },
-          alignItems: { xs: "flex-start", md: "flex-start" },
-          justifyContent: "space-between",
-          gap: { xs: 0.5, md: 4 }, // REDUCED GAP for mobile
-        }}
-      >
-        {/* Left Column: Title, Greeting, Description, Actions */}
-        <Stack spacing={1.5} sx={{ flex: "1 1 auto", width: "100%", maxWidth: { md: 720 } }}>
-          <Box>
-            <Stack direction="row" spacing={0.8} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: greetingName || isFounder || isAdminView ? 1 : 0 }}>
-              {greetingName ? (
-                <Box
-                  sx={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    px: 0,
-                    py: 0,
-                    width: "fit-content",
-                  }}
-                >
-                  <Typography sx={{ color: "#dbeafe", fontWeight: 700, fontSize: { xs: "0.9rem", md: "0.95rem" } }}>
-                    {greetingName}
-                  </Typography>
-                </Box>
-              ) : null}
-              {isFounder ? (
-                <FounderAchievementBadge
-                  locale={locale}
-                  translate={translate}
-                  founderSince={founderSince}
-                  founderPublic={founderPublic}
-                  founderVisibilitySaving={founderVisibilitySaving}
-                  onToggleFounderVisibility={onToggleFounderVisibility}
-                />
-              ) : isAdminView ? (
-                <FounderAchievementBadge
-                  locale={locale}
-                  translate={translate}
-                  variant="admin"
-                />
-              ) : null}
-            </Stack>
-
-            <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: "1.75rem", md: "2.125rem" } }}>
-              {translate("Dina innehav", "Your holdings")}
-            </Typography>
-          </Box>
-
-          <Typography sx={{ color: text.body, maxWidth: 680, fontSize: { xs: "0.95rem", md: "1rem" }, lineHeight: 1.6 }}>
-            {translate(
-              "Samlad vy över ditt innehav, GAV, livevärde och kommande utdelningar.",
-              "A consolidated view of your holdings, cost basis, live value, and upcoming dividends."
-            )}
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} flexWrap="wrap">
+        <Stack direction="row" alignItems="center" gap={1.5} flexWrap="wrap">
+          <Typography component="h1" sx={{ fontWeight: 800, fontSize: { xs: 22, md: 28 }, letterSpacing: "-0.035em" }}>
+            {translate("Min sida", "My account")}
           </Typography>
-
-          {/* Portfolio actions live in the dashboard hero; support remains close to the account heading. */}
-          <Stack direction="row" spacing={1.5} flexWrap="wrap" sx={{ mt: 0.5 }}>
-              <Button
-                variant="outlined"
-                onClick={onOpenSupport}
-                sx={{
-                  py: 1,
-                  px: 2,
-                  textTransform: "none",
-                  fontWeight: 700,
-                  color: "#e2e8f0",
-                  borderColor: "rgba(148,163,184,0.35)",
-                  position: "relative",
-                  "&:hover": {
-                    borderColor: "rgba(148,163,184,0.6)",
-                    backgroundColor: "rgba(148,163,184,0.08)",
-                  },
-                }}
-              >
-                {translate("Support", "Support")}
-                {supportIndicator ? (
-                  <Box
-                    component="span"
-                    sx={{
-                      ml: 1,
-                      width: 8,
-                      height: 8,
-                      borderRadius: "999px",
-                      backgroundColor: supportIndicator === "reply" ? "#34d399" : "#fde68a",
-                      boxShadow:
-                        supportIndicator === "reply"
-                          ? "0 0 12px rgba(34,197,94,0.35)"
-                          : "0 0 12px rgba(245,158,11,0.25)",
-                      display: "inline-block",
-                    }}
-                  />
-                ) : null}
-              </Button>
-          </Stack>
-        </Stack>
-
-        {/* Live market snapshot */}
-        <Stack
-          direction={{ xs: "column", md: "column" }}
-          spacing={1.5}
-          sx={{
-            minWidth: { md: 300 },
-            alignItems: "stretch",
-            justifyContent: "flex-start",
-            flexWrap: "wrap",
-            mt: { xs: 1.5, md: 0 },
-            mb: { xs: 0.5, md: 0 },
-            width: { xs: "100%", md: "auto" },
-            flexShrink: 0,
-            p: 1.35,
-            borderRadius: "12px",
-            border: "1px solid rgba(148,163,184,0.18)",
-            background: "rgba(15,23,42,0.46)",
-          }}
-        >
-          <Typography sx={{ color: "rgba(148,163,184,0.7)", fontWeight: 800, fontSize: "0.68rem", letterSpacing: 1, textTransform: "uppercase" }}>
-            {translate("Liveöversikt", "Live overview")}
-          </Typography>
-          <Stack spacing={0.25} alignItems="flex-start" sx={{ mb: 0.15 }}>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Box sx={liveDot} />
-              <Typography sx={{ color: text.subtle, fontSize: { xs: "0.95rem", md: "0.85rem" } }}>
-                {translate("Live spelare", "Live players")}
-              </Typography>
-              <Typography variant="h5" sx={{ fontWeight: 800, color: text.heading, fontSize: { xs: "1.5rem", md: "1.25rem" } }}>
-                {totalLivePlayers != null ? totalLivePlayers.toLocaleString("sv-SE") : "–"}
-              </Typography>
-            </Stack>
-            <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.7)" }}>
-              {[
-                livePlayersUpdatedLabel
-                  ? translate(`Uppdaterad ${livePlayersUpdatedLabel}`, `Updated ${livePlayersUpdatedLabel}`)
-                  : null,
-                livePlayersMeta?.excludedGamesCount > 0
-                  ? translate(`${livePlayersMeta.excludedGamesCount} fastnade spel exkluderade`, `${livePlayersMeta.excludedGamesCount} stuck games excluded`)
-                  : null,
-              ].filter(Boolean).join(" · ")}
-            </Typography>
-          </Stack>
-          {hourlyChip ? (
-            <Box
-              title={hourlyChip.title}
-              sx={{
-                px: 1.2,
-                py: 0.45,
-                borderRadius: "999px",
-                fontSize: { xs: "0.8rem", md: "0.74rem" },
-                fontWeight: 700,
-                color: hourlyChip.color,
-                background: hourlyChip.bg,
-                border: hourlyChip.border,
-                alignSelf: "flex-start",
-                mb: 0.15,
-              }}
-            >
-              {hourlyChip.label}
-            </Box>
-          ) : null}
-
-          {/* Live Price & Today's Change - Increased Sizes */}
-          <Stack
-            direction="row"
-            spacing={1}
-            flexWrap="wrap"
-            sx={{ justifyContent: "flex-start" }}
-          >
-            <Box
-              sx={{
-                px: 1.4,
-                py: 0.65,
-                borderRadius: "999px",
-                border: "1px solid rgba(56,189,248,0.38)",
-                background: "rgba(56,189,248,0.14)",
-                color: "#e0f2fe",
-                fontSize: { xs: "0.95rem", md: "0.82rem" },
-                fontWeight: 700,
-                mb: 0.5
-              }}
-            >
-              {translate(`Livekurs: ${formatSek(currentPrice)}`, `Live price: ${formatSek(currentPrice)}`)}
-            </Box>
-
-            {Number.isFinite(todaysChangePercent) && (
+          <Stack direction="row" spacing={0.8} alignItems="center" flexWrap="wrap" useFlexGap>
+            {greetingName ? (
               <Box
                 sx={{
-                  px: 1.4,
-                  py: 0.65,
-                  borderRadius: "999px",
-                  border: "1px solid rgba(34,197,94,0.35)",
-                  background:
-                    todaysChangePercent < 0
-                      ? "rgba(248,113,113,0.16)"
-                      : "rgba(34,197,94,0.16)",
-                  color: todayColor,
-                  fontSize: { xs: "0.95rem", md: "0.82rem" },
-                  fontWeight: 700,
-                  mb: 0.5
+                  display: "inline-flex",
+                  alignItems: "center",
+                  px: 0,
+                  py: 0,
+                  width: "fit-content",
                 }}
               >
-                {translate(
-                  `Dagens rörelse: ${formatPercent(todaysChangePercent)}`,
-                  `Today: ${formatPercent(todaysChangePercent)}`
-                )}
+                <Typography sx={{ color: "#dbeafe", fontWeight: 700, fontSize: { xs: "0.9rem", md: "0.95rem" } }}>
+                  {greetingName}
+                </Typography>
               </Box>
-            )}
+            ) : null}
+            {isFounder ? (
+              <FounderAchievementBadge
+                locale={locale}
+                translate={translate}
+                founderSince={founderSince}
+                founderPublic={founderPublic}
+                founderVisibilitySaving={founderVisibilitySaving}
+                onToggleFounderVisibility={onToggleFounderVisibility}
+              />
+            ) : isAdminView ? (
+              <FounderAchievementBadge locale={locale} translate={translate} variant="admin" />
+            ) : null}
           </Stack>
         </Stack>
-      </Box>
+        <Button
+          variant="outlined"
+          onClick={onOpenSupport}
+          sx={{
+            py: 0.5,
+            px: 2,
+            textTransform: "none",
+            fontWeight: 700,
+            color: "#e2e8f0",
+            borderColor: "rgba(148,163,184,0.35)",
+            position: "relative",
+            "&:hover": {
+              borderColor: "rgba(148,163,184,0.6)",
+              backgroundColor: "rgba(148,163,184,0.08)",
+            },
+          }}
+        >
+          {translate("Support", "Support")}
+          {supportIndicator ? (
+            <Box
+              component="span"
+              sx={{
+                ml: 1,
+                width: 8,
+                height: 8,
+                borderRadius: "999px",
+                backgroundColor: supportIndicator === "reply" ? "#34d399" : "#fde68a",
+                boxShadow:
+                  supportIndicator === "reply" ? "0 0 12px rgba(34,197,94,0.35)" : "0 0 12px rgba(245,158,11,0.25)",
+                display: "inline-block",
+              }}
+            />
+          ) : null}
+        </Button>
+      </Stack>
+      <Stack
+        direction="row"
+        alignItems="center"
+        flexWrap="wrap"
+        useFlexGap
+        gap={1.5}
+        sx={{
+          mt: 1.5,
+          px: 1.5,
+          py: 1,
+          borderRadius: "12px",
+          background: "var(--panel)",
+          border: "1px solid var(--edge)",
+          fontSize: 14,
+        }}
+      >
+        <Stack direction="row" alignItems="center" spacing={1}>
+          <Box sx={liveDot} />
+          <span>{translate("Livespelare", "Live players")}</span>
+          <strong>{totalLivePlayers?.toLocaleString(locale === "sv" ? "sv-SE" : "en-GB") ?? "–"}</strong>
+        </Stack>
+        <span>
+          EVO <strong>{formatSek(currentPrice)}</strong>
+        </span>
+        {Number.isFinite(todaysChangePercent) && (
+          <strong style={{ color: todayColor }}>{formatPercent(todaysChangePercent)}</strong>
+        )}
+        {hourlyChip && (
+          <span title={hourlyChip.title} style={{ color: hourlyChip.color }}>
+            {hourlyChip.label}
+          </span>
+        )}
+        <Typography variant="caption" sx={{ color: "var(--sub)", ml: "auto" }}>
+          {[
+            livePlayersUpdatedLabel
+              ? translate(`Uppdaterad ${livePlayersUpdatedLabel}`, `Updated ${livePlayersUpdatedLabel}`)
+              : null,
+            livePlayersMeta?.excludedGamesCount > 0
+              ? translate(
+                  `${livePlayersMeta.excludedGamesCount} fastnade spel exkluderade`,
+                  `${livePlayersMeta.excludedGamesCount} stuck games excluded`,
+                )
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </Typography>
+      </Stack>
     </Box>
   );
 }

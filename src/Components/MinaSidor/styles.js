@@ -1,7 +1,8 @@
+// Shared card, form and status styles for account views.
 export const cardBase = {
-  background: "rgba(15,23,42,0.6)",
+  background: "var(--panel)",
   borderRadius: "16px",
-  border: "1px solid rgba(226,232,240,0.12)",
+  border: "1px solid var(--edge)",
 };
 
 export const equalHeightCard = {
@@ -12,33 +13,27 @@ export const equalHeightCard = {
 };
 
 export const softCardBase = {
-  background: "rgba(15,23,42,0.55)",
+  background: "var(--inset)",
   borderRadius: "16px",
-  border: "1px solid rgba(226,232,240,0.12)",
+  border: "1px solid var(--edge)",
 };
 
 export const compactCard = {
-  background: "rgba(15,23,42,0.6)",
+  background: "var(--panel)",
   borderRadius: "14px",
-  border: "1px solid rgba(226,232,240,0.12)",
+  border: "1px solid var(--edge)",
 };
 
 export const gradientCards = {
-  liveValue: "rgba(15,23,42,0.62)",
-  costBasis: "rgba(15,23,42,0.62)",
-  valueChange: "rgba(15,23,42,0.62)",
-  dividend: "rgba(15,23,42,0.62)",
+  liveValue: "var(--panel)",
+  costBasis: "var(--panel)",
+  valueChange: "var(--panel)",
+  dividend: "var(--panel)",
 };
 
 export const text = {
-  overline: "rgba(148,163,184,0.75)",
-  body: "rgba(226,232,240,0.72)",
-  soft: "rgba(226,232,240,0.85)",
-  subtle: "rgba(226,232,240,0.75)",
-  muted: "rgba(226,232,240,0.6)",
-  faint: "rgba(226,232,240,0.7)",
-  sectionLabel: "rgba(148,163,184,0.65)",
-  heading: "#f8fafc",
+  overline: "var(--sub)", body: "var(--sub)", soft: "var(--ink)", subtle: "var(--sub)",
+  muted: "var(--sub)", faint: "var(--sub)", sectionLabel: "var(--sub)", heading: "var(--ink)",
 };
 
 export const chipColors = {
@@ -95,20 +90,13 @@ export const ownershipChipColors = {
   },
 };
 export const actionCard = {
-  background: "rgba(15,23,42,0.6)",
+  background: "var(--panel)",
   borderRadius: "16px",
-  border: "1px solid rgba(226,232,240,0.12)",
+  border: "1px solid var(--edge)",
   color: "#f8fafc",
   "& .MuiTypography-root": { color: "inherit" },
   "& .MuiInputBase-input": { color: "#f8fafc" },
-  "& .MuiFormLabel-root": { color: "rgba(226,232,240,0.65)" },
-};
-
-export const pageShell = {
-  background: "#0f172a",
-  borderRadius: { xs: 2, md: 3 },
-  border: "1px solid rgba(148,163,184,0.16)",
-  boxShadow: "0 28px 60px rgba(15,23,42,0.55)",
+  "& .MuiFormLabel-root": { color: "var(--sub)" },
 };
 
 export const sectionDivider = {
@@ -148,7 +136,7 @@ export const inputSx = {
   "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(56,189,248,0.8)" },
 };
 
-export const inputLabelSx = { color: "rgba(226,232,240,0.65)" };
+export const inputLabelSx = { color: "var(--sub)" };
 
 export const buttonStyles = {
   primary: { fontWeight: 700, background: "#2563eb", "&:hover": { background: "#1d4ed8" } },
@@ -161,7 +149,7 @@ export const buttonStyles = {
 };
 
 export const activityRow = {
-  background: "rgba(15,23,42,0.45)",
+  background: "var(--inset)",
   borderRadius: "10px",
   border: "1px solid rgba(148,163,184,0.2)",
   px: 1.5,
@@ -169,6 +157,10 @@ export const activityRow = {
 };
 
 export const modalPaper = {
-  background: "rgba(15,23,42,0.95)",
+  color: "var(--ink)",
+  borderRadius: "16px",
+  m: {xs:1,sm:4},
+  width: {xs:"calc(100% - 16px)",sm:"calc(100% - 64px)"},
+  background: "var(--panel)",
   border: "1px solid rgba(148,163,184,0.2)",
 };

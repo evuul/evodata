@@ -1,5 +1,6 @@
 "use client";
 
+// Summarizes portfolio value and holdings actions.
 import { Box, Button, Paper, Stack, Typography } from "@mui/material";
 import { formatPercent, formatSek } from "./utils";
 import { cardBase, statusColors, text } from "./styles";
@@ -20,7 +21,7 @@ export default function HeroCard({
       sx={{
         p: { xs: 2.5, md: 3 },
         ...cardBase,
-        background: "linear-gradient(135deg, rgba(30,41,59,0.75), rgba(15,23,42,0.9))",
+        background: "var(--panel)",
       }}
     >
       <Stack direction={{ xs: "column", md: "row" }} spacing={3} alignItems={{ md: "center" }}>

@@ -1,5 +1,6 @@
 "use client";
 
+// Previews imported transactions before saving.
 import { useState } from "react";
 import { Box, Button, Stack, Typography } from "@mui/material";
 import { actionCard, buttonStyles, statusColors, text } from "./styles";
@@ -228,7 +229,7 @@ export default function ImportTransactionsTab({ translate, loading, onImportTran
             />
           </Button>
           {importFileName ? (
-            <Typography sx={{ color: "rgba(226,232,240,0.8)", fontWeight: 700 }}>{importFileName}</Typography>
+            <Typography sx={{ color: "var(--sub)", fontWeight: 700 }}>{importFileName}</Typography>
           ) : null}
         </Stack>
 
@@ -239,10 +240,10 @@ export default function ImportTransactionsTab({ translate, loading, onImportTran
               py: 1,
               borderRadius: "12px",
               border: "1px solid rgba(148,163,184,0.18)",
-              background: "rgba(15,23,42,0.35)",
+              background: "var(--inset)",
             }}
           >
-            <Typography sx={{ color: "rgba(226,232,240,0.85)", fontWeight: 800, mb: 0.5 }}>
+            <Typography sx={{ color: "var(--sub)", fontWeight: 800, mb: 0.5 }}>
               {translate("Sammanfattning", "Summary")}
             </Typography>
             <Typography sx={{ color: text.body }}>

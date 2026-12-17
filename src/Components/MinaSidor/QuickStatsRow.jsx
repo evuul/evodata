@@ -1,5 +1,6 @@
 "use client";
 
+// Displays portfolio statistics.
 import { Box, Grid, Paper, Typography } from "@mui/material";
 import { formatPercent, formatSek } from "./utils";
 import { compactCard, statusColors, text } from "./styles";
@@ -28,7 +29,7 @@ export default function QuickStatsRow({
     borderColor: "rgba(148,163,184,0.22)",
     boxShadow: "0 12px 28px rgba(2,6,23,0.35)",
     background:
-      "linear-gradient(135deg, rgba(15,23,42,0.78), rgba(15,23,42,0.62))",
+      "var(--panel)",
   };
 
   const splitColSx = {

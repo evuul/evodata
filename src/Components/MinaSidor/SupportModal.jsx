@@ -184,7 +184,7 @@ export default function SupportModal({ open, onClose, translate, token, identity
       maxWidth="lg"
       PaperProps={{
         sx: {
-          background: "rgba(15,23,42,0.96)",
+          background: "var(--panel)",
           border: "1px solid rgba(148,163,184,0.2)",
         },
       }}
@@ -214,7 +214,7 @@ export default function SupportModal({ open, onClose, translate, token, identity
             sx={{
               borderRadius: "14px",
               border: "1px solid rgba(56,189,248,0.28)",
-              background: "rgba(15,23,42,0.5)",
+              background: "var(--inset)",
               p: { xs: 1.4, md: 1.8 },
             }}
           >
@@ -222,7 +222,7 @@ export default function SupportModal({ open, onClose, translate, token, identity
               <Typography sx={{ color: "#e0f2fe", fontWeight: 900 }}>
                 {translate("Så fungerar supporten", "How support works")}
               </Typography>
-              <Typography sx={{ color: "rgba(226,232,240,0.82)", fontSize: "0.9rem", whiteSpace: "pre-line" }}>
+              <Typography sx={{ color: "var(--sub)", fontSize: "0.9rem", whiteSpace: "pre-line" }}>
                 {translate(
                   "1) Skicka bugg/förslag/fråga här.\n2) Du får svar direkt i samma ticket.\n3) Endast admin kan stänga ticket.\n4) Om ticket är stängd kan du öppna igen med följdfråga.",
                   "1) Send bug reports, feature ideas, or questions here.\n2) You get replies in the same ticket.\n3) Only admin can close a ticket.\n4) If closed, you can reopen with a follow-up."
@@ -244,11 +244,11 @@ export default function SupportModal({ open, onClose, translate, token, identity
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   fullWidth
-                  InputLabelProps={{ sx: { color: "rgba(226,232,240,0.75)" } }}
+                  InputLabelProps={{ sx: { color: "var(--sub)" } }}
                   InputProps={{ sx: { color: text.heading } }}
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      backgroundColor: "rgba(2,6,23,0.15)",
+                      backgroundColor: "var(--inset)",
                       borderRadius: "12px",
                       "& fieldset": { borderColor: "rgba(148,163,184,0.25)" },
                       "&:hover fieldset": { borderColor: "rgba(148,163,184,0.4)" },
@@ -263,11 +263,11 @@ export default function SupportModal({ open, onClose, translate, token, identity
                   fullWidth
                   multiline
                   minRows={7}
-                  InputLabelProps={{ sx: { color: "rgba(226,232,240,0.75)" } }}
+                  InputLabelProps={{ sx: { color: "var(--sub)" } }}
                   InputProps={{ sx: { color: text.heading } }}
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      backgroundColor: "rgba(2,6,23,0.15)",
+                      backgroundColor: "var(--inset)",
                       borderRadius: "12px",
                       "& fieldset": { borderColor: "rgba(148,163,184,0.25)" },
                       "&:hover fieldset": { borderColor: "rgba(148,163,184,0.4)" },
@@ -291,7 +291,7 @@ export default function SupportModal({ open, onClose, translate, token, identity
                 {translate("Dina tickets", "Your tickets")}
               </Typography>
               {!hasTickets && !loading ? (
-                <Typography sx={{ color: "rgba(226,232,240,0.7)" }}>
+                <Typography sx={{ color: "var(--sub)" }}>
                   {translate("Inga tickets ännu.", "No tickets yet.")}
                 </Typography>
               ) : null}
@@ -314,7 +314,7 @@ export default function SupportModal({ open, onClose, translate, token, identity
                       <Typography sx={{ fontWeight: 900, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>
                         {t.subject}
                       </Typography>
-                      <Typography sx={{ color: "rgba(226,232,240,0.65)", fontSize: "0.8rem" }}>
+                      <Typography sx={{ color: "var(--sub)", fontSize: "0.8rem" }}>
                         {translate("Uppdaterad", "Updated")}: {formatWhen(t.updatedAt)}
                       </Typography>
                     </Box>
@@ -346,7 +346,7 @@ export default function SupportModal({ open, onClose, translate, token, identity
               <Box sx={{ ...actionCard, p: 2 }}>
                 <Stack spacing={1}>
                   <Typography sx={{ color: text.heading, fontWeight: 900 }}>{selected.subject}</Typography>
-                  <Typography sx={{ color: "rgba(226,232,240,0.7)", fontWeight: 700, fontSize: "0.85rem" }}>
+                  <Typography sx={{ color: "var(--sub)", fontWeight: 700, fontSize: "0.85rem" }}>
                     {translate("Skapad", "Created")}: {formatWhen(selected.createdAt)}
                     {" • "}
                     {translate("Status", "Status")}:{" "}
@@ -354,7 +354,7 @@ export default function SupportModal({ open, onClose, translate, token, identity
                       {statusLabel(selected.status)}
                     </Box>
                   </Typography>
-                  <Typography sx={{ color: "rgba(226,232,240,0.85)", whiteSpace: "pre-wrap" }}>
+                  <Typography sx={{ color: "var(--sub)", whiteSpace: "pre-wrap" }}>
                     {selected.message}
                   </Typography>
 
@@ -371,10 +371,10 @@ export default function SupportModal({ open, onClose, translate, token, identity
                       <Typography sx={{ color: "#bbf7d0", fontWeight: 900, mb: 0.5 }}>
                         {translate("Svar", "Reply")}
                       </Typography>
-                      <Typography sx={{ color: "rgba(226,232,240,0.85)", whiteSpace: "pre-wrap" }}>
+                      <Typography sx={{ color: "var(--sub)", whiteSpace: "pre-wrap" }}>
                         {selected.adminReply.message}
                       </Typography>
-                      <Typography sx={{ color: "rgba(226,232,240,0.65)", fontSize: "0.8rem", mt: 0.6 }}>
+                      <Typography sx={{ color: "var(--sub)", fontSize: "0.8rem", mt: 0.6 }}>
                         {translate("Svarad", "Replied")}: {formatWhen(selected.adminReply.repliedAt)}
                       </Typography>
                     </Box>
@@ -390,7 +390,7 @@ export default function SupportModal({ open, onClose, translate, token, identity
                         textTransform: "none",
                         fontWeight: 800,
                         borderColor: "rgba(148,163,184,0.32)",
-                        color: "rgba(226,232,240,0.9)",
+                        color: "var(--sub)",
                         "&:hover": {
                           borderColor: "rgba(148,163,184,0.55)",
                           backgroundColor: "rgba(148,163,184,0.08)",
@@ -401,7 +401,7 @@ export default function SupportModal({ open, onClose, translate, token, identity
                     </Button>
                   ) : (
                     <Stack spacing={1} sx={{ mt: 0.8 }}>
-                      <Typography sx={{ color: "rgba(226,232,240,0.65)", fontWeight: 700, fontSize: "0.85rem" }}>
+                      <Typography sx={{ color: "var(--sub)", fontWeight: 700, fontSize: "0.85rem" }}>
                         {translate("Ticketen är stängd. Har du följdfråga kan du öppna den igen.", "This ticket is closed. Reopen if you have a follow-up.")}
                       </Typography>
                       <TextField
@@ -411,11 +411,11 @@ export default function SupportModal({ open, onClose, translate, token, identity
                         fullWidth
                         multiline
                         minRows={3}
-                        InputLabelProps={{ sx: { color: "rgba(226,232,240,0.75)" } }}
+                        InputLabelProps={{ sx: { color: "var(--sub)" } }}
                         InputProps={{ sx: { color: text.heading } }}
                         sx={{
                           "& .MuiOutlinedInput-root": {
-                            backgroundColor: "rgba(2,6,23,0.15)",
+                            backgroundColor: "var(--inset)",
                             borderRadius: "12px",
                             "& fieldset": { borderColor: "rgba(148,163,184,0.25)" },
                             "&:hover fieldset": { borderColor: "rgba(148,163,184,0.4)" },

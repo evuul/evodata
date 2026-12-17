@@ -1,5 +1,6 @@
 "use client";
 
+// Handles purchases, sales and cost basis changes.
 import { useState } from "react";
 import { Box, Button, Dialog, Stack, Tab, Tabs, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { actionCard, buttonStyles, inputLabelSx, inputSx, modalPaper, statusColors, text } from "./styles";
@@ -49,7 +50,7 @@ export default function ManageHoldingsModal({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: modalPaper }}>
-      <Box sx={{ p: 3 }}>
+      <Box sx={{ p: {xs:1.5,sm:3} }}>
         <Typography variant="h6" sx={{ fontWeight: 700, color: text.heading }}>
           {translate("Hantera innehav", "Manage holdings")}
         </Typography>
@@ -92,11 +93,12 @@ export default function ManageHoldingsModal({
         <Tabs
           value={tab}
           onChange={(_, next) => setTab(next)}
-          variant="fullWidth"
+          variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile
           sx={{
             mt: 1.2,
             "& .MuiTab-root": { color: text.subtle, minHeight: 42, textTransform: "none", fontWeight: 600 },
             "& .Mui-selected": { color: text.heading },
+            "& .MuiTabs-indicator": { backgroundColor:"var(--sky)" },
           }}
         >
           <Tab label={translate("Köp/Öka", "Buy/Increase")} />

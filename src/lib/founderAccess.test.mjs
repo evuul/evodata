@@ -69,3 +69,7 @@ test("limits Founder access to the first 30 qualified supporters", () => {
   assert.equal(isFounderEmail("founder-30@example.com", cappedRecords), true);
   assert.equal(isFounderEmail("founder-31@example.com", cappedRecords), false);
 });
+
+test("a supplied Founder flag never bypasses the private registry", () => {
+  assert.equal(hasExtendedDataAccess({ isFounder: true, email: "ordinary@example.com" }, []), false);
+});

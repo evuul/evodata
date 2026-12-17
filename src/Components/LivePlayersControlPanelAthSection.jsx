@@ -2,6 +2,7 @@
 
 // ATH section for the live players control panel.
 
+import GameLabel from "./GameLabel";
 import React, { useMemo } from "react";
 import {
   Box,
@@ -117,7 +118,7 @@ export default function LivePlayersControlPanelAthSection({
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
                   <Box sx={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: row.color, flexShrink: 0 }} />
                   <Typography sx={{ color: "#f8fafc", fontWeight: 600, overflowWrap: "anywhere" }}>
-                    #{index + 1} {row.label}
+                    #{index + 1} <GameLabel id={row.slug}>{row.label}</GameLabel>
                   </Typography>
                 </Stack>
                 <Stack

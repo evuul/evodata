@@ -20,10 +20,10 @@ export default function AdminTools({
     return (
         <Stack spacing={1.2} sx={{ width: "100%", alignItems: "center" }}>
             <Stack spacing={0.7} sx={{ width: "100%", maxWidth: 980, alignItems: "center" }}>
-                <Typography sx={{ color: "rgba(226,232,240,0.78)", textAlign: "center", fontWeight: 800 }}>
+                <Typography sx={{ color: "var(--sub)", textAlign: "center", fontWeight: 800 }}>
                     {translate("Förhandsvisning av Founder-utmärkelse", "Founder achievement preview")}
                 </Typography>
-                <Typography sx={{ color: "rgba(148,163,184,0.68)", textAlign: "center", fontSize: "0.76rem" }}>
+                <Typography sx={{ color: "var(--sub)", textAlign: "center", fontSize: "0.76rem" }}>
                     {translate(
                         "Detta är endast en adminförhandsvisning och ger inte ditt konto Founder-status.",
                         "This is an admin-only preview and does not give your account Founder status."

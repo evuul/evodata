@@ -44,14 +44,14 @@ function HighlightCard({ type, event, locale, translate }) {
         borderRadius: "13px",
         color: "inherit",
         textDecoration: "none",
-        background: "rgba(15,23,42,0.42)",
+        background: "var(--inset)",
         border: isReport
           ? "1px solid rgba(56,189,248,0.28)"
           : "1px solid rgba(167,139,250,0.28)",
         transition: "border-color 160ms ease, background 160ms ease",
         "&:hover": {
           borderColor: isReport ? "rgba(125,211,252,0.55)" : "rgba(196,181,253,0.55)",
-          background: "rgba(30,41,59,0.62)",
+          background: "var(--inset)",
         },
         "&:focus-visible": {
           outline: "2px solid #7dd3fc",

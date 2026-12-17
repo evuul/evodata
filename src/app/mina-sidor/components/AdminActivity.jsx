@@ -38,26 +38,26 @@ export default function AdminActivity({
 
             {adminActivityGeoSummary ? (
                 <Stack direction="row" spacing={1.5} justifyContent="center" flexWrap="wrap">
-                    <Typography sx={{ color: "rgba(226,232,240,0.8)", fontSize: "0.9rem", fontWeight: 700 }}>
+                    <Typography sx={{ color: "var(--sub)", fontSize: "0.9rem", fontWeight: 700 }}>
                         {translate(
                             `SE: ${Number(adminActivityGeoSummary?.seActive || 0)}`,
                             `SE: ${Number(adminActivityGeoSummary?.seActive || 0)}`
                         )}
                     </Typography>
-                    <Typography sx={{ color: "rgba(226,232,240,0.8)", fontSize: "0.9rem", fontWeight: 700 }}>
+                    <Typography sx={{ color: "var(--sub)", fontSize: "0.9rem", fontWeight: 700 }}>
                         {translate(
                             `Utländska IP: ${Number(adminActivityGeoSummary?.foreignActive || 0)}`,
                             `Foreign IPs: ${Number(adminActivityGeoSummary?.foreignActive || 0)}`
                         )}
                     </Typography>
-                    <Typography sx={{ color: "rgba(226,232,240,0.8)", fontSize: "0.9rem", fontWeight: 700 }}>
+                    <Typography sx={{ color: "var(--sub)", fontSize: "0.9rem", fontWeight: 700 }}>
                         {translate(
                             `Okänt land: ${Number(adminActivityGeoSummary?.unknownCountryActive || 0)}`,
                             `Unknown country: ${Number(adminActivityGeoSummary?.unknownCountryActive || 0)}`
                         )}
                     </Typography>
                     {Array.isArray(adminActivityGeoSummary?.byCountry) && adminActivityGeoSummary.byCountry.length ? (
-                        <Typography sx={{ color: "rgba(226,232,240,0.7)", fontSize: "0.85rem" }}>
+                        <Typography sx={{ color: "var(--sub)", fontSize: "0.85rem" }}>
                             {translate(
                                 `Toppländer: ${adminActivityGeoSummary.byCountry
                                     .slice(0, 5)
@@ -94,7 +94,7 @@ export default function AdminActivity({
                                 sx={{
                                     border: "1px solid rgba(148,163,184,0.22)",
                                     borderRadius: "12px",
-                                    background: "rgba(15,23,42,0.45)",
+                                    background: "var(--inset)",
                                     px: 1.4,
                                     py: 1.1,
                                     display: "grid",
@@ -124,7 +124,7 @@ export default function AdminActivity({
                                     {email ? (
                                         <Typography
                                             sx={{
-                                                color: "rgba(226,232,240,0.65)",
+                                                color: "var(--sub)",
                                                 fontSize: "0.82rem",
                                                 overflow: "hidden",
                                                 textOverflow: "ellipsis",
@@ -143,7 +143,7 @@ export default function AdminActivity({
                                 >
                                     {statusLabel}
                                 </Typography>
-                                <Typography sx={{ color: "rgba(226,232,240,0.75)" }}>
+                                <Typography sx={{ color: "var(--sub)" }}>
                                     {translate("Senast", "Last")}: {whenLabel}
                                     {" • "}
                                     {translate("Vy", "View")}: {locationLabel}
@@ -157,7 +157,7 @@ export default function AdminActivity({
                     })}
                 </Stack>
             ) : !adminActivityLoading ? (
-                <Typography sx={{ color: "rgba(226,232,240,0.7)", textAlign: "center" }}>
+                <Typography sx={{ color: "var(--sub)", textAlign: "center" }}>
                     {translate("Ingen aktivitet ännu.", "No activity yet.")}
                 </Typography>
             ) : null}

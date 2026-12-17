@@ -51,7 +51,7 @@ export default function PortfolioTimelineCard({
             {translate("Köp, försäljningar och utdelningar i kronologisk ordning.", "Purchases, sales and dividends in chronological order.")}
           </Typography>
         </Box>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
           <Chip
             size="small"
             label={timeline.source === "transactions"

@@ -6,7 +6,7 @@ import {
   STANDARD_HISTORY_MAX_DAYS,
 } from "./historyRange.js";
 import { FOUNDER_PROGRAM } from "../config/founderProgram.js";
-import { isSubscriberActive } from "./subscriberAccess.js";
+import { canViewExtendedLobby } from "./subscriberAccess.js";
 
 const normalizeEmail = (value) => String(value || "").trim().toLowerCase();
 
@@ -34,10 +34,7 @@ export function isFounderEmail(email, records = FOUNDERS) {
 }
 
 export function hasExtendedDataAccess(user, records = FOUNDERS) {
-  return (
-    Boolean(user?.isAdmin || isSubscriberActive(user)) ||
-    isFounderEmail(user?.email, records)
-  );
+  return canViewExtendedLobby({ ...user, isFounder: isFounderEmail(user?.email, records) });
 }
 
 export function normalizeHistoryDays(value, { hasExtendedAccess = false } = {}) {

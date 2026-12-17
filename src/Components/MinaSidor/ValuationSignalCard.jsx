@@ -140,7 +140,7 @@ function MetricBox({ label, value, moodLabel, moodColor, ratio, tooltip }) {
       sx={{
         p: 1.4,
         borderRadius: "14px",
-        background: "rgba(30,41,59,0.6)",
+        background: "var(--inset)",
         border: "1px solid rgba(148,163,184,0.2)",
         height: "100%",
         minHeight: 128,
@@ -149,7 +149,7 @@ function MetricBox({ label, value, moodLabel, moodColor, ratio, tooltip }) {
       }}
     >
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.7 }}>
-        <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.8)" }}>
+        <Typography variant="caption" sx={{ color: "var(--sub)" }}>
           {label}
         </Typography>
         {tooltip ? (
@@ -157,7 +157,7 @@ function MetricBox({ label, value, moodLabel, moodColor, ratio, tooltip }) {
             <InfoOutlinedIcon
               sx={{
                 fontSize: 14,
-                color: "rgba(148,163,184,0.85)",
+                color: "var(--sub)",
                 cursor: "help",
               }}
             />
@@ -179,7 +179,7 @@ function MetricBox({ label, value, moodLabel, moodColor, ratio, tooltip }) {
           mt: 1.1,
           height: 6,
           borderRadius: 99,
-          backgroundColor: "rgba(15,23,42,0.5)",
+          backgroundColor: "var(--inset)",
           "& .MuiLinearProgress-bar": { borderRadius: 99, backgroundColor: moodColor },
         }}
       />
@@ -191,15 +191,15 @@ function DimensionScore({ label, score }) {
   const value = Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : 0;
   const color = value >= 80 ? "#34d399" : value >= 65 ? "#7dd3fc" : value >= 50 ? "#facc15" : "#f87171";
   return (
-    <Box sx={{ p: 1.3, borderRadius: "14px", background: "rgba(30,41,59,0.5)", border: "1px solid rgba(148,163,184,0.18)" }}>
+    <Box sx={{ p: 1.3, borderRadius: "14px", background: "var(--inset)", border: "1px solid rgba(148,163,184,0.18)" }}>
       <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mb: 0.7 }}>
-        <Typography variant="caption" sx={{ color: "rgba(203,213,225,0.82)", fontWeight: 700 }}>{label}</Typography>
+        <Typography variant="caption" sx={{ color: "var(--sub)", fontWeight: 700 }}>{label}</Typography>
         <Typography sx={{ color, fontWeight: 800 }}>{Number.isFinite(score) ? `${score}/100` : "–"}</Typography>
       </Stack>
       <LinearProgress
         variant="determinate"
         value={value}
-        sx={{ height: 6, borderRadius: 99, backgroundColor: "rgba(15,23,42,0.65)", "& .MuiLinearProgress-bar": { borderRadius: 99, backgroundColor: color } }}
+        sx={{ height: 6, borderRadius: 99, backgroundColor: "var(--inset)", "& .MuiLinearProgress-bar": { borderRadius: 99, backgroundColor: color } }}
       />
     </Box>
   );
@@ -240,7 +240,7 @@ export default function ValuationSignalCard({ translate, currentPrice, isUnlocke
         sx={{
           borderRadius: "18px",
           border: "1px dashed rgba(148,163,184,0.4)",
-          background: "rgba(15,23,42,0.62)",
+          background: "var(--panel)",
           p: { xs: 2, sm: 2.4 },
         }}
       >
@@ -248,7 +248,7 @@ export default function ValuationSignalCard({ translate, currentPrice, isUnlocke
           <Typography variant="h6" sx={{ color: "#f8fafc", fontWeight: 700 }}>
             {translate("Fundamental modellpoäng", "Fundamental model score")}
           </Typography>
-          <Typography variant="body2" sx={{ color: "rgba(203,213,225,0.82)" }}>
+          <Typography variant="body2" sx={{ color: "var(--sub)" }}>
             {translate(
               "Låst funktion. Tillgänglig för prenumeranter och admin.",
               "Locked feature. Available for subscribers and admin."
@@ -325,7 +325,7 @@ export default function ValuationSignalCard({ translate, currentPrice, isUnlocke
       sx={{
         borderRadius: "20px",
         border: "1px solid rgba(148,163,184,0.26)",
-        background: "linear-gradient(140deg, rgba(10,18,35,0.9), rgba(12,26,46,0.8))",
+        background: "var(--panel)",
         p: { xs: 2, sm: 2.4 },
         position: "relative",
         overflow: "hidden",
@@ -367,13 +367,13 @@ export default function ValuationSignalCard({ translate, currentPrice, isUnlocke
               sx={{
                 borderRadius: "16px",
                 border: "1px solid rgba(148,163,184,0.22)",
-                background: "rgba(15,23,42,0.5)",
+                background: "var(--inset)",
                 p: 1.6,
                 height: "100%",
               }}
             >
               <Stack spacing={0.9}>
-                <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.85)" }}>
+                <Typography variant="caption" sx={{ color: "var(--sub)" }}>
                   {translate("Samlad modellpoäng", "Overall model score")}
                 </Typography>
                 <Stack direction="row" spacing={1.2} alignItems="baseline">
@@ -390,21 +390,21 @@ export default function ValuationSignalCard({ translate, currentPrice, isUnlocke
                   sx={{
                     height: 8,
                     borderRadius: 99,
-                    backgroundColor: "rgba(15,23,42,0.65)",
+                    backgroundColor: "var(--inset)",
                     "& .MuiLinearProgress-bar": {
                       borderRadius: 99,
                       backgroundColor: signalStyle.color,
                     },
                   }}
                 />
-                <Typography variant="caption" sx={{ color: "rgba(203,213,225,0.72)" }}>
+                <Typography variant="caption" sx={{ color: "var(--sub)" }}>
                   {translate(
                     "Viktad sammanvägning av värdering, kassaflöde, trend och kapitalallokering.",
                     "Weighted combination of valuation, cash flow, trend and capital allocation."
                   )}
                 </Typography>
                 {signal?.meta?.latestQuarter ? (
-                  <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.78)" }}>
+                  <Typography variant="caption" sx={{ color: "var(--sub)" }}>
                     {translate(`Senaste kvartal: ${signal.meta.latestQuarter}`, `Latest quarter: ${signal.meta.latestQuarter}`)}
                   </Typography>
                 ) : null}
@@ -427,7 +427,7 @@ export default function ValuationSignalCard({ translate, currentPrice, isUnlocke
                 <Typography variant="subtitle2" sx={{ color: "#f8fafc", fontWeight: 700 }}>
                   {translate("Snabb tolkning", "Quick interpretation")}
                 </Typography>
-                <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.9)" }}>
+                <Typography variant="body2" sx={{ color: "var(--sub)" }}>
                   {hasPenalties
                     ? translate(
                         "Värderingen stöds av flera nyckeltal, men aktiva trendrisker drar ned helhetsbilden.",
@@ -438,7 +438,7 @@ export default function ValuationSignalCard({ translate, currentPrice, isUnlocke
                         "The model shows a stable overall profile without active trend warnings."
                       )}
                 </Typography>
-                <Typography variant="caption" sx={{ color: "rgba(203,213,225,0.82)" }}>
+                <Typography variant="caption" sx={{ color: "var(--sub)" }}>
                   {translate(
                     `Om hela mandatet om 2 md EUR används vid dagens kurs motsvarar det ${buybackMetricLabel} av börsvärdet och en teoretisk EPS-effekt på cirka ${buybackBoostLabel}.`,
                     `If the full EUR 2bn mandate is used at today's price, it equals ${buybackMetricLabel} of market cap and a theoretical EPS effect of about ${buybackBoostLabel}.`

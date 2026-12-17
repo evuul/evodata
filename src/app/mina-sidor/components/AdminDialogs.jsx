@@ -1,4 +1,5 @@
 
+// Groups the administration dialogs.
 import {
     Dialog,
     DialogTitle,
@@ -29,7 +30,7 @@ export function AdminDialogs({
                 maxWidth="lg"
                 PaperProps={{
                     sx: {
-                        background: "rgba(15,23,42,0.96)",
+                        background: "var(--panel)",
                         border: "1px solid rgba(148,163,184,0.2)",
                         height: { xs: "92vh", md: "90vh" },
                         maxHeight: { xs: "92vh", md: "90vh" },
@@ -40,7 +41,7 @@ export function AdminDialogs({
                 <DialogContent sx={{ pt: 0.5, height: "100%" }}>
                     <Box
                         sx={{
-                            background: "#0b1220",
+                            background: "var(--panel)",
                             borderRadius: 2,
                             border: "1px solid rgba(148,163,184,0.2)",
                             p: 1,
@@ -56,7 +57,7 @@ export function AdminDialogs({
                                 minHeight: "70vh",
                                 border: 0,
                                 borderRadius: "8px",
-                                background: "#0b1220",
+                                background: "var(--panel)",
                             }}
                         />
                     </Box>
@@ -71,7 +72,7 @@ export function AdminDialogs({
                 maxWidth="md"
                 PaperProps={{
                     sx: {
-                        background: "rgba(15,23,42,0.96)",
+                        background: "var(--panel)",
                         border: "1px solid rgba(148,163,184,0.2)",
                     },
                 }}
@@ -83,7 +84,7 @@ export function AdminDialogs({
                     {adminSupportSelected ? (
                         <Stack spacing={1.4}>
                             <Typography sx={{ color: "#f8fafc", fontWeight: 900 }}>{adminSupportSelected.subject}</Typography>
-                            <Typography sx={{ color: "rgba(226,232,240,0.7)", fontWeight: 700, fontSize: "0.85rem" }}>
+                            <Typography sx={{ color: "var(--sub)", fontWeight: 700, fontSize: "0.85rem" }}>
                                 {[
                                     adminSupportSelected.firstName,
                                     adminSupportSelected.lastName,
@@ -101,11 +102,11 @@ export function AdminDialogs({
                                 sx={{
                                     border: "1px solid rgba(148,163,184,0.18)",
                                     borderRadius: "12px",
-                                    background: "rgba(15,23,42,0.45)",
+                                    background: "var(--inset)",
                                     p: 1.4,
                                 }}
                             >
-                                <Typography sx={{ color: "rgba(226,232,240,0.9)", whiteSpace: "pre-wrap" }}>
+                                <Typography sx={{ color: "var(--sub)", whiteSpace: "pre-wrap" }}>
                                     {adminSupportSelected.message}
                                 </Typography>
                             </Box>
@@ -119,11 +120,11 @@ export function AdminDialogs({
                                 fullWidth
                                 multiline
                                 minRows={4}
-                                InputLabelProps={{ sx: { color: "rgba(226,232,240,0.75)" } }}
+                                InputLabelProps={{ sx: { color: "var(--sub)" } }}
                                 InputProps={{ sx: { color: "#f8fafc" } }}
                                 sx={{
                                     "& .MuiOutlinedInput-root": {
-                                        backgroundColor: "rgba(2,6,23,0.15)",
+                                        backgroundColor: "var(--inset)",
                                         borderRadius: "12px",
                                         "& fieldset": { borderColor: "rgba(148,163,184,0.25)" },
                                         "&:hover fieldset": { borderColor: "rgba(148,163,184,0.4)" },
@@ -166,7 +167,7 @@ export function AdminDialogs({
                             </Stack>
                         </Stack>
                     ) : (
-                        <Typography sx={{ color: "rgba(226,232,240,0.7)" }}>
+                        <Typography sx={{ color: "var(--sub)" }}>
                             {adminSupportReplyLoading ? translate("Laddar...", "Loading...") : "—"}
                         </Typography>
                     )}

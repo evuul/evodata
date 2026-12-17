@@ -1,7 +1,8 @@
 /* Dashboard colour tokens, responsive navigation and overview surfaces. */
 .dashboard,
 .publicPage,
-.drawer {
+.drawer,
+:global(body):has(.account) {
   --inset: #303c4d;
   --bg: #22364d;
   --chrome: #1b2c40;
@@ -23,7 +24,8 @@
 }
 .drawer[data-theme="graphite"],
 .dashboard[data-theme="graphite"],
-.publicPage[data-theme="graphite"] {
+.publicPage[data-theme="graphite"],
+:global(body):has(.account[data-theme="graphite"]) {
   --inset: #29292c;
   --bg: #101011;
   --chrome: #171719;
@@ -722,10 +724,10 @@
     display: inline;
   }
 }
-:global(body):has(.dashboard, .publicPage) footer {
+:global(body):has(.dashboard, .publicPage, .account) footer {
   background-color: #1b2c40;
 }
-:global(body):has(.dashboard[data-theme="graphite"], .publicPage[data-theme="graphite"]) footer {
+:global(body):has(.dashboard[data-theme="graphite"], .publicPage[data-theme="graphite"], .account[data-theme="graphite"]) footer {
   background-color: #171719;
 }
 
@@ -752,4 +754,88 @@
   .detail {
     margin-top: 5px;
   }
+}
+
+.newGame {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--sea);
+  color: #112d26;
+  font: 750 11px/1.3 var(--font-geist-sans), sans-serif;
+  vertical-align: middle;
+}
+
+/* Account dialogs render in a portal and inherit the palette from the page body. */
+.account {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.account :global(.MuiPaper-root) {
+  background-image: none;
+  color: var(--ink);
+  box-shadow: none;
+}
+.account :global(.MuiStack-root) {
+  min-width: 0;
+}
+.account :global(.MuiTypography-root),
+.account :global(.MuiButtonBase-root) {
+  font-family: inherit;
+}
+.account :global(.MuiButton-root) {
+  text-transform: none;
+}
+.account :global(.MuiChip-root) {
+  max-width: 100%;
+}
+.account :global(.MuiToggleButtonGroup-root) {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.account :global(.recharts-wrapper) {
+  max-width: 100%;
+}
+.accountNav {
+  position: sticky;
+  top: 6px;
+  z-index: 20;
+  width: 100%;
+  max-width: 1280px;
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  background: var(--chrome);
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+}
+.accountNav button, .accountNav select {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  flex: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 11px;
+  color: var(--sub);
+  min-height: 42px;
+  cursor: pointer;
+}
+.accountNav button:hover {
+  background: var(--soft);
+}
+.accountNav button[aria-current], .accountNav select {
+  background: var(--sky);
+  color: #142635;
+}
+.accountNav select {
+  display: none;
+  padding-inline: 12px;
+}
+@media (max-width: 900px) {
+  .accountNav button { display: none; }
+  .accountNav select { display: block; }
 }
