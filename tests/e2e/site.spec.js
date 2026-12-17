@@ -374,7 +374,23 @@ test("failed trend requests recover and the footer stays above mobile navigation
   }
 });
 
-test("overview expands regular games without requesting premium data", async ({ page }) => {
+async function expectGameColumns(games, mobile) {
+  const positions = await games.getByRole("listitem").evaluateAll((items) =>
+    items.map((item) => {
+      const { x, y } = item.getBoundingClientRect();
+      return { x, y };
+    }),
+  );
+  const split = mobile ? positions.length : Math.ceil(positions.length / 2);
+  if (!mobile) expect(positions[split].x).toBeGreaterThan(positions[0].x);
+  for (const [index, position] of positions.entries()) {
+    expect(position.x).toBe(positions[index < split ? 0 : split].x);
+    if (index >= split) expect(position.y).toBe(positions[index - split].y);
+    else if (index > 0) expect(position.y).toBeGreaterThan(positions[index - 1].y);
+  }
+}
+
+test("overview expands regular games without requesting premium data", async ({ page, isMobile }) => {
   await mockApis(page, { signedIn: true });
   await page.clock.setFixedTime(new Date("2026-12-17T10:00:00Z"));
   let extendedRequests = 0;
@@ -396,6 +412,7 @@ test("overview expands regular games without requesting premium data", async ({ 
   await page.goto("/");
   const games = page.getByRole("region", { name: "Livespel", exact: true });
   await expect(games.getByRole("listitem")).toHaveCount(10);
+  await expectGameColumns(games, isMobile);
   await expect(games.getByRole("listitem").first()).toContainText("Monopoly Live");
   await expect(page.getByRole("heading", { name: "Mina favoriter" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Kalender" })).toHaveCount(0);
@@ -403,10 +420,12 @@ test("overview expands regular games without requesting premium data", async ({ 
   const collapse = games.getByRole("button", { name: "Visa färre" });
   await expect(collapse).toHaveAttribute("aria-expanded", "true");
   expect(await games.getByRole("listitem").count()).toBeGreaterThan(10);
+  await expectGameColumns(games, isMobile);
   await expect(games).not.toContainText("extended-only");
   await expect(games.getByText("New", { exact: true })).toHaveCount(1);
   await collapse.click();
   await expect(games.getByRole("listitem")).toHaveCount(10);
+  await expectGameColumns(games, isMobile);
   await page.goto("/?panel=extended");
   await expect(page.getByRole("link", { name: "Läs om Premium" })).toBeVisible();
   expect(extendedRequests).toBe(0);
