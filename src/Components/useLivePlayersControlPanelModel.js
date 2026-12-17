@@ -1,88 +1,37 @@
 "use client";
 
-// Data and state model for the live players control panel.
+// Coordinates live rankings, trend selections and access to history panels.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePlayersLive } from "../context/PlayersLiveContext";
-import { useAuth } from "@/context/AuthContext";
-import { GAMES as GAME_CONFIG, COLORS as GAME_COLORS } from "@/config/games";
-import { fetchOverviewSharedWithOptions } from "@/lib/csOverviewClient";
-import { fetchMonthlyLobbyActivity } from "@/lib/monthlyLobbyClient";
 import { useLocale, useTranslate } from "@/context/LocaleContext";
-import { isPrimaryAdminEmail } from "@/lib/adminAccess";
-import { finiteNumberOrNull } from "@/lib/livePlayerSnapshot";
-import { PersistentCache } from "@/lib/persistentCache";
-import { normalizeLiveOverviewPayload } from "@/lib/liveOverviewPayload";
+import { useAuth } from "@/context/AuthContext";
+import { useMemo, useState, useEffect } from "react";
+import useLobbyHistory from "./useLobbyHistory";
+import useMonthlyActivity from "./useMonthlyActivity";
 import {
-  getStockholmTodayYmd,
   formatDateTime,
-  formatDateOnly,
-  normalizeDailySeries,
-  reconcileGamePeakWithLive,
-  reconcileTodayPeak,
-  computeTrendDiff,
   applyMovingAverage,
-  dateFormatter,
+  computeTrendDiff,
+  reconcileGamePeakWithLive,
+  formatDateOnly,
   timeFormatter,
 } from "@/lib/livePlayersControlPanel";
-
-const ATH_FORCE_REFRESH_STORAGE_KEY = "ath_force_refresh_last_at";
-const ATH_FORCE_REFRESH_MS = 3 * 60 * 60 * 1000;
+import { GAMES as GAME_CONFIG, COLORS as GAME_COLORS } from "@/config/games";
+import useLivePlayerPeaks from "./useLivePlayerPeaks";
+import { SLUG_TO_GAME } from "./liveGameIndex";
+import useAsiaTracker from "./useAsiaTracker";
 
 const STANDARD_TREND_DAY_OPTIONS = [30, 60, 90, 180];
 const EXTENDED_TREND_DAY_OPTIONS = [...STANDARD_TREND_DAY_OPTIONS, 365, 730];
 const MA_WINDOW_OPTIONS = [7, 14, 30];
 const TOP_GROWTH_DAYS = 90;
-const DEFAULT_OVERVIEW_HISTORY_DAYS = 180;
+
 const STANDARD_ATH_DAY_OPTIONS = [90, 180];
 const EXTENDED_ATH_DAY_OPTIONS = [...STANDARD_ATH_DAY_OPTIONS, 365, 730];
 const INITIAL_VISIBLE_LIVE = 10;
 const INITIAL_VISIBLE_ATH = 10;
-const ASIA_GAME_KEYS = [
-  "bac-bo",
-  "lightning-bac-bo",
-  "lightning-baccarat",
-  "super-sic-bo",
-  "fan-tan-live",
-  "super-andar-bahar",
-  "speed-baccarat-a",
-  "lightning-dice",
-];
-const ASIA_GAME_KEY_SET = new Set(ASIA_GAME_KEYS);
-const ASIA_AGG_COLOR = "#fde047";
+
 const SHOW_YESTERDAY_PEAK_CARD = false;
-
-const overviewCache = new PersistentCache("overview_");
-const OVERVIEW_TTL = 2 * 60 * 1000;
-
-const SLUG_TO_GAME = (() => {
-  const map = new Map();
-  (GAME_CONFIG || []).forEach((game) => {
-    if (game?.slug) map.set(game.slug, game);
-    if (game?.id) map.set(game.id, game);
-  });
-  return map;
-})();
-
-const shouldRunAthForceRefresh = () => {
-  if (typeof window === "undefined") return false;
-  try {
-    const raw = Number(window.localStorage.getItem(ATH_FORCE_REFRESH_STORAGE_KEY));
-    if (!Number.isFinite(raw) || raw <= 0) return true;
-    return Date.now() - raw >= ATH_FORCE_REFRESH_MS;
-  } catch {
-    return true;
-  }
-};
-
-const markAthForceRefreshNow = () => {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(ATH_FORCE_REFRESH_STORAGE_KEY, String(Date.now()));
-  } catch {
-    // ignore quota/access issues
-  }
-};
 
 export default function useLivePlayersControlPanelModel() {
   const {
@@ -99,7 +48,7 @@ export default function useLivePlayersControlPanelModel() {
   const { locale } = useLocale();
   const { user } = useAuth();
   const hasExtendedAccess = Boolean(
-    user?.isAdmin || user?.isFounder || user?.isSubscriber || isPrimaryAdminEmail(user?.email)
+    user?.isAdmin || user?.isFounder || user?.isSubscriber
   );
   const trendDayOptions = EXTENDED_TREND_DAY_OPTIONS;
   const athDayOptions = EXTENDED_ATH_DAY_OPTIONS;
@@ -125,133 +74,29 @@ export default function useLivePlayersControlPanelModel() {
   const [trendDays, setTrendDays] = useState(STANDARD_TREND_DAY_OPTIONS[0]);
   const [athDays, setAthDays] = useState(STANDARD_ATH_DAY_OPTIONS[1]);
 
-  const [overviewLoading, setOverviewLoading] = useState(false);
-  const [overviewError, setOverviewError] = useState("");
-  const [dailyTotals, setDailyTotals] = useState([]);
-  const [slugAverages, setSlugAverages] = useState([]);
-  const [slugDetails, setSlugDetails] = useState([]);
-  const [slugDailyMap, setSlugDailyMap] = useState(new Map());
-  const [trendDelta, setTrendDelta] = useState(null);
-  const [todayPeak, setTodayPeak] = useState(null);
-  const [yesterdayPeak, setYesterdayPeak] = useState(null);
-  const [lobbyAth, setLobbyAth] = useState(null);
   const [gameTrendSlug, setGameTrendSlug] = useState(null);
   const [gameTrendDays, setGameTrendDays] = useState(STANDARD_TREND_DAY_OPTIONS[0]);
-  const [asiaTrackerSlug, setAsiaTrackerSlug] = useState(null);
+
   const [asiaTrackerDays, setAsiaTrackerDays] = useState(STANDARD_TREND_DAY_OPTIONS[0]);
-  const [asiaViewMode, setAsiaViewMode] = useState("trend");
-  const [asiaTrendMaOn, setAsiaTrendMaOn] = useState(false);
-  const [overviewGeneratedAt, setOverviewGeneratedAt] = useState(null);
-  const [monthlyLoading, setMonthlyLoading] = useState(false);
-  const [monthlyError, setMonthlyError] = useState("");
-  const [monthlyComparisonData, setMonthlyComparisonData] = useState([]);
-  const [monthlyComparisonYears, setMonthlyComparisonYears] = useState([]);
-  const [monthlyGeneratedAt, setMonthlyGeneratedAt] = useState(null);
+
   const [showAllLive, setShowAllLive] = useState(false);
   const [showAllAth, setShowAllAth] = useState(false);
   const [trendMaOn, setTrendMaOn] = useState(false);
   const [gameTrendMaOn, setGameTrendMaOn] = useState(true);
   const [trendMaWindowDays, setTrendMaWindowDays] = useState(30);
   const [gameTrendMaWindowDays, setGameTrendMaWindowDays] = useState(30);
-  const [asiaTrendMaWindowDays, setAsiaTrendMaWindowDays] = useState(30);
-  const requiredOverviewDays = Math.max(
-    DEFAULT_OVERVIEW_HISTORY_DAYS,
-    trendDays,
-    athDays,
-    gameTrendDays,
-    asiaTrackerDays
-  );
 
-  const applyOverviewPayload = useCallback((payload) => {
-    setDailyTotals(payload.dailyTotals);
-    setSlugAverages(payload.slugAverages);
-    setSlugDetails(payload.slugDetails);
-    const entries = Array.isArray(payload.slugDailyEntries) ? payload.slugDailyEntries : [];
-    const map = new Map(entries.map(([slug, series]) => [slug, normalizeDailySeries(series)]));
-    setSlugDailyMap(map);
-    setTrendDelta(payload.trendDelta);
-    setTodayPeak(payload.todayPeak);
-    setYesterdayPeak(payload.yesterdayPeak);
-    setLobbyAth(payload.lobbyAth);
-    setGameTrendSlug((previous) => {
-      if (previous && map.has(previous)) return previous;
-      const first = map.keys().next();
-      return first.done ? previous : first.value;
-    });
-    setOverviewGeneratedAt(payload.generatedAt);
-  }, []);
+  const {
+    overviewLoading, overviewError, dailyTotals, slugAverages, slugDetails,
+    slugDailyMap, trendDelta, todayPeak, yesterdayPeak, lobbyAth, overviewGeneratedAt,
+  } = useLobbyHistory({
+    trendDays, athDays, gameTrendDays, asiaTrackerDays, hasExtendedAccess, detailView,
+  });
 
-  const fetchOverview = useCallback(async (range, options = {}) => {
-    const force = Boolean(options?.force);
-    const usesExtendedHistory = hasExtendedAccess && Number(range) > 180;
-    const cacheKey = `days_${range}_${usesExtendedHistory ? "extended" : "standard"}${force ? "_force" : ""}`;
-    const cached = force ? null : overviewCache.get(cacheKey);
-    if (cached) {
-      setOverviewError("");
-      applyOverviewPayload(cached);
-      return;
-    }
-
-    setOverviewLoading(true);
-    setOverviewError("");
-    try {
-      const json = await fetchOverviewSharedWithOptions(range, {
-        force,
-        extendedAccess: usesExtendedHistory,
-      });
-
-      const payload = normalizeLiveOverviewPayload(json);
-      if (!force) {
-        overviewCache.set(cacheKey, payload, OVERVIEW_TTL);
-      }
-
-      applyOverviewPayload(payload);
-    } catch (error) {
-      setOverviewError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setOverviewLoading(false);
-      overviewCache.cleanup();
-    }
-  }, [applyOverviewPayload, hasExtendedAccess]);
-
-  useEffect(() => {
-    fetchOverview(requiredOverviewDays);
-  }, [requiredOverviewDays, fetchOverview]);
-
-  useEffect(() => {
-    if (!hasExtendedAccess) {
-      setMonthlyComparisonData([]);
-      setMonthlyComparisonYears([]);
-      setMonthlyGeneratedAt(null);
-      return undefined;
-    }
-    if (detailView !== "monthly") return undefined;
-
-    let cancelled = false;
-    setMonthlyLoading(true);
-    setMonthlyError("");
-    fetchMonthlyLobbyActivity()
-      .then((payload) => {
-        if (cancelled) return;
-        setMonthlyComparisonData(Array.isArray(payload?.activity) ? payload.activity : []);
-        setMonthlyComparisonYears(Array.isArray(payload?.years) ? payload.years : []);
-        setMonthlyGeneratedAt(payload?.generatedAt || null);
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        setMonthlyError(error instanceof Error ? error.message : String(error));
-        setMonthlyComparisonData([]);
-        setMonthlyComparisonYears([]);
-        setMonthlyGeneratedAt(null);
-      })
-      .finally(() => {
-        if (!cancelled) setMonthlyLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [detailView, hasExtendedAccess]);
+  const {
+    monthlyLoading, monthlyError, monthlyComparisonData, monthlyComparisonYears,
+    monthlyGeneratedAt,
+  } = useMonthlyActivity({ hasExtendedAccess, detailView });
 
   useEffect(() => {
     if (detailView !== "hourly") return;
@@ -261,15 +106,6 @@ export default function useLivePlayersControlPanelModel() {
     }
     refreshHourlyStats();
   }, [detailView, hasExtendedAccess, refreshHourlyStats]);
-
-  useEffect(() => {
-    if (detailView !== "ath") return;
-    if (!shouldRunAthForceRefresh()) return;
-    const range = Math.max(trendDays, athDays, gameTrendDays, asiaTrackerDays);
-    fetchOverview(range, { force: true }).then(() => {
-      markAthForceRefreshNow();
-    });
-  }, [detailView, trendDays, athDays, gameTrendDays, asiaTrackerDays, fetchOverview]);
 
   useEffect(() => {
     if (!slugDailyMap.size) {
@@ -282,11 +118,6 @@ export default function useLivePlayersControlPanelModel() {
       return first.done ? prev : first.value;
     });
   }, [slugDailyMap]);
-
-  const rawTodayPeak = lobbyStats?.todayPeak ?? todayPeak;
-  const mergedYesterdayPeak = lobbyStats?.yesterdayPeak ?? yesterdayPeak;
-  const mergedLobbyAth = lobbyStats?.lobbyAth ?? lobbyAth;
-  const stockholmTodayYmd = getStockholmTodayYmd();
 
   const playersUpdatedText = useMemo(() => {
     if (!lastUpdated) return translate("Uppdatering saknas", "No update available");
@@ -348,113 +179,17 @@ export default function useLivePlayersControlPanelModel() {
     return Math.round(totalLivePlayers);
   }, [totalLivePlayers]);
 
-  const stabilizedTodayPeak = useMemo(() => {
-    const athValue = Number(mergedLobbyAth?.value);
-    const todayValue = Number(rawTodayPeak?.value);
-    const athDate = mergedLobbyAth?.date ?? (mergedLobbyAth?.at ? mergedLobbyAth.at.slice(0, 10) : null);
-    const athIsToday = athDate && athDate === stockholmTodayYmd;
-    const peakWithTodayAth =
-      athIsToday && Number.isFinite(athValue) && (!Number.isFinite(todayValue) || athValue > todayValue)
-        ? {
-            value: athValue,
-            at: mergedLobbyAth?.at ?? rawTodayPeak?.at ?? null,
-            date: athDate ?? rawTodayPeak?.date ?? null,
-          }
-        : rawTodayPeak;
-
-    return reconcileTodayPeak({
-      storedPeak: peakWithTodayAth,
-      liveTotal: totalLiveDisplayValue,
-      liveUpdatedAt: lastUpdated,
-      todayYmd: stockholmTodayYmd,
-    });
-  }, [rawTodayPeak, mergedLobbyAth, stockholmTodayYmd, totalLiveDisplayValue, lastUpdated]);
-
-  const todayPeakTimeInfo = useMemo(() => {
-    if (!stabilizedTodayPeak?.at) return null;
-    try {
-      const date = new Date(stabilizedTodayPeak.at);
-      if (!Number.isFinite(date.getTime())) return null;
-      return {
-        time: timeFormatter.format(date),
-        date: dateFormatter.format(date),
-        full: formatDateTime(date),
-      };
-    } catch {
-      return null;
-    }
-  }, [stabilizedTodayPeak]);
+  const {
+    todayPeakDisplayValue, todayPeakMetaText, lobbyAthDisplay,
+    yesterdayPeakDisplayValue, yesterdayPeakMetaText,
+  } = useLivePlayerPeaks({
+    lobbyStats, todayPeak, yesterdayPeak, lobbyAth, totalLiveDisplayValue, lastUpdated,
+    translate,
+  });
 
   const hourlyByHourRows = hourlyView.rows;
   const hourlyCoverage = hourlyView.coverage;
   const hourlyUpdatedLabel = formatDateTime(hourlyCoverage.liveUpdatedAt);
-
-  const todayPeakDisplayValue = useMemo(() => {
-    const peakValue = Number.isFinite(stabilizedTodayPeak?.value) ? stabilizedTodayPeak.value : null;
-    if (peakValue == null) return null;
-    return Math.round(peakValue);
-  }, [stabilizedTodayPeak]);
-
-  const todayPeakMetaText = useMemo(() => {
-    if (!stabilizedTodayPeak) return translate("Ingen peak registrerad", "No peak recorded");
-    return todayPeakTimeInfo?.full
-      ? translate(`Peak ${todayPeakTimeInfo.full}`, `Peak ${todayPeakTimeInfo.full}`)
-      : translate("Ingen tidsstämpel registrerad", "No timestamp available");
-  }, [stabilizedTodayPeak, todayPeakTimeInfo, translate]);
-
-  const baseLobbyAth = useMemo(() => {
-    const candidates = [];
-    if (Number.isFinite(mergedLobbyAth?.value)) {
-      candidates.push({ value: mergedLobbyAth.value, date: mergedLobbyAth?.date ?? null, type: "historical" });
-    }
-    if (Number.isFinite(stabilizedTodayPeak?.value)) {
-      candidates.push({
-        value: stabilizedTodayPeak.value,
-        date: stabilizedTodayPeak?.at ?? stabilizedTodayPeak?.date ?? null,
-        type: "today",
-      });
-    }
-    if (!candidates.length) return null;
-    return candidates.reduce((max, curr) => {
-      if (!max || curr.value > max.value) return curr;
-      return max;
-    }, null);
-  }, [mergedLobbyAth, stabilizedTodayPeak]);
-
-  const lobbyAthDisplay = useMemo(() => {
-    if (!baseLobbyAth) return null;
-    const isToday = baseLobbyAth.type === "today";
-    const date = baseLobbyAth.date ?? null;
-    const dateLabel = isToday ? todayPeakTimeInfo?.full || "Idag" : date ? formatDateOnly(date) : null;
-    return {
-      value: Math.round(baseLobbyAth.value),
-      date,
-      dateLabel,
-      isToday,
-    };
-  }, [baseLobbyAth, todayPeakTimeInfo]);
-
-  const yesterdayPeakDisplayValue = useMemo(() => {
-    if (!Number.isFinite(mergedYesterdayPeak?.value)) return null;
-    return Math.round(mergedYesterdayPeak.value);
-  }, [mergedYesterdayPeak]);
-
-  const yesterdayPeakMetaText = useMemo(() => {
-    if (!mergedYesterdayPeak) return translate("Ingen peak registrerad", "No peak recorded");
-    if (mergedYesterdayPeak.at) {
-      const formatted = formatDateTime(mergedYesterdayPeak.at);
-      return formatted
-        ? translate(`Peak ${formatted}`, `Peak ${formatted}`)
-        : translate("Ingen tidsstämpel registrerad", "No timestamp available");
-    }
-    if (mergedYesterdayPeak.date) {
-      const formattedDate = formatDateOnly(mergedYesterdayPeak.date);
-      return formattedDate
-        ? translate(`Uppnåddes ${formattedDate}`, `Reached ${formattedDate}`)
-        : translate("Ingen tidsstämpel registrerad", "No timestamp available");
-    }
-    return translate("Ingen tidsstämpel registrerad", "No timestamp available");
-  }, [mergedYesterdayPeak, translate]);
 
   const trendChartData = useMemo(() => {
     if (!dailyTotals.length) return [];
@@ -590,61 +325,16 @@ export default function useLivePlayersControlPanelModel() {
     [gameTrendOptions, gameTrendSlug]
   );
 
-  const asiaTrendOptions = useMemo(
-    () => gameTrendOptions.filter((opt) => ASIA_GAME_KEY_SET.has(opt.slug)),
-    [gameTrendOptions]
-  );
-
-  const asiaCombinedSeries = useMemo(() => {
-    if (!slugDailyMap.size) return [];
-    const totals = new Map();
-    let hasData = false;
-    ASIA_GAME_KEYS.forEach((slug) => {
-      const series = slugDailyMap.get(slug);
-      if (!Array.isArray(series) || !series.length) return;
-      series.forEach((row) => {
-        const date = row?.date;
-        const players = Number(row?.players);
-        if (!date || !Number.isFinite(players)) return;
-        hasData = true;
-        totals.set(date, (totals.get(date) ?? 0) + players);
-      });
-    });
-    if (!hasData) return [];
-    return Array.from(totals.entries())
-      .map(([date, players]) => ({ date, players: Math.round(players) }))
-      .sort((a, b) => a.date.localeCompare(b.date));
-  }, [slugDailyMap]);
-
-  const asiaTrendChartData = useMemo(() => {
-    if (!asiaCombinedSeries.length) return [];
-    const sliceCount = Math.min(asiaCombinedSeries.length, Math.max(asiaTrackerDays, 1));
-    return asiaCombinedSeries.slice(-sliceCount);
-  }, [asiaCombinedSeries, asiaTrackerDays]);
-
-  const asiaTrendChartDataForView = useMemo(
-    () => (asiaTrendMaOn ? applyMovingAverage(asiaTrendChartData, asiaTrendMaWindowDays) : asiaTrendChartData),
-    [asiaTrendChartData, asiaTrendMaWindowDays, asiaTrendMaOn]
-  );
-
-  const asiaTrendSummary = useMemo(() => computeTrendDiff(asiaTrendChartDataForView), [asiaTrendChartDataForView]);
-
-  useEffect(() => {
-    if (!asiaTrendOptions.length) {
-      setAsiaTrackerSlug((prev) => (prev !== null ? null : prev));
-      return;
-    }
-    setAsiaTrackerSlug((prev) => {
-      if (prev && asiaTrendOptions.some((opt) => opt.slug === prev)) return prev;
-      return asiaTrendOptions[0].slug;
-    });
-  }, [asiaTrendOptions]);
-
-  useEffect(() => {
-    if (asiaViewMode === "trend" && !asiaCombinedSeries.length && asiaTrendOptions.length > 0) {
-      setAsiaViewMode("games");
-    }
-  }, [asiaViewMode, asiaCombinedSeries.length, asiaTrendOptions.length]);
+  const {
+    asiaTrackerSlug, setAsiaTrackerSlug, asiaViewMode, setAsiaViewMode, asiaTrendMaOn,
+    setAsiaTrendMaOn, asiaTrendMaWindowDays, setAsiaTrendMaWindowDays,
+    asiaTrendOptions, asiaTrendChartDataForView, asiaTrendSummary, selectedAsiaOption,
+    asiaTrackerChartData, asiaTrackerSummary, asiaLiveTotal, asiaLiveShare,
+    asiaTableRows,
+  } = useAsiaTracker({
+    gameTrendOptions, slugDailyMap, asiaTrackerDays, liveGamesList, totalLivePlayers,
+    rankingRows,
+  });
 
   const gameTrendSeries = useMemo(() => {
     if (!gameTrendSlug || !slugDailyMap.size) return [];
@@ -666,89 +356,10 @@ export default function useLivePlayersControlPanelModel() {
     return computeTrendDiff(fullSeries);
   }, [gameTrendChartData, gameTrendSlug, slugDailyMap]);
 
-  const selectedAsiaOption = useMemo(
-    () => asiaTrendOptions.find((opt) => opt.slug === asiaTrackerSlug) || null,
-    [asiaTrendOptions, asiaTrackerSlug]
-  );
-
-  const asiaTrackerSeries = useMemo(() => {
-    if (!asiaTrackerSlug || !slugDailyMap.size) return [];
-    const series = slugDailyMap.get(asiaTrackerSlug) ?? [];
-    const sliceCount = Math.min(series.length, Math.max(asiaTrackerDays, 1));
-    return series.slice(-sliceCount);
-  }, [slugDailyMap, asiaTrackerSlug, asiaTrackerDays]);
-
-  const asiaTrackerChartData = useMemo(
-    () => (asiaTrendMaOn ? applyMovingAverage(asiaTrackerSeries, asiaTrendMaWindowDays) : asiaTrackerSeries),
-    [asiaTrackerSeries, asiaTrendMaWindowDays, asiaTrendMaOn]
-  );
-
-  const asiaTrackerSummary = useMemo(() => {
-    const primary = computeTrendDiff(asiaTrackerChartData);
-    if (primary) return primary;
-    if (!asiaTrackerSlug) return null;
-    const fullSeries = slugDailyMap.get(asiaTrackerSlug) ?? [];
-    const baseSeries = asiaTrendMaOn ? applyMovingAverage(fullSeries, asiaTrendMaWindowDays) : fullSeries;
-    return computeTrendDiff(baseSeries);
-  }, [asiaTrackerChartData, asiaTrackerSlug, slugDailyMap, asiaTrendMaWindowDays, asiaTrendMaOn]);
-
-  const asiaLiveRows = useMemo(() => liveGamesList.filter((row) => ASIA_GAME_KEY_SET.has(row.id)), [liveGamesList]);
-
-  const asiaLiveTotal = useMemo(() => {
-    let hasValue = false;
-    const sum = asiaLiveRows.reduce((acc, row) => {
-      if (Number.isFinite(row.players)) {
-        hasValue = true;
-        return acc + row.players;
-      }
-      return acc;
-    }, 0);
-    return hasValue ? sum : null;
-  }, [asiaLiveRows]);
-
-  const asiaLiveShare = useMemo(() => {
-    if (!Number.isFinite(totalLivePlayers) || !Number.isFinite(asiaLiveTotal)) return null;
-    if (!totalLivePlayers || totalLivePlayers <= 0) return null;
-    return asiaLiveTotal / totalLivePlayers;
-  }, [asiaLiveTotal, totalLivePlayers]);
-
   const stuckLiveGamesCount = useMemo(
     () => liveGamesList.reduce((count, row) => count + (row.stuck ? 1 : 0), 0),
     [liveGamesList]
   );
-
-  const asiaRankingRows = useMemo(
-    () => rankingRows.filter((row) => ASIA_GAME_KEY_SET.has(row.slug)),
-    [rankingRows]
-  );
-
-  const asiaTableRows = useMemo(() => {
-    const rows = [];
-    const liveMap = new Map(asiaLiveRows.map((row) => [row.id, row]));
-    const rankingMap = new Map(asiaRankingRows.map((row) => [row.slug, row]));
-    ASIA_GAME_KEYS.forEach((key) => {
-      const game = SLUG_TO_GAME.get(key);
-      if (!game) return;
-      const live = liveMap.get(game.id);
-      const ranking = rankingMap.get(key);
-      rows.push({
-        slug: key,
-        label: game.label || key,
-        color: GAME_COLORS?.[game.id] || "#38bdf8",
-        livePlayers: Number.isFinite(live?.players) ? live.players : null,
-        avgPlayers: Number.isFinite(ranking?.avgPlayers) ? ranking.avgPlayers : null,
-      });
-    });
-    rows.sort((a, b) => {
-      const aLive = a.livePlayers ?? -Infinity;
-      const bLive = b.livePlayers ?? -Infinity;
-      if (aLive !== bLive) return bLive - aLive;
-      const aAvg = a.avgPlayers ?? -Infinity;
-      const bAvg = b.avgPlayers ?? -Infinity;
-      return bAvg - aAvg;
-    });
-    return rows;
-  }, [asiaLiveRows, asiaRankingRows]);
 
   return {
     translate,

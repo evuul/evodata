@@ -107,6 +107,8 @@ Omsättningsprognosens Q3-estimat 564,8 MEUR (Live 481,8 och RNG 83,0) finns i `
 
 ## Kontroller och publika informationssidor
 
+[Quality checks](.github/workflows/quality.yml) körs vid pull requests och kan startas manuellt i GitHub Actions. Jobbet installerar från låsfilen med Node.js 22 och kör lint, testsviten med en tillfällig Redis-instans, produktionsbygget och webbläsartesterna i den ordningen. Det kräver inga produktionsnycklar och publicerar ingenting.
+
 - `npm test` kör logik- och regressionstester.
 - `npm run lint` kontrollerar kodstilen och `npm run build` verifierar produktionsbygget.
 - Installera testwebbläsaren med `npx playwright install chromium` och kör `npm run test:e2e` för dator- och mobilflöden. Testerna bygger appen och startar en lokal produktionsserver på port 3100 med simulerade API-svar för konto- och marknadsdata. Inga riktiga konton skapas och inga notifieringar skickas.
@@ -118,3 +120,20 @@ De publika sidorna `/calendar`, `/methodology` och `/privacy` kräver ingen sess
 Startsidan visar fasta exempelvärden som aldrig hämtas från den privata datainsamlingen. Kontojämförelsen använder samma historikgränser som åtkomstkontrollen. Favoritvyer sparas endast i aktuell webbläsare och ändrar inte vilka paneler kontot får öppna.
 
 Publik kontaktadress och standarddomän finns i `src/config/site.js`. Sätt `NEXT_PUBLIC_SITE_URL` till webbplatsens publika ursprung vid driftsättning så att metadata, robots och sitemap använder samma adress. Integritetstexten beskriver nuvarande lagring och måste uppdateras om leverantörer eller raderingsflöden ändras.
+
+### Administratörer och lösenordsåterställning
+
+Administratörsbehörighet kräver både en godkänd adress i `adminAccess.js` eller `ADMIN_EMAIL` och en verifierad brevlåda. Vid första driftsättningen behöver även befintliga administratörer använda **Glömt lösenord** och sedan logga in igen. Återställningslänkar som skapats före uppgraderingen behöver beställas på nytt.
+
+Kontrollera före driftsättning att e-postleveransen fungerar och att `APP_ORIGIN`, `NEXT_PUBLIC_SITE_URL` eller `VERCEL_PROJECT_PRODUCTION_URL` pekar på rätt HTTPS-domän. I produktion används aldrig inkommande anropsadress som reserv för länkarna. Ett lösenordsbyte gör gamla sessioner och återställningslänkar ogiltiga. Samtidiga kontoändringar kan ge HTTP 409. Hämta då aktuella uppgifter före ett nytt försök.
+
+### Redis-tester
+
+Kör `npm test` med `AUTH_TEST_REDIS_URL`, `HOURLY_TEST_REDIS_URL` och `LOBBY_DAILY_TEST_REDIS_URL` satta till en separat lokal Redis-instans. Utan dessa variabler hoppas respektive integrationstest över. Kontotesterna använder en egen nyckelrymd och simulerar REST-gränssnittet mot lokal Redis. De skickar inga mejl.
+
+
+### Lobbyöversiktens kodstruktur
+
+- `src/lib/csStore.js` samlar lagringens publika funktioner. Anslutning, mätvärden, tidsserier, dagsaggregat, toppar, baslinjer, insamlingsstatus och sparade översikter har separata moduler.
+- `src/app/api/casinoscores/lobby/overview/route.js` ansvarar för behörighet, historikgränser, HTTP-cache och felmeddelanden. `lobbyOverviewService.js` använder först minnescachen, sedan en aktuell sparad översikt och bygger vid behov om resultatet från mätdata.
+- `lobbyOverviewSources.js` väljer dagsaggregat eller rådata. `lobbyOverviewMetrics.js` beräknar nyckeltal, `lobbyOverviewPeaks.js` hanterar toppar och `lobbyOverviewPersistence.js` läser och sparar översikterna.

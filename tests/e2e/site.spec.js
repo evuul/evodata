@@ -173,3 +173,67 @@ test("financial charts disclose the report source and period", async ({ page }) 
   await expect(page.getByRole("link", { name: "Källa: Evolutions rapporter", exact: true })).toBeVisible();
   await expect(page.getByRole("note", { name: "Datakälla och status" }).filter({ hasText: "Rapporterat" }).last()).toContainText(/Q[1-4] 20\d{2}/);
 });
+
+test("buyback navigation switches between mandate and share history", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  await page.goto("/?panel=buybacks");
+  await expect(page.getByText("Denna vecka", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Totala aktier", exact: true }).click();
+  await expect(page.getByText("Totala aktier över tid", { exact: true })).toBeVisible();
+});
+
+test("lobby history switches to the regional tracker", async ({ page }, testInfo) => {
+  await mockApis(page, { signedIn: true });
+  await page.goto("/?panel=live");
+  if (testInfo.project.name === "mobile") {
+    await page.getByRole("combobox", { name: "Välj gameshow-vy" }).click();
+    await page.getByRole("option", { name: "Asia Tracker", exact: true }).click();
+  } else {
+    await page.getByText("Asia Tracker", { exact: true }).filter({ visible: true }).first().click();
+  }
+  await expect(page.getByText(/^Live just nu:/).filter({ visible: true }).first()).toBeVisible();
+});
+
+test("admin tabs retain the account filter and render read-only diagnostics", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  const user = { ...testUser, isAdmin: true };
+  await page.route("**/api/auth/session", route => route.fulfill({ json: { authenticated: true, user } }));
+  await page.route("**/api/user/profile", route => route.fulfill({ json: { ...user, ok: true } }));
+  await page.goto("/mina-sidor?vy=admin");
+  const tab = name => page.getByRole("button", { name, exact: true }).filter({ visible: true }).last();
+  await tab("Användare").click();
+  const search = page.getByPlaceholder("Sök e-post...");
+  await search.fill("example.com");
+  for (const [section, label] of [
+    ["Verktyg", "Alert-inställningar"],
+    ["Aktivitet", "Ladda om aktivitet"],
+    ["Kostnad", "Ladda om kostnadsdata"],
+    ["Support", "Ladda om support"],
+  ]) {
+    await tab(section).click();
+    await expect(page.getByText(label, { exact: true })).toBeVisible();
+  }
+  await tab("Användare").click();
+  await expect(search).toHaveValue("example.com");
+});
+
+test("quarterly votes roll back on failure even when local storage is blocked", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new Error("Storage disabled"); } });
+  });
+  let attempts = 0;
+  await page.route("**/api/report-votes**", route => {
+    if (route.request().method() === "GET") return route.fulfill({ json: { up: 3, down: 0 } });
+    attempts += 1;
+    return route.fulfill({ status: attempts === 1 ? 503 : 200, json: {} });
+  });
+  await page.goto("/?panel=report");
+  const vote = page.getByText("👍 3", { exact: true }).first();
+  await vote.click();
+  await expect.poll(() => attempts).toBe(1);
+  await expect(vote).toBeVisible();
+  await vote.click();
+  await expect.poll(() => attempts).toBe(2);
+  await expect(page.getByText("👍 4", { exact: true })).toBeVisible();
+});

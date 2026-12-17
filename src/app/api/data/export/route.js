@@ -35,7 +35,7 @@ const stockholmTodayYmd = () => {
 };
 
 export async function GET(request) {
-  const resolved = await resolveRequestUser(request, { cache: false });
+  const resolved = await resolveRequestUser(request);
   if (!resolved) return jsonError("Unauthorized", 401);
   if (!hasExtendedDataAccess(resolved.user)) {
     return jsonError("Extended data access required", 403);

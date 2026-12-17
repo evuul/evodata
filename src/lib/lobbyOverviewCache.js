@@ -60,3 +60,17 @@ export function setOverviewSeriesCache(slug, days, data) {
     exp: Date.now() + SERIES_TTL_MS,
   });
 }
+
+// Source stores replace their snapshots on refresh. Midnight also changes manual overrides.
+export function refreshOverviewEntry(entry, { today, corrections, gameAthSnapshot }, rebuild, makeEtag) {
+  const previous = entry.inputs;
+  if (previous?.today === today && previous.corrections === corrections &&
+      previous.gameAthSnapshot === gameAthSnapshot) return entry.data;
+  const data = rebuild(entry.data);
+  if (data !== entry.data) {
+    entry.etag = makeEtag(data);
+    entry.data = data;
+  }
+  entry.inputs = { today, corrections, gameAthSnapshot };
+  return data;
+}

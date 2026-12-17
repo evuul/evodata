@@ -200,7 +200,6 @@ export default function LiveHeaderPanelContent({
       <panels.LiveStockBuyBackInfoPanel
         dividendData={dividendData}
         buybackCash={BUYBACK_CASH_EUR}
-        financialReports={financialReports}
       />
     );
   }

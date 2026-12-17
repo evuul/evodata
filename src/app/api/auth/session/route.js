@@ -10,7 +10,6 @@ import {
   resolveUserFromToken,
   setSessionCookie,
 } from "@/lib/authSession";
-import { isConfiguredAdminEmail } from "@/lib/adminAccess";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -23,14 +22,12 @@ const json = (data, status = 200) => NextResponse.json(data, {
 
 export async function GET(request) {
   const auth = getRequestAuth(request);
-  const resolved = auth ? await resolveUserFromToken(auth.token, { cache: false }) : null;
+  const resolved = auth ? await resolveUserFromToken(auth.token) : null;
   if (!resolved) return clearSessionCookie(json({ authenticated: false }, 401));
 
   const response = json({
     authenticated: true,
-    user: buildSessionUser(resolved.user, {
-      isAdmin: isConfiguredAdminEmail(resolved.user?.email),
-    }),
+    user: buildSessionUser(resolved.user),
     accessExpiresAt: resolved.session.expiresAt,
   });
   return auth.source === "bearer"

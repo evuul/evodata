@@ -23,6 +23,7 @@ export function resolveTrustedAppOrigin(requestUrl, env = process.env) {
     || env.VERCEL_PROJECT_PRODUCTION_URL
   );
   if (configured) return configured;
+  if (env.NODE_ENV === "production") throw new Error("Missing trusted application origin");
   const requestOrigin = parseOrigin(requestUrl);
   if (!requestOrigin) throw new Error("A trusted application origin is required");
   return requestOrigin;

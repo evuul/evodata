@@ -5,7 +5,7 @@ const PANEL_DATA_KEYS = Object.freeze({
   gameshow: ["financialReports", "averagePlayersData"],
   fairvalue: ["financialReports", "buybackData", "sharesData"],
   report: ["financialReports"],
-  buybacks: ["financialReports", "dividendData"],
+  buybacks: ["dividendData"],
 });
 
 const CASH_DATA_KEYS = Object.freeze({

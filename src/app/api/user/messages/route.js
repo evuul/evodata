@@ -1,7 +1,7 @@
 // Serves and updates private messages for the authenticated user.
 
 import { NextResponse } from "next/server";
-import { getUserKey, setJson } from "@/lib/authStore";
+import { saveAccountFields } from "@/lib/accountPersistence";
 import { getRequestSessionToken as getToken, resolveUserFromToken } from "@/lib/authSession";
 
 export const dynamic = "force-dynamic";
@@ -78,7 +78,7 @@ export async function PUT(request) {
     const next = markAll ? [] : current.filter((item) => !ids.includes(item.id));
     user.privateMessages = next.slice(0, 50);
     user.updatedAt = now;
-    await setJson(getUserKey(user.email), user);
+    if (!await saveAccountFields(resolved, ["privateMessages"])) return json({ error: "Account changed. Retry." }, { status: 409 });
     return json({
       ok: true,
       unreadCount: user.privateMessages.filter((item) => !item.readAt).length,
@@ -96,7 +96,7 @@ export async function PUT(request) {
 
   user.privateMessages = next.slice(0, 50);
   user.updatedAt = now;
-  await setJson(getUserKey(user.email), user);
+  if (!await saveAccountFields(resolved, ["privateMessages"])) return json({ error: "Account changed. Retry." }, { status: 409 });
 
   const unread = user.privateMessages.filter((item) => !item.readAt).length;
   return json({

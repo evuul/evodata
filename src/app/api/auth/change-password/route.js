@@ -1,14 +1,11 @@
 // Changes the current user's password through a validated session.
 
+import { changePassword } from "@/lib/accountPersistence";
+import { readBoundedJson } from "@/lib/requestBody";
 import { NextResponse } from "next/server";
 import {
-  createSession,
   deleteKey,
-  getNextAuthVersion,
   getSessionKey,
-  getUserKey,
-  hashPassword,
-  setJson,
   verifyPassword,
 } from "@/lib/authStore";
 import {
@@ -34,7 +31,7 @@ export async function POST(request) {
   let stage = "authenticate";
   try {
     const token = getToken(request);
-    const resolved = await resolveUserFromToken(token, { cache: false });
+    const resolved = await resolveUserFromToken(token);
     if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
 
     const rateLimit = await checkAuthRateLimit({
@@ -49,12 +46,7 @@ export async function POST(request) {
       );
     }
 
-    let payload = null;
-    try {
-      payload = await request.json();
-    } catch {
-      payload = null;
-    }
+    const payload = await readBoundedJson(request);
 
     const currentPassword = String(payload?.currentPassword || "");
     const newPassword = String(payload?.newPassword || "");
@@ -72,13 +64,9 @@ export async function POST(request) {
     }
 
     stage = "update-password";
-    user.passwordHash = hashPassword(newPassword);
-    user.authVersion = getNextAuthVersion(user);
-    user.updatedAt = new Date().toISOString();
-    await setJson(getUserKey(user.email), user);
-
-    stage = "rotate-session";
-    const { token: nextToken, session } = await createSession(user.email);
+    const created = await changePassword(resolved, newPassword);
+    if (!created) return json({ error: "Account changed. Retry." }, { status: 409 });
+    const { token: nextToken, session } = created;
     await deleteKey(getSessionKey(token)).catch(() => {});
     return setSessionCookie(
       json({ ok: true, message: "Password updated.", accessExpiresAt: session.expiresAt }),

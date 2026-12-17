@@ -18,3 +18,10 @@ export function isConfiguredAdminEmail(email, env = process.env) {
   const normalizedEmail = normalizeEmail(email);
   return isPrimaryAdminEmail(normalizedEmail) || Boolean(adminEmail && normalizedEmail === adminEmail);
 }
+
+// A successful email reset proves ownership even for accounts created before verification.
+export function hasAdminAccess(user, env = process.env) {
+  return isConfiguredAdminEmail(user?.email, env)
+    && typeof user.emailVerifiedAt === "string"
+    && Number.isFinite(Date.parse(user.emailVerifiedAt));
+}

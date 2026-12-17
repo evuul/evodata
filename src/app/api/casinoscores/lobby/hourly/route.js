@@ -18,7 +18,7 @@ const json = (data, status = 200) => Response.json(data, {
 
 export async function GET(request) {
   try {
-    const resolved = await resolveRequestUser(request, { cache: false });
+    const resolved = await resolveRequestUser(request);
     if (!resolved) return json({ ok: false, error: "Unauthorized" }, 401);
     if (!hasExtendedDataAccess(resolved.user)) {
       return json({ ok: false, error: "Premium or Founder access required" }, 403);

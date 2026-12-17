@@ -1,8 +1,8 @@
 // Stores support tickets and exposes their bounded indexes.
 
 import { randomUUID } from "node:crypto";
-import { getJson, setJson } from "@/lib/authStore";
-import { persistNewSupportTicket } from "./supportTicketPersistence.js";
+import { getJson, mgetJson } from "./authStore.js";
+import { persistSupportTicket } from "./supportTicketPersistence.js";
 
 const normEmail = (email) => String(email || "").trim().toLowerCase();
 
@@ -39,14 +39,18 @@ export const createSupportTicket = async ({
     updatedAt: now,
   };
 
-  await persistNewSupportTicket(ticket, {
-    ticket: getSupportTicketKey(id),
+  return saveTicket(ticket);
+};
+
+// Keep both indexes ordered by activity before the read path applies its page limit.
+async function saveTicket(ticket) {
+  await persistSupportTicket(ticket, {
+    ticket: getSupportTicketKey(ticket.id),
     globalIndex: getSupportTicketsIndexKey(),
     userIndex: getSupportUserTicketsKey(ticket.email),
   });
-
   return ticket;
-};
+}
 
 export const getSupportTicket = async (id) => {
   if (!id) return null;
@@ -57,12 +61,11 @@ export const updateSupportTicket = async (id, patch) => {
   const existing = await getSupportTicket(id);
   if (!existing) return null;
   const next = { ...existing, ...patch, updatedAt: new Date().toISOString() };
-  await setJson(getSupportTicketKey(id), next);
-  return next;
+  return saveTicket(next);
 };
 
 export const listSupportTicketsByIds = async (ids, limit = 50) => {
   const list = Array.isArray(ids) ? ids.slice(0, limit) : [];
-  const tickets = await Promise.all(list.map((id) => getSupportTicket(id)));
+  const tickets = await mgetJson(list.map(getSupportTicketKey), { cache: false });
   return tickets.filter(Boolean);
 };

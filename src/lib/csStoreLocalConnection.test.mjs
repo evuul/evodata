@@ -20,3 +20,13 @@ test("a refused local connection resolves through the configured fallback instea
   assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stderr);
 });
+
+test("concurrent storage reads share one initialization even without Redis", async () => {
+  delete process.env.LOCAL_REDIS_URL;
+  delete process.env.KV_REST_API_URL;
+  delete process.env.KV_REST_API_TOKEN;
+  const { getKv } = await import("./csStore.js");
+  const pending = getKv();
+  assert.equal(getKv(), pending);
+  assert.equal(await pending, undefined);
+});

@@ -16,7 +16,6 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const revalidate = 0;
 
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "alexander.ek@live.se").trim().toLowerCase();
 const ACTIVITY_INDEX_KEY = "admin:activity:index";
 const ACTIVITY_KEY_PREFIX = "admin:activity:user:";
 const ACTIVE_WINDOW_MS = 2 * 60 * 1000;
@@ -29,9 +28,8 @@ const json = (data, init = {}) => NextResponse.json(data, {
 export async function GET(request) {
   const token = getToken(request);
   const resolved = await resolveUserFromToken(token);
-  const actorEmail = String(resolved?.user?.email || resolved?.email || "").toLowerCase();
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
-  if (actorEmail !== ADMIN_EMAIL) return json({ error: "Forbidden" }, { status: 403 });
+  if (!resolved.user.isAdmin) return json({ error: "Forbidden" }, { status: 403 });
 
   const [userIndex, activityIndex, ticketIndex, cost, unibetPilotHistory, playersSnapshot] = await Promise.all([
     getJson(getUserIndexKey()),

@@ -1,14 +1,8 @@
 // Consumes reset tokens and invalidates every older user session.
 
+import { readBoundedJson } from "@/lib/requestBody";
 import { NextResponse } from "next/server";
-import {
-  getNextAuthVersion,
-  getJson,
-  getUserKey,
-  hashPassword,
-  setJson,
-  verifyAndConsumePasswordResetToken,
-} from "@/lib/authStore";
+import { resetPassword } from "@/lib/accountPersistence";
 import { isTrustedSessionRequest } from "@/lib/authSession";
 import { checkAuthRateLimit, rateLimitResponseHeaders } from "@/lib/authRateLimit";
 import { validatePassword } from "@/lib/passwordPolicy";
@@ -27,12 +21,7 @@ export async function POST(request) {
   if (!isTrustedSessionRequest(request)) {
     return json({ error: "Forbidden" }, { status: 403 });
   }
-  let payload = null;
-  try {
-    payload = await request.json();
-  } catch {
-    payload = null;
-  }
+  const payload = await readBoundedJson(request);
 
   const email = String(payload?.email || "").trim().toLowerCase();
   const token = String(payload?.token || "").trim();
@@ -50,21 +39,10 @@ export async function POST(request) {
     );
   }
 
-  const valid = await verifyAndConsumePasswordResetToken(email, token);
+  const valid = await resetPassword(email, token, newPassword);
   if (!valid) {
     return json({ error: "Invalid or expired token." }, { status: 400 });
   }
-
-  const userKey = getUserKey(email);
-  const user = await getJson(userKey, { cache: false });
-  if (!user) {
-    return json({ error: "Invalid token or email." }, { status: 400 });
-  }
-
-  user.passwordHash = hashPassword(newPassword);
-  user.authVersion = getNextAuthVersion(user);
-  user.updatedAt = new Date().toISOString();
-  await setJson(userKey, user);
 
   return json({ message: "Password has been reset." });
 }

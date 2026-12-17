@@ -1,7 +1,8 @@
 // Starts password recovery without exposing accounts, tokens, or redirect control.
 
+import { readBoundedJson } from "@/lib/requestBody";
 import { NextResponse } from "next/server";
-import { createPasswordResetToken, getJson, getUserKey } from "@/lib/authStore";
+import { createPasswordResetToken, readAccount } from "@/lib/accountPersistence";
 import { buildResetPasswordEmail } from "@/lib/emailTemplates";
 import { isMailerConfigured, sendEmail } from "@/lib/mailer";
 import { isTrustedSessionRequest } from "@/lib/authSession";
@@ -23,12 +24,7 @@ export async function POST(request) {
   if (!isTrustedSessionRequest(request)) {
     return json({ error: "Forbidden" }, { status: 403 });
   }
-  let payload = null;
-  try {
-    payload = await request.json();
-  } catch {
-    payload = null;
-  }
+  const payload = await readBoundedJson(request);
 
   const email = String(payload?.email || "").trim().toLowerCase();
 
@@ -47,13 +43,13 @@ export async function POST(request) {
   const genericMessage =
     "If the address exists, a reset link has been sent.";
 
-  const user = await getJson(getUserKey(email), { cache: false });
+  const user = (await readAccount(email))?.user;
   if (!user) {
     return json({ message: genericMessage });
   }
 
   try {
-    const { token } = await createPasswordResetToken(email);
+    const { token } = await createPasswordResetToken(user);
     const resetUrl = buildPasswordResetUrl({ requestUrl: request.url, email, token });
 
     if (isMailerConfigured()) {

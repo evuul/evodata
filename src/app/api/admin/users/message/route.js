@@ -1,14 +1,12 @@
 // Sends protected administrator messages to registered users.
 
 import { NextResponse } from "next/server";
-import { getJson, getUserKey, setJson } from "@/lib/authStore";
+import { saveAccountFields, readAccount } from "@/lib/accountPersistence";
 import { getRequestSessionToken as getToken, resolveUserFromToken } from "@/lib/authSession";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const revalidate = 0;
-
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "alexander.ek@live.se").trim().toLowerCase();
 
 const json = (data, init = {}) =>
   NextResponse.json(data, {
@@ -27,7 +25,7 @@ export async function POST(request) {
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
 
   const actorEmail = String(resolved.user?.email || resolved.email || "").trim().toLowerCase();
-  if (actorEmail !== ADMIN_EMAIL) return json({ error: "Forbidden" }, { status: 403 });
+  if (!resolved.user.isAdmin) return json({ error: "Forbidden" }, { status: 403 });
 
   let payload = null;
   try {
@@ -49,7 +47,8 @@ export async function POST(request) {
     return json({ error: "Message must be 3-2000 characters." }, { status: 400 });
   }
 
-  const recipient = await getJson(getUserKey(toEmail));
+  const account = await readAccount(toEmail);
+  const recipient = account?.user;
   if (!recipient?.email) {
     return json({ error: "Recipient not found." }, { status: 404 });
   }
@@ -73,7 +72,7 @@ export async function POST(request) {
   const existing = normalizeMessages(recipient);
   recipient.privateMessages = [nextMessage, ...existing].slice(0, 50);
   recipient.updatedAt = now;
-  await setJson(getUserKey(recipient.email), recipient);
+  if (!await saveAccountFields(account, ["privateMessages"])) return json({ error: "Account changed. Retry." }, { status: 409 });
 
   return json({
     ok: true,

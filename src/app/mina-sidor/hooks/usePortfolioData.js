@@ -13,7 +13,6 @@ import {
 } from "@/lib/buybackOwnership";
 import { buildLiveHeaderPlayerMetrics } from "@/lib/liveHeaderPlayers";
 import { buildPortfolioSessionState } from "@/lib/portfolioSession";
-import { isPrimaryAdminEmail } from "@/lib/adminAccess";
 
 const NO_DIVIDEND_PROPOSAL = {
     date: "2026-03-18",
@@ -468,13 +467,7 @@ export function usePortfolioData({
         return maybeFirst ? maybeFirst.charAt(0).toUpperCase() + maybeFirst.slice(1) : "";
     }, [profileIdentity.email, profileIdentity.firstName, user?.email, user?.firstName]);
 
-    const effectiveIsAdmin = useMemo(
-        () =>
-            Boolean(user?.isAdmin) ||
-            isAdminUser ||
-            isPrimaryAdminEmail(user?.email || profileIdentity.email),
-        [isAdminUser, profileIdentity.email, user?.email, user?.isAdmin]
-    );
+    const effectiveIsAdmin = isAdminUser;
 
     const livePlayerMetrics = useMemo(
         () => buildLiveHeaderPlayerMetrics({ playerGames, liveGames: playersLive }),

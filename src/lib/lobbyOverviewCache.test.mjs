@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   OVERVIEW_TTL_MS,
   getOverviewCache,
+  refreshOverviewEntry,
   getOverviewSeriesCache,
   isPersistedOverviewFresh,
   setOverviewCache,
@@ -41,4 +42,19 @@ test("rejects expired or undated persisted snapshots", () => {
   assert.equal(isPersistedOverviewFresh(snapshot("invalid"), now), false);
   assert.equal(isPersistedOverviewFresh({ data: { ok: true } }, now), false);
   assert.equal(isPersistedOverviewFresh(null, now), false);
+});
+
+test("reuses corrected history until the day or a source snapshot changes", () => {
+  const entry = { data: { version: 0 } };
+  const inputs = { today: "2026-12-01", corrections: [], gameAthSnapshot: null };
+  const update = () => refreshOverviewEntry(entry, inputs, data => ({ version: data.version + 1 }), data => String(data.version));
+  assert.equal(update().version, 1);
+  assert.equal(update().version, 1);
+  inputs.corrections = [];
+  assert.equal(update().version, 2);
+  inputs.today = "2026-12-02";
+  assert.equal(update().version, 3);
+  inputs.gameAthSnapshot = {};
+  assert.equal(update().version, 4);
+  assert.equal(entry.etag, "4");
 });

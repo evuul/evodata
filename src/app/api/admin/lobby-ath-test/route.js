@@ -10,8 +10,6 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const revalidate = 0;
 
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "alexander.ek@live.se").trim().toLowerCase();
-
 const json = (data, init = {}) =>
   NextResponse.json(data, {
     status: init.status ?? 200,
@@ -24,7 +22,7 @@ export async function POST(request) {
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
 
   const actorEmail = String(resolved.user?.email || resolved.email || "").trim().toLowerCase();
-  if (actorEmail !== ADMIN_EMAIL) {
+  if (!resolved.user.isAdmin) {
     return json({ error: "Forbidden" }, { status: 403 });
   }
   if (!isMailerConfigured()) {

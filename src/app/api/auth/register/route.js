@@ -1,13 +1,14 @@
 // Registers users and establishes a hardened browser session.
 
+import { readBoundedJson } from "@/lib/requestBody";
 import { NextResponse } from "next/server";
-import { addUserToIndex, createSession, deleteKey, getJson, getUserKey, hashPassword, setJson } from "@/lib/authStore";
+import { addUserToIndex, hashPassword } from "@/lib/authStore";
 import { logAuthError } from "@/lib/authDebug";
 import { buildWelcomeEmail } from "@/lib/emailTemplates";
 import { isMailerConfigured, sendEmail } from "@/lib/mailer";
-import { isConfiguredAdminEmail } from "@/lib/adminAccess";
+import { registerAccount } from "@/lib/accountPersistence";
 import { createRegisteredUser } from "@/lib/authUserFactory";
-import { createAccountWithSession, runRegistrationAfterCommit } from "@/lib/registrationFlow";
+import { runRegistrationAfterCommit } from "@/lib/registrationFlow";
 import { buildSessionUser, isTrustedSessionRequest, setSessionCookie } from "@/lib/authSession";
 import { checkAuthRateLimit, rateLimitResponseHeaders } from "@/lib/authRateLimit";
 import { validatePassword } from "@/lib/passwordPolicy";
@@ -28,23 +29,16 @@ export async function POST(request) {
     return json({ error: "Otillåten anropskälla." }, { status: 403 });
   }
   let stage = "parse-request";
-  let emailDomain = null;
 
   try {
-    let payload = null;
-    try {
-      payload = await request.json();
-    } catch {
-      payload = null;
-    }
+    const payload = await readBoundedJson(request);
 
     const email = String(payload?.email || "").trim().toLowerCase();
     const password = String(payload?.password || "");
     const firstName = String(payload?.firstName || "").trim();
     const lastName = String(payload?.lastName || "").trim();
-    emailDomain = email.includes("@") ? email.split("@").pop() : null;
 
-    if (!email || !validatePassword(password).valid || !firstName || !lastName) {
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !validatePassword(password).valid || !firstName || !lastName) {
       return json({ error: "Ogiltig registrering.", code: "INVALID_REGISTRATION" }, { status: 400 });
     }
 
@@ -56,14 +50,7 @@ export async function POST(request) {
       );
     }
 
-    stage = "check-existing-user";
-    const existing = await getJson(getUserKey(email));
-    if (existing) {
-      return json({ error: "E-postadressen är redan registrerad.", code: "EMAIL_ALREADY_REGISTERED" }, { status: 409 });
-    }
-
     stage = "prepare-user-record";
-    const isAdmin = isConfiguredAdminEmail(email);
     const passwordHash = hashPassword(password);
     const now = new Date().toISOString();
     const user = createRegisteredUser({
@@ -71,7 +58,6 @@ export async function POST(request) {
       firstName,
       lastName,
       passwordHash,
-      isAdmin,
       now,
     });
 
@@ -88,14 +74,11 @@ export async function POST(request) {
     };
 
     stage = "create-account-session";
-    const { token, session } = await createAccountWithSession({
-      email,
-      user,
-      setJson,
-      createSession,
-      deleteKey,
-      getUserKey,
-    });
+    const created = await registerAccount(user);
+    if (!created) {
+      return json({ error: "E-postadressen är redan registrerad.", code: "EMAIL_ALREADY_REGISTERED" }, { status: 409 });
+    }
+    const { token, session } = created;
 
     stage = "post-registration";
     const postCommitResult = await runRegistrationAfterCommit({
@@ -105,7 +88,6 @@ export async function POST(request) {
     });
     if (postCommitResult.failures.length) {
       console.warn("Registration post-commit tasks failed", {
-        emailDomain,
         indexed: postCommitResult.indexed,
         welcomeSent: postCommitResult.welcomeSent,
       });
@@ -117,7 +99,7 @@ export async function POST(request) {
     });
     return setSessionCookie(response, token, session.expiresAt);
   } catch (error) {
-    logAuthError({ route: "register", stage, error, context: { emailDomain } });
+    logAuthError({ route: "register", stage, error });
     return json(
       { error: "Registreringsservern svarar inte just nu. Försök igen om en stund.", code: "REGISTRATION_SERVICE_UNAVAILABLE" },
       { status: 500 }

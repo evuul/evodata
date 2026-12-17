@@ -15,18 +15,11 @@ const json = (data, init = {}) =>
     headers: { "Cache-Control": "no-store" },
   });
 
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "alexander.ek@live.se").trim().toLowerCase();
-
-const requireAdmin = (resolved) => {
-  const email = String(resolved?.user?.email || resolved?.email || "").toLowerCase();
-  return email && email === ADMIN_EMAIL;
-};
-
 export async function GET(request) {
   const token = getToken(request);
   const resolved = await resolveUserFromToken(token);
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
-  if (!requireAdmin(resolved)) return json({ error: "Forbidden" }, { status: 403 });
+  if (!resolved.user.isAdmin) return json({ error: "Forbidden" }, { status: 403 });
 
   const ids = (await getJson(getSupportTicketsIndexKey(), { cache: false })) || [];
   const tickets = await listSupportTicketsByIds(ids, 80);

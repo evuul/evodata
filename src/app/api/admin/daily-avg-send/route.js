@@ -7,7 +7,6 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const revalidate = 0;
 
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "alexander.ek@live.se").trim().toLowerCase();
 const SECRET = process.env.ATH_ALERTS_CRON_SECRET || process.env.CRON_SECRET || "";
 
 const json = (data, init = {}) =>
@@ -21,8 +20,7 @@ export async function POST(request) {
   const resolved = await resolveUserFromToken(token);
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
 
-  const actorEmail = String(resolved.user?.email || resolved.email || "").toLowerCase();
-  if (actorEmail !== ADMIN_EMAIL) return json({ error: "Forbidden" }, { status: 403 });
+  if (!resolved.user.isAdmin) return json({ error: "Forbidden" }, { status: 403 });
   if (!SECRET) return json({ error: "CRON secret is not configured." }, { status: 500 });
 
   let payload = null;

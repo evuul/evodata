@@ -1,9 +1,10 @@
 // Authenticates users and provisions the explicitly configured demo account.
 
+import { readBoundedJson } from "@/lib/requestBody";
 import { NextResponse } from "next/server";
-import { addUserToIndex, createSession, getJson, getUserKey, hashPassword, setJson, verifyPasswordOrDummy } from "@/lib/authStore";
+import { addUserToIndex, hashPassword, verifyPasswordOrDummy } from "@/lib/authStore";
 import { logAuthError } from "@/lib/authDebug";
-import { isConfiguredAdminEmail } from "@/lib/adminAccess";
+import { readAccount, registerAccount, startSession } from "@/lib/accountPersistence";
 import { isDemoLogin, resolveDemoAccountConfig } from "@/lib/demoAccount";
 import { buildSessionUser, isTrustedSessionRequest, setSessionCookie } from "@/lib/authSession";
 import { checkAuthRateLimit, rateLimitResponseHeaders } from "@/lib/authRateLimit";
@@ -20,12 +21,12 @@ const json = (data, init = {}) =>
 
 const demoAccount = resolveDemoAccountConfig();
 
-const buildDemoUser = ({ now, existing }) => ({
+const buildDemoUser = ({ now }) => ({
   email: demoAccount.email,
   firstName: "Rich",
   lastName: "Man",
   passwordHash: hashPassword(demoAccount.password),
-  createdAt: existing?.createdAt || now,
+  createdAt: now,
   updatedAt: now,
   isSubscriber: false,
   isAdmin: false,
@@ -57,12 +58,7 @@ export async function POST(request) {
   let stage = "parse-request";
 
   try {
-    let payload = null;
-    try {
-      payload = await request.json();
-    } catch {
-      payload = null;
-    }
+    const payload = await readBoundedJson(request);
 
     const email = String(payload?.email || "").trim().toLowerCase();
     const password = String(payload?.password || "");
@@ -80,14 +76,9 @@ export async function POST(request) {
     }
 
     stage = "read-user";
-    let user = await getJson(getUserKey(email), { cache: false });
-    if (isDemoLogin({ email, password }, demoAccount)) {
-      stage = "seed-demo-user";
-      const now = new Date().toISOString();
-      user = buildDemoUser({ now, existing: user || null });
-      await setJson(getUserKey(email), user);
-      await addUserToIndex(email);
-    }
+    const account = await readAccount(email);
+    const seedDemo = !account && isDemoLogin({ email, password }, demoAccount);
+    const user = seedDemo ? buildDemoUser({ now: new Date().toISOString() }) : account?.user;
 
     stage = "verify-password";
     const passwordMatches = verifyPasswordOrDummy(password, user?.passwordHash);
@@ -95,16 +86,10 @@ export async function POST(request) {
       return json({ error: "Fel e-post eller lösenord." }, { status: 401 });
     }
 
-    stage = "sync-admin-flag";
-    const isAdmin = isConfiguredAdminEmail(email);
-    if (Boolean(user.isAdmin) !== isAdmin) {
-      user.isAdmin = isAdmin;
-      user.updatedAt = new Date().toISOString();
-      await setJson(getUserKey(email), user);
-    }
-
     stage = "create-session";
-    const { token, session } = await createSession(email);
+    const created = seedDemo ? await registerAccount(user) : await startSession(account);
+    if (!created) return json({ error: "Kontot ändrades. Försök igen." }, { status: 409 });
+    const { token, session } = created;
     stage = "sync-user-index";
     await addUserToIndex(email);
 

@@ -8,7 +8,6 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const revalidate = 0;
 
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "alexander.ek@live.se").trim().toLowerCase();
 const INDEX_KEY = "admin:activity:index";
 const USER_KEY_PREFIX = "admin:activity:user:";
 const ACTIVE_WINDOW_MS = 35 * 60 * 1000;
@@ -33,8 +32,7 @@ export async function GET(request) {
   const resolved = await resolveUserFromToken(token);
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
 
-  const actorEmail = String(resolved.user?.email || resolved.email || "").toLowerCase();
-  if (actorEmail !== ADMIN_EMAIL) return json({ error: "Forbidden" }, { status: 403 });
+  if (!resolved.user.isAdmin) return json({ error: "Forbidden" }, { status: 403 });
 
   const index = await getJson(INDEX_KEY);
   const emails = Array.isArray(index?.emails) ? index.emails : [];

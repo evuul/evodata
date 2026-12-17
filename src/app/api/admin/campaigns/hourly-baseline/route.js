@@ -3,7 +3,6 @@
 import { NextResponse } from "next/server";
 import { getJson, getUserIndexKey, getUserKey, mgetJson, setJson } from "@/lib/authStore";
 import { getRequestSessionToken, resolveUserFromToken } from "@/lib/authSession";
-import { isConfiguredAdminEmail } from "@/lib/adminAccess";
 import { buildHourlyBaselineLaunchEmail } from "@/lib/emailTemplates";
 import { isMailerConfigured, sendEmail } from "@/lib/mailer";
 import {
@@ -29,10 +28,10 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function requireAdmin(request) {
   const token = getRequestSessionToken(request);
-  const resolved = await resolveUserFromToken(token, { cache: false });
+  const resolved = await resolveUserFromToken(token);
   const email = String(resolved?.user?.email || resolved?.email || "").trim().toLowerCase();
   if (!resolved) return { error: json({ error: "Unauthorized" }, { status: 401 }) };
-  if (!isConfiguredAdminEmail(email)) return { error: json({ error: "Forbidden" }, { status: 403 }) };
+  if (!resolved.user.isAdmin) return { error: json({ error: "Forbidden" }, { status: 403 }) };
   return { email };
 }
 

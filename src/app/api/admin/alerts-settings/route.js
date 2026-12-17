@@ -8,7 +8,6 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const revalidate = 0;
 
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "alexander.ek@live.se").trim().toLowerCase();
 const SETTINGS_KEY = "alerts:settings";
 const TEST_ONLY_ADMIN_ENV = ["1", "true", "yes"].includes(
   String(process.env.ALERTS_TEST_ONLY_ADMIN || "").trim().toLowerCase()
@@ -31,7 +30,7 @@ export async function GET(request) {
   const resolved = await resolveUserFromToken(token);
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
   const actorEmail = String(resolved.user?.email || resolved.email || "").toLowerCase();
-  if (actorEmail !== ADMIN_EMAIL) return json({ error: "Forbidden" }, { status: 403 });
+  if (!resolved.user.isAdmin) return json({ error: "Forbidden" }, { status: 403 });
 
   const raw = (await getJson(SETTINGS_KEY)) || {};
   return json({ ok: true, settings: defaults(raw) });
@@ -42,7 +41,7 @@ export async function PUT(request) {
   const resolved = await resolveUserFromToken(token);
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
   const actorEmail = String(resolved.user?.email || resolved.email || "").toLowerCase();
-  if (actorEmail !== ADMIN_EMAIL) return json({ error: "Forbidden" }, { status: 403 });
+  if (!resolved.user.isAdmin) return json({ error: "Forbidden" }, { status: 403 });
 
   let payload = null;
   try {

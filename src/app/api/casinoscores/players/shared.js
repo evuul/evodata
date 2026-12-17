@@ -1,3 +1,5 @@
+// Shares game identifiers and request targets across player endpoints.
+
 import { GAMES as GAME_CONFIG } from "@/config/games";
 import { LOBBY_KEY_MAP, lobbyKeyFor } from "@/lib/csLobbyGameKeys";
 
@@ -5,13 +7,7 @@ const GAME_ENTRIES = GAME_CONFIG.filter((game) => Boolean(game?.apiSlug));
 
 export const ALLOWED_SLUGS = Array.from(new Set(GAME_ENTRIES.map((game) => game.apiSlug)));
 
-export const SERIES_SLUGS = Array.from(new Set(GAME_CONFIG.map((game) => game.id)));
-
-export const CRAZY_TIME_A_RESET_ISO = "2025-01-09T00:00:00Z";
-const CRAZY_TIME_A_RESET_PARSED = Date.parse(CRAZY_TIME_A_RESET_ISO);
-export const CRAZY_TIME_A_RESET_MS = Number.isFinite(CRAZY_TIME_A_RESET_PARSED)
-  ? CRAZY_TIME_A_RESET_PARSED
-  : Date.UTC(2025, 0, 9, 0, 0, 0);
+export { SERIES_SLUGS, CRAZY_TIME_A_RESET_ISO, CRAZY_TIME_A_RESET_MS } from "@/config/lobbySeries";
 
 export const CRON_TARGETS = (() => {
   const seen = new Set();
