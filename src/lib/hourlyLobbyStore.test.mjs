@@ -115,7 +115,12 @@ test("Redis atomically deduplicates concurrent writes and protects newer materia
     assert.equal(await setStoredHourlyBaseline(staleReader, options), false);
     assert.deepEqual((await getStoredHourlyBaseline(options)).cohort.gameIds, ["one", "two"]);
   } finally {
-    for await (const keys of client.scanIterator({ MATCH: `${hourlyStoragePrefix(cohort)}:*` })) await client.del(keys);
-    await client.quit();
+    try {
+      for await (const keys of client.scanIterator({ MATCH: `${hourlyStoragePrefix(cohort)}:*` })) {
+        if (keys.length) await client.del(keys);
+      }
+    } finally {
+      await client.quit();
+    }
   }
 });

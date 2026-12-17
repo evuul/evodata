@@ -2,7 +2,7 @@
 
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getUserKey, setJson } from "@/lib/authStore";
+import { saveAccountFields } from "@/lib/accountPersistence";
 import {
   getRequestSessionToken,
   isTrustedSessionRequest,
@@ -20,7 +20,7 @@ const json = (data, status = 200) => NextResponse.json(data, {
 
 export async function PUT(request) {
   if (!isTrustedSessionRequest(request)) return json({ error: "Forbidden" }, 403);
-  const resolved = await resolveUserFromToken(getRequestSessionToken(request), { cache: false });
+  const resolved = await resolveUserFromToken(getRequestSessionToken(request));
   if (!resolved) return json({ error: "Unauthorized" }, 401);
 
   const access = findFounderAccess(resolved.user?.email);
@@ -37,7 +37,7 @@ export async function PUT(request) {
   const user = resolved.user;
   user.founderPublic = payload.visible;
   user.updatedAt = new Date().toISOString();
-  await setJson(getUserKey(user.email), user);
+  if (!await saveAccountFields(resolved, ["founderPublic"])) return json({ error: "Account changed. Retry." }, 409);
   revalidatePath("/founders");
 
   return json({ ok: true, founderPublic: user.founderPublic });

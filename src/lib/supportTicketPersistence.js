@@ -1,8 +1,9 @@
-// Creates a support ticket and updates both Redis indexes in one atomic operation.
+// Saves a support ticket and updates both Redis indexes in one atomic operation.
 
 import { kvRestRequest } from "./kvClient.js";
 
-const CREATE_TICKET_SCRIPT = `
+// Prepare both indexes before writing because Redis keeps earlier writes if a script fails.
+const SAVE_TICKET_SCRIPT = `
 local function nextIndex(key, limit)
   local raw = redis.call("GET", key)
   local existing = {}
@@ -38,12 +39,12 @@ redis.call("SET", KEYS[3], userIndex)
 return 1
 `.trim();
 
-export async function persistNewSupportTicket(ticket, keys, request = kvRestRequest) {
+export async function persistSupportTicket(ticket, keys, request = kvRestRequest) {
   const response = await request("/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify([
-      "EVAL", CREATE_TICKET_SCRIPT, "3",
+      "EVAL", SAVE_TICKET_SCRIPT, "3",
       keys.ticket, keys.globalIndex, keys.userIndex,
       ticket.id, JSON.stringify(ticket),
     ]),

@@ -1,137 +1,49 @@
-'use client';
+"use client";
 
-// Buyback analytics dashboard with mandate, ownership and compliance views.
+// Coordinates market data and the selected share repurchase view.
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@/lib/useMuiMediaQuery";
+import { useTranslate } from "@/context/LocaleContext";
+import { useStockPriceContext } from "@/context/StockPriceContext";
+import { useFxRateContext } from "@/context/FxRateContext";
+import { useState, useCallback, useMemo } from "react";
+import { useBuybackData } from "./useBuybackData";
+import { BUYBACKS_ACTIVE } from "./buybackSettings";
+import oldBuybackDataDefault from "../app/data/oldBuybackData.json";
+import buybackDataDefault from "../app/data/buybackData.json";
+import useBuybackMandate from "./useBuybackMandate";
+import { combineBuybackSnapshots } from "@/lib/buybackSnapshots";
 import {
-  Box,
-  Button,
-  Typography,
-  Stack,
-  Grid,
-  Chip,
-  ToggleButton,
-  ToggleButtonGroup,
-  CircularProgress,
-  Divider,
-  LinearProgress,
-} from '@mui/material';
-import useMediaQuery from '@/lib/useMuiMediaQuery';
-import { useStockPriceContext } from '@/context/StockPriceContext';
-import { useFxRateContext } from '@/context/FxRateContext';
-import { useTheme } from '@mui/material/styles';
-import { useTranslate } from '@/context/LocaleContext';
-import CurrencyExchangeIcon from '@mui/icons-material/CurrencyExchange';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-} from 'recharts';
-import { useBuybackData } from './useBuybackData';
-import { fetchShortActivityShared } from '@/lib/marketDataClient';
-import {
-  buildBuybackComplianceForecast,
-  buildBuybackComplianceSeries,
-  buildBuybackWeeklyEstimate,
-  trimLeadingPlaceholderComplianceRows,
-  summarizeBuybackCompliance,
-} from '@/lib/buybackCompliance';
-import OwnershipView from './buybacks/OwnershipView';
-import TotalSharesView from './buybacks/TotalSharesView';
-import HistoryView from './buybacks/HistoryView';
-import ReturnsView from './buybacks/ReturnsView';
-import FreeFloatView from './buybacks/FreeFloatView';
-import SharePoolView from './buybacks/SharePoolView';
-import LiveStockBuyBackOverviewSection from './LiveStockBuyBackOverviewSection';
-import {
+  totalSharesData,
   buybackDataForGraphDaily as buildDaily,
   buybackDataForGraphWeekly as buildWeekly,
   buybackDataForGraphMonthly as buildMonthly,
   buybackDataForGraphYearly as buildYearly,
-  getLastWeekBuybacks,
-  getPreviousWeekBuybacks,
-  calculateAverageDailyBuyback,
-  calculateEstimatedCompletion,
-  calculateBuybackStats,
-  calculateEvolutionOwnershipPerYear,
-  calculateCancelledShares,
   calculateShareholderReturns,
-  formatBuybackAxisTick,
   buildNiceYAxisConfig,
-  totalSharesData,
-  getTotalSharesForDate,
-} from './buybacks/utils';
-import { combineBuybackSnapshots } from '@/lib/buybackSnapshots';
-import { calculateTreasuryShares } from '@/lib/buybackMandate';
-import { shareCapitalChanges } from '@/app/data/shareCapital';
-import {
-  calculateShareholderOverview,
-  FREE_FLOAT_PREVIOUS_OWNERS,
-  FREE_FLOAT_PREVIOUS_TOTAL_SHARES,
-  FREE_FLOAT_PREVIOUS_SNAPSHOT_DATE,
-  FREE_FLOAT_SNAPSHOT_DATE,
-  FREE_FLOAT_OWNER_ASSUMPTIONS,
-  buildInsiderOwnershipTrend,
-} from '@/lib/buybackFreeFloat';
-import buybackDataDefault from "../app/data/buybackData.json";
-import oldBuybackDataDefault from "../app/data/oldBuybackData.json";
-import insiderTransactionsDefault from "../app/data/insiderTransactions.json";
+  formatBuybackAxisTick,
+} from "./buybacks/utils";
+import { toLabel, fmtEuroMillions, fmtNum, fmtPercent, fmtCurrency, fmtThousands } from "./buybackDisplay";
+import useBuybackCompliance from "./useBuybackCompliance";
+import useBuybackOwnership from "./useBuybackOwnership";
+import { Box, Stack, Typography, Chip } from "@mui/material";
+import CurrencyExchangeIcon from "@mui/icons-material/CurrencyExchange";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import BuybackNavigation from "./BuybackNavigation";
+import LiveStockBuyBackOverviewSection from "./LiveStockBuyBackOverviewSection";
+import BuybackWeeklySummary from "./BuybackWeeklySummary";
+import OwnershipView from "./buybacks/OwnershipView";
+import TotalSharesView from "./buybacks/TotalSharesView";
+import SharePoolView from "./buybacks/SharePoolView";
+import FreeFloatView from "./buybacks/FreeFloatView";
+import { FREE_FLOAT_SNAPSHOT_DATE, FREE_FLOAT_PREVIOUS_SNAPSHOT_DATE } from "@/lib/buybackFreeFloat";
+import HistoryView from "./buybacks/HistoryView";
+import ReturnsView from "./buybacks/ReturnsView";
 
-const TIME_OPTIONS = [
-  { value: 'weekly', labelSv: 'Veckor', labelEn: 'Weeks' },
-  { value: 'daily', labelSv: 'Dagar', labelEn: 'Days' },
-  { value: 'monthly', labelSv: 'Månader', labelEn: 'Months' },
-  { value: 'yearly', labelSv: 'År', labelEn: 'Years' },
-];
-const SUB_VIEWS = [
-  { value: 'overview', labelSv: 'Översikt', labelEn: 'Overview' },
-  { value: 'ownership', labelSv: 'Evolutions ägande', labelEn: "Evolution's ownership" },
-  { value: 'total', labelSv: 'Totala aktier', labelEn: 'Total shares' },
-  { value: 'pool', labelSv: 'Aktiepool', labelEn: 'Share pool' },
-  { value: 'freeFloat', labelSv: 'Free float', labelEn: 'Free float' },
-  { value: 'history', labelSv: 'Återköpshistorik', labelEn: 'Buyback history' },
-  { value: 'returns', labelSv: 'Återinvestering', labelEn: 'Capital returns' },
-];
-
-const fmtNum = (n) => (Number.isFinite(n) ? n.toLocaleString('sv-SE') : '–');
-const fmtThousands = (n, digits = 1) =>
-  Number.isFinite(n) ? n.toLocaleString('sv-SE', { maximumFractionDigits: digits }) : '–';
-const fmtPercent = (value) => {
-  if (!Number.isFinite(value)) return '–';
-  const digits = value >= 0.1 ? 2 : 3;
-  return `${value.toLocaleString('sv-SE', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
-};
-
-const fmtCurrency = (value) =>
-  Number.isFinite(value)
-    ? value.toLocaleString('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: value >= 1_000_000 ? 0 : 2 })
-    : '–';
-
-const fmtEuroMillions = (value) =>
-  Number.isFinite(value)
-    ? `${(value / 1_000_000).toLocaleString('sv-SE', {
-        maximumFractionDigits: value >= 1_000_000_000 ? 0 : 1,
-      })} M€`
-    : '–';
-
-const BUYBACKS_ACTIVE = process.env.NEXT_PUBLIC_BUYBACKS_ACTIVE !== '0';
 const FORECAST_CAPITAL_UPDATE_DATE = '2026-05-18';
-const CURRENT_BUYBACK_MANDATE_START_DATE = '2026-05-18';
 
-const toLabel = (datum) => {
-  if (!datum) return '';
-  if (/^\d{4}-V\d{2}$/.test(datum)) return datum.replace('-V', ' v');
-  if (/^\d{4}-\d{2}-\d{2}$/.test(datum)) return datum.slice(5);
-  if (/^\d{4}-\d{2}$/.test(datum)) return datum;
-  return String(datum);
-};
-
-export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData, financialReports }) {
+export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const translate = useTranslate();
@@ -141,9 +53,7 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData, fi
   const [subView, setSubView] = useState('overview');
   const [viewMode, setViewMode] = useState('weekly');
   const [showWeeklyEstimate, setShowWeeklyEstimate] = useState(false);
-  const [complianceLoading, setComplianceLoading] = useState(false);
-  const [complianceError, setComplianceError] = useState('');
-  const [tradingVolumeByDate, setTradingVolumeByDate] = useState(new Map());
+
   const {
     data: buybackResponse,
     error: buybackError,
@@ -157,112 +67,13 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData, fi
   const error = buybackError ? buybackError.message : '';
   const fetchData = useCallback(() => refreshBuybacks().catch(() => {}), [refreshBuybacks]);
 
-  const fetchCompliance = useCallback(async () => {
-    if (!BUYBACKS_ACTIVE) return;
-    setComplianceLoading(true);
-    setComplianceError('');
-    try {
-      const json = await fetchShortActivityShared(365);
-      const items = Array.isArray(json?.items) ? json.items : [];
-      const volumeMap = new Map();
-      for (const item of items) {
-        const date = item?.date;
-        const volume = Number(item?.volumeShares);
-        if (!date || !Number.isFinite(volume) || volume <= 0) continue;
-        volumeMap.set(date, volume);
-      }
-      setTradingVolumeByDate(volumeMap);
-      if (json?.ok === false) {
-        setComplianceError(json?.error || json?.message || 'Kunde inte hämta handelsvolymer');
-      }
-    } catch (e) {
-      setComplianceError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setComplianceLoading(false);
-    }
-  }, []);
+  const {
+    currentMandateData, weekNow, weekPrev, weekDeltaShares, weekDeltaSharesPct,
+    avgDaily, buybackBudgetSek, stats, totalSpent, remainingCash, est,
+    cashUsagePercent, currentSharePrice, sharesAffordable, latestTotalSharesCount,
+    weekNowPercentOfShares, weekPrevPercentOfShares, remainingCashSharePercent,
+  } = useBuybackMandate({ curData, buybackCash, fxRate, stockPrice });
 
-  useEffect(() => {
-    fetchCompliance();
-  }, [fetchCompliance]);
-
-  const currentMandateData = useMemo(
-    () =>
-      (curData || []).filter((row) => {
-        if (!row?.Datum) return false;
-        return row.Datum >= CURRENT_BUYBACK_MANDATE_START_DATE && Number(row?.Antal_aktier) > 0;
-      }),
-    [curData]
-  );
-
-  const { weekNow, weekPrev } = useMemo(() => {
-    const thisWeek = getLastWeekBuybacks(currentMandateData);
-    const prevWeek = getPreviousWeekBuybacks(currentMandateData, thisWeek.periodStart);
-    return { weekNow: thisWeek, weekPrev: prevWeek };
-  }, [currentMandateData]);
-  const weekDeltaShares = useMemo(() => weekNow.totalShares - weekPrev.totalShares, [weekNow.totalShares, weekPrev.totalShares]);
-  const weekDeltaSharesPct = useMemo(() => {
-    if (!Number.isFinite(weekPrev.totalShares) || weekPrev.totalShares <= 0) return null;
-    return (weekDeltaShares / weekPrev.totalShares) * 100;
-  }, [weekDeltaShares, weekPrev.totalShares]);
-
-  const avgDaily = useMemo(() => calculateAverageDailyBuyback(currentMandateData), [currentMandateData]);
-  const buybackBudgetSek = useMemo(() => {
-    if (!Number.isFinite(buybackCash) || buybackCash <= 0) return null;
-    const rate = Number(fxRate);
-    if (!Number.isFinite(rate) || rate <= 0) return null;
-    return buybackCash * rate;
-  }, [buybackCash, fxRate]);
-  const stats = useMemo(() => calculateBuybackStats(currentMandateData), [currentMandateData]);
-  const totalSpent = useMemo(
-    () => currentMandateData.reduce((sum, row) => sum + (row?.Transaktionsvärde || 0), 0),
-    [currentMandateData]
-  );
-  const remainingCash = useMemo(
-    () => (Number.isFinite(buybackBudgetSek) ? Math.max(buybackBudgetSek - totalSpent, 0) : null),
-    [buybackBudgetSek, totalSpent]
-  );
-  const est = useMemo(
-    () =>
-      Number.isFinite(remainingCash) && remainingCash > 0
-        ? calculateEstimatedCompletion(remainingCash, currentMandateData)
-        : null,
-    [remainingCash, currentMandateData]
-  );
-  const cashUsagePercent =
-    Number.isFinite(buybackBudgetSek) && buybackBudgetSek > 0 ? Math.min((totalSpent / buybackBudgetSek) * 100, 100) : null;
-  const currentSharePrice = useMemo(() => {
-    const price = stockPrice?.price?.regularMarketPrice;
-    const raw = Number(price?.raw ?? price);
-    if (Number.isFinite(raw) && raw > 0) return raw;
-    const close = stockPrice?.price?.previousClose;
-    const closeRaw = Number(close?.raw ?? close);
-    return Number.isFinite(closeRaw) && closeRaw > 0 ? closeRaw : null;
-  }, [stockPrice]);
-  const sharesAffordable = useMemo(() => {
-    if (!Number.isFinite(remainingCash) || !Number.isFinite(currentSharePrice) || currentSharePrice <= 0) return null;
-    return Math.floor(remainingCash / currentSharePrice);
-  }, [remainingCash, currentSharePrice]);
-  const ttmEps = useMemo(() => {
-    const reports = financialReports?.financialReports || [];
-    if (!reports.length) return null;
-    const qOrder = { Q1: 1, Q2: 2, Q3: 3, Q4: 4 };
-    const sorted = reports
-      .map((r) => {
-        const y = Number(r?.year) || 0;
-        const q = qOrder[r?.quarter] || 0;
-        return y && q ? { ...r, index: y * 4 + q } : null;
-      })
-      .filter(Boolean)
-      .sort((a, b) => b.index - a.index);
-    const last4 = sorted.slice(0, 4);
-    if (last4.length < 4) return null;
-    const sum = last4.reduce(
-      (acc, r) => acc + (Number.isFinite(r?.adjustedEarningsPerShare) ? r.adjustedEarningsPerShare : 0),
-      0
-    );
-    return Number.isFinite(sum) ? sum : null;
-  }, [financialReports]);
   const fxPairLabel = useMemo(() => {
     const base = fxMeta?.base;
     const quote = fxMeta?.quote;
@@ -272,46 +83,11 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData, fi
   const fxRateDisplay = Number.isFinite(fxRate)
     ? fxRate.toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     : '–';
-  const fxRateValue = Number.isFinite(fxRate) && fxRate > 0 ? fxRate : 11.02;
   const fxUpdatedLabel =
     fxUpdated instanceof Date && Number.isFinite(fxUpdated.getTime())
       ? fxUpdated.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })
       : null;
-  const latestTotalSharesCount = useMemo(
-    () => totalSharesData[totalSharesData.length - 1]?.totalShares || null,
-    []
-  );
-  const getShareBaseForDate = useCallback(
-    (date) => {
-      if (!(date instanceof Date) || Number.isNaN(date.getTime())) return latestTotalSharesCount;
-      return getTotalSharesForDate(date.toISOString().slice(0, 10));
-    },
-    [latestTotalSharesCount]
-  );
-  const weekNowShareBase = useMemo(
-    () => getShareBaseForDate(weekNow.periodStart),
-    [getShareBaseForDate, weekNow.periodStart]
-  );
-  const weekPrevShareBase = useMemo(
-    () => getShareBaseForDate(weekPrev.periodStart),
-    [getShareBaseForDate, weekPrev.periodStart]
-  );
-  const weekNowPercentOfShares =
-    Number.isFinite(weekNow.totalShares) && Number.isFinite(weekNowShareBase) && weekNowShareBase > 0
-      ? (weekNow.totalShares / weekNowShareBase) * 100
-      : null;
-  const weekPrevPercentOfShares =
-    Number.isFinite(weekPrev.totalShares) && Number.isFinite(weekPrevShareBase) && weekPrevShareBase > 0
-      ? (weekPrev.totalShares / weekPrevShareBase) * 100
-      : null;
-  const remainingCashSharePercent =
-    Number.isFinite(remainingCash) &&
-    Number.isFinite(currentSharePrice) &&
-    currentSharePrice > 0 &&
-    Number.isFinite(latestTotalSharesCount) &&
-    latestTotalSharesCount > 0
-      ? (remainingCash / (latestTotalSharesCount * currentSharePrice)) * 100
-      : null;
+
   const combinedBuybacks = useMemo(
     () => combineBuybackSnapshots(oldData, curData),
     [oldData, curData]
@@ -378,32 +154,11 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData, fi
       .map((row) => ({ x: toLabel(row.Datum), sharesK: (row.Antal_aktier || 0) / 1_000 }))
       .filter((r) => Number.isFinite(r.sharesK));
   }, [viewMode, currentMandateData]);
-  const complianceSeries = useMemo(
-    () => buildBuybackComplianceSeries(combinedBuybacks, tradingVolumeByDate, { startDate: CURRENT_BUYBACK_MANDATE_START_DATE }),
-    [combinedBuybacks, tradingVolumeByDate]
-  );
-  const complianceSummary = useMemo(() => summarizeBuybackCompliance(complianceSeries), [complianceSeries]);
-  const complianceForecast = useMemo(() => buildBuybackComplianceForecast(tradingVolumeByDate, { horizonTradingDays: 5 }), [tradingVolumeByDate]);
-  const weeklyBuybackEstimate = useMemo(
-    () => buildBuybackWeeklyEstimate(complianceSeries, tradingVolumeByDate),
-    [complianceSeries, tradingVolumeByDate]
-  );
-  const complianceSeriesWithForecast = useMemo(() => {
-    if (!complianceForecast?.rows?.length) return complianceSeries;
-    const forecastRows = complianceForecast.rows.map((row) => ({
-      date: row.date,
-      label: row.label,
-      actualShares: null,
-      dailyVolume: null,
-      averageVolume20: row.averageVolume20,
-      maxAllowedShares: row.maxAllowedShares,
-      utilizationPct: null,
-      remainingCapacity: row.maxAllowedShares,
-      nearLimit: false,
-      forecast: true,
-    }));
-    return trimLeadingPlaceholderComplianceRows([...complianceSeries, ...forecastRows]);
-  }, [complianceForecast, complianceSeries]);
+  const {
+    complianceLoading, complianceError, complianceSummary, weeklyBuybackEstimate,
+    complianceSeriesWithForecast,
+  } = useBuybackCompliance({ combinedBuybacks });
+
   const overviewXAxisInterval = useMemo(() => {
     const len = chartData.length;
     if (!len) return 0;
@@ -420,85 +175,12 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData, fi
   }, [isMobile, viewMode]);
 
   // ---- Subview derived data ----
-  const treasuryShares = useMemo(
-    () => calculateTreasuryShares({ buybackData: combinedBuybacks }),
-    [combinedBuybacks]
-  );
-  const evolutionOwnershipData = useMemo(
-    () => calculateEvolutionOwnershipPerYear(combinedBuybacks).map((point, index, series) =>
-      index === series.length - 1 ? { ...point, shares: treasuryShares } : point
-    ),
-    [combinedBuybacks, treasuryShares]
-  );
-  const cancelledShares = useMemo(() => calculateCancelledShares(combinedBuybacks), [combinedBuybacks]);
-  const ownershipPercentageData = useMemo(
-    () =>
-      totalSharesData.map((item) => {
-        const ev = evolutionOwnershipData.find((e) => e.date === item.date)?.shares || 0;
-        return { date: item.date, percentage: item.totalShares > 0 ? (ev / item.totalShares) * 100 : 0 };
-      }),
-    [evolutionOwnershipData]
-  );
-  const latestEvolutionShares = evolutionOwnershipData.length ? evolutionOwnershipData[evolutionOwnershipData.length - 1].shares : 0;
-  const latestEvolutionSnapshotDate = useMemo(
-    () => combinedBuybacks.reduce((latest, row) => {
-      const date = String(row?.Datum || "").slice(0, 10);
-      return date > latest ? date : latest;
-    }, shareCapitalChanges.at(-1)?.date || ''),
-    [combinedBuybacks]
-  );
-  const latestOwnershipPercentage = useMemo(() => {
-    const lastTot = totalSharesData[totalSharesData.length - 1]?.totalShares || 0;
-    return lastTot > 0 ? (latestEvolutionShares / lastTot) * 100 : 0;
-  }, [latestEvolutionShares]);
-
-  const shareholderOverview = useMemo(
-    () => {
-      const martinTrend = buildInsiderOwnershipTrend(insiderTransactionsDefault?.items, { person: 'Martin Carlesund' });
-      const owners = [
-        ...FREE_FLOAT_OWNER_ASSUMPTIONS,
-        {
-          id: 'evolution-treasury',
-          name: 'Evolution AB (egna aktier)',
-          shares: treasuryShares,
-          holdingDate: latestEvolutionSnapshotDate || FREE_FLOAT_SNAPSHOT_DATE,
-          category: 'Bolagets egna aktier',
-          excludeFromStrategicFloat: false,
-        },
-        {
-          id: 'martin-carlesund',
-          name: 'Martin Carlesund',
-          shares: 784_710,
-          holdingDate: '2026-06-26',
-          category: 'VD / insider',
-          excludeFromStrategicFloat: false,
-          trendDirection: martinTrend.direction,
-          trendShares: martinTrend.netShares,
-          trendTransactions: martinTrend.transactionCount,
-        },
-      ];
-      return calculateShareholderOverview({
-        totalShares: latestTotalSharesCount,
-        companyTreasuryShares: treasuryShares,
-        owners,
-        previousOwners: FREE_FLOAT_PREVIOUS_OWNERS,
-        previousTotalShares: FREE_FLOAT_PREVIOUS_TOTAL_SHARES,
-      });
-    },
-    [latestTotalSharesCount, latestEvolutionSnapshotDate, treasuryShares]
-  );
-  const totalBuybackShares = useMemo(
-    () => combinedBuybacks.reduce((sum, row) => sum + Math.max(Number(row?.Antal_aktier) || 0, 0), 0),
-    [combinedBuybacks]
-  );
-  const latestVerifiedBuyback = useMemo(
-    () => currentMandateData.reduce((latest, row) => {
-      const date = String(row?.Datum || '').slice(0, 10);
-      return date > String(latest?.Datum || '').slice(0, 10) ? row : latest;
-    }, null),
-    [currentMandateData]
-  );
-  const latestVerifiedBuybackDate = String(latestVerifiedBuyback?.Datum || '').slice(0, 10);
+  const {
+    treasuryShares, evolutionOwnershipData, cancelledShares, ownershipPercentageData,
+    latestEvolutionShares, latestEvolutionSnapshotDate, latestOwnershipPercentage,
+    shareholderOverview, totalBuybackShares, latestVerifiedBuyback,
+    latestVerifiedBuybackDate,
+  } = useBuybackOwnership({ combinedBuybacks, latestTotalSharesCount, currentMandateData });
 
   const returns = useMemo(() => calculateShareholderReturns(dividendData || {}, combinedBuybacks), [dividendData, combinedBuybacks]);
   const chartReturns = useMemo(
@@ -628,85 +310,12 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData, fi
       )}
 
       {/* Subview menu row */}
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1.5 }}>
-        {isMobile ? (
-          <Box
-            sx={{
-              width: '100%',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-              gap: 0.8,
-            }}
-          >
-            {SUB_VIEWS.map((opt) => {
-              const active = subView === opt.value;
-              return (
-                <Box
-                  key={opt.value}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setSubView(opt.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      setSubView(opt.value);
-                    }
-                  }}
-                  sx={{
-                    textAlign: 'center',
-                    px: 1.2,
-                    py: 1,
-                    borderRadius: '12px',
-                    border: active ? '1px solid rgba(56,189,248,0.55)' : '1px solid rgba(148,163,184,0.2)',
-                    background: active
-                      ? 'linear-gradient(135deg, rgba(56,189,248,0.25), rgba(15,23,42,0.55))'
-                      : 'rgba(15,23,42,0.38)',
-                    color: active ? '#f8fafc' : 'rgba(226,232,240,0.78)',
-                    fontSize: '0.88rem',
-                    fontWeight: active ? 700 : 600,
-                    lineHeight: 1.2,
-                    minHeight: 44,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    transition: 'all 120ms ease',
-                    '&:active': { transform: 'scale(0.99)' },
-                  }}
-                >
-                  {translate(opt.labelSv, opt.labelEn)}
-                </Box>
-              );
-            })}
-          </Box>
-        ) : (
-          <ToggleButtonGroup
-            value={subView}
-            exclusive
-            onChange={(_e, v) => v && setSubView(v)}
-            size="small"
-            sx={{ backgroundColor: 'rgba(148,163,184,0.12)', borderRadius: '999px', p: 0.5, flexWrap: 'wrap' }}
-          >
-            {SUB_VIEWS.map((opt) => (
-              <ToggleButton
-                key={opt.value}
-                value={opt.value}
-                sx={{
-                  textTransform: 'none',
-                  color: 'rgba(226,232,240,0.75)',
-                  border: 0,
-                  borderRadius: '999px!important',
-                  px: { xs: 1.6, md: 2.2 },
-                  py: 0.6,
-                  '&.Mui-selected': { color: '#f8fafc', backgroundColor: 'rgba(56,189,248,0.28)' },
-                }}
-              >
-                {translate(opt.labelSv, opt.labelEn)}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        )}
-      </Box>
+      <BuybackNavigation
+        isMobile={isMobile}
+        subView={subView}
+        setSubView={setSubView}
+        translate={translate}
+      />
 
       {subView === 'overview' && (
         <LiveStockBuyBackOverviewSection
@@ -750,219 +359,20 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData, fi
       )}
 
       {subView === 'overview' && (
-        <Box
-          sx={{
-            mt: 2,
-            background: 'rgba(15,23,42,0.55)',
-            border: '1px solid rgba(148,163,184,0.18)',
-            borderRadius: { xs: '14px', md: '16px' },
-            mx: { xs: -3, sm: -3, md: -4 },
-            px: { xs: 1, sm: 3, md: 4 },
-            py: { xs: 2, md: 2.5 },
-          }}
-        >
-          <Stack
-            direction={{ xs: 'column', lg: 'row' }}
-            spacing={{ xs: 1.4, lg: 3 }}
-            alignItems="stretch"
-            justifyContent="space-between"
-            sx={{ width: '100%' }}
-          >
-            <Box
-              sx={{
-                flex: '1 1 0',
-                minWidth: { xs: '100%', lg: 440 },
-                background: 'rgba(15,23,42,0.45)',
-                borderRadius: { xs: '14px', md: '16px' },
-                border: '1px solid rgba(148,163,184,0.18)',
-                p: { xs: 1.4, md: 2 },
-              }}
-            >
-              <Typography
-                variant="overline"
-                sx={{
-                  color: 'rgba(148,163,184,0.85)',
-                  letterSpacing: 1.2,
-                  fontWeight: 600,
-                  display: 'block',
-                  textAlign: { xs: 'left', lg: 'center' },
-                }}
-              >
-                {translate('Denna vecka', 'This week')}
-              </Typography>
-              {loading ? (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: { xs: 'flex-start', lg: 'center' },
-                    gap: 1,
-                    minHeight: 90,
-                  }}
-                >
-                  <CircularProgress size={18} sx={{ color: '#38bdf8' }} />
-                  <Typography variant="body2" sx={{ color: 'rgba(148,163,184,0.75)' }}>
-                    {translate('Hämtar…', 'Fetching…')}
-                  </Typography>
-                </Box>
-              ) : (
-                <Stack spacing={0.35} sx={{ textAlign: { xs: 'left', lg: 'center' } }}>
-                  <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                    {translate(`${fmtNum(weekNow.totalShares)} aktier`, `${fmtNum(weekNow.totalShares)} shares`)}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: 'rgba(148,163,184,0.75)' }}>
-                    {weekNow.periodStart && weekNow.periodEnd
-                      ? `${weekNow.periodStart.toLocaleDateString('sv-SE')}–${weekNow.periodEnd.toLocaleDateString('sv-SE')}`
-                      : '—'}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
-                    {translate('Andel av aktiestocken', 'Share of outstanding stock')}
-                  </Typography>
-                  <Typography sx={{ fontWeight: 700 }}>{fmtPercent(weekNowPercentOfShares)}</Typography>
-                  <Divider sx={{ borderColor: 'rgba(148,163,184,0.12)', my: 1 }} />
-                  <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
-                    {translate('Genomsnittlig daglig takt', 'Average daily pace')}
-                  </Typography>
-                  <Typography sx={{ fontWeight: 700 }}>
-                    {translate(
-                      `${fmtNum(Math.round(avgDaily.averageDaily))} aktier/dag`,
-                      `${fmtNum(Math.round(avgDaily.averageDaily))} shares/day`
-                    )}
-                  </Typography>
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    onClick={() => setShowWeeklyEstimate((value) => !value)}
-                    sx={{
-                      mt: 0.8,
-                      alignSelf: { xs: 'flex-start', lg: 'center' },
-                      borderRadius: '999px',
-                      textTransform: 'none',
-                      px: 1.5,
-                      color: '#cbd5f5',
-                      borderColor: 'rgba(148,163,184,0.28)',
-                      backgroundColor: 'rgba(148,163,184,0.08)',
-                      '&:hover': {
-                        borderColor: 'rgba(96,165,250,0.42)',
-                        backgroundColor: 'rgba(96,165,250,0.12)',
-                      },
-                    }}
-                  >
-                    {translate(showWeeklyEstimate ? 'Dölj estimat' : 'Visa veckans estimat', showWeeklyEstimate ? 'Hide estimate' : 'Show weekly estimate')}
-                  </Button>
-                  {showWeeklyEstimate && (
-                    <Box
-                      sx={{
-                        mt: 1,
-                        pt: 1,
-                        borderTop: '1px solid rgba(148,163,184,0.12)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 0.3,
-                      }}
-                    >
-                      <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
-                        {translate('Prognos för denna rapportvecka', 'Forecast for this report week')}
-                      </Typography>
-                      <Typography sx={{ fontWeight: 800, color: '#f8fafc' }}>
-                        {weeklyBuybackEstimate
-                          ? translate(
-                              `≈ ${fmtNum(Math.round(weeklyBuybackEstimate.estimatedShares))} aktier enligt prognosen`,
-                              `≈ ${fmtNum(Math.round(weeklyBuybackEstimate.estimatedShares))} shares according to the forecast`
-                            )
-                          : translate('Ingen estimatdata', 'No estimate data')}
-                      </Typography>
-                      {weeklyBuybackEstimate && (
-                        <Stack spacing={0.15}>
-                          <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
-                            {weeklyBuybackEstimate.periodStart && weeklyBuybackEstimate.periodEnd
-                              ? translate(
-                                  `${weeklyBuybackEstimate.periodStart.toLocaleDateString('sv-SE')}–${weeklyBuybackEstimate.periodEnd.toLocaleDateString('sv-SE')}`,
-                                  `${weeklyBuybackEstimate.periodStart.toLocaleDateString('sv-SE')}–${weeklyBuybackEstimate.periodEnd.toLocaleDateString('sv-SE')}`
-                                )
-                              : '—'}
-                          </Typography>
-                          <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
-                            {translate(
-                              `Baserat på ${fmtNum(weeklyBuybackEstimate.tradingDays)} prognostiserade handelsdagar.`,
-                              `Based on ${fmtNum(weeklyBuybackEstimate.tradingDays)} projected trading days.`
-                            )}
-                          </Typography>
-                          <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
-                            {translate(
-                              `Antaget snittutnyttjande av 25%-taket, baserat på senaste mätta dagar: ${fmtPercent(weeklyBuybackEstimate.utilizationRate * 100)}`,
-                              `Assumed average utilization of the 25% cap, based on the latest measured days: ${fmtPercent(weeklyBuybackEstimate.utilizationRate * 100)}`
-                            )}
-                          </Typography>
-                        </Stack>
-                      )}
-                    </Box>
-                  )}
-                </Stack>
-              )}
-            </Box>
+        <BuybackWeeklySummary
+          translate={translate}
+          loading={loading}
+          weekNow={weekNow}
+          weekNowPercentOfShares={weekNowPercentOfShares}
+          avgDaily={avgDaily}
+          setShowWeeklyEstimate={setShowWeeklyEstimate}
+          showWeeklyEstimate={showWeeklyEstimate}
+          weeklyBuybackEstimate={weeklyBuybackEstimate}
+          weekPrev={weekPrev}
+          weekPrevPercentOfShares={weekPrevPercentOfShares}
+          stats={stats}
+        />
 
-            <Box
-              sx={{
-                flex: '1 1 0',
-                minWidth: { xs: '100%', lg: 440 },
-                background: 'rgba(15,23,42,0.45)',
-                borderRadius: { xs: '14px', md: '16px' },
-                border: '1px solid rgba(148,163,184,0.18)',
-                p: { xs: 1.4, md: 2 },
-              }}
-            >
-              <Typography
-                variant="overline"
-                sx={{
-                  color: 'rgba(148,163,184,0.85)',
-                  letterSpacing: 1.2,
-                  fontWeight: 600,
-                  display: 'block',
-                  textAlign: { xs: 'left', lg: 'center' },
-                }}
-              >
-                {translate('Föregående vecka', 'Previous week')}
-              </Typography>
-              {loading ? (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: { xs: 'flex-start', lg: 'center' },
-                    gap: 1,
-                    minHeight: 90,
-                  }}
-                >
-                  <CircularProgress size={18} sx={{ color: '#34d399' }} />
-                  <Typography variant="body2" sx={{ color: 'rgba(148,163,184,0.75)' }}>
-                    {translate('Hämtar…', 'Fetching…')}
-                  </Typography>
-                </Box>
-              ) : (
-                <Stack spacing={0.35} sx={{ textAlign: { xs: 'left', lg: 'center' } }}>
-                  <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                    {translate(`${fmtNum(weekPrev.totalShares)} aktier`, `${fmtNum(weekPrev.totalShares)} shares`)}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: 'rgba(148,163,184,0.75)' }}>
-                    {weekPrev.periodStart && weekPrev.periodEnd
-                      ? `${weekPrev.periodStart.toLocaleDateString('sv-SE')}–${weekPrev.periodEnd.toLocaleDateString('sv-SE')}`
-                      : '—'}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
-                    {translate('Andel av aktiestocken', 'Share of outstanding stock')}
-                  </Typography>
-                  <Typography sx={{ fontWeight: 700 }}>{fmtPercent(weekPrevPercentOfShares)}</Typography>
-                  <Divider sx={{ borderColor: 'rgba(148,163,184,0.12)', my: 1 }} />
-                  <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
-                    {translate('Snittpris i programmet', 'Average program price')}
-                  </Typography>
-                  <Typography sx={{ fontWeight: 700 }}>{fmtNum(Math.round(stats.averagePrice))} SEK</Typography>
-                </Stack>
-              )}
-            </Box>
-          </Stack>
-        </Box>
       )}
 
       {subView === 'ownership' && (

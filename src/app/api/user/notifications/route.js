@@ -1,7 +1,7 @@
 // Manages notification preferences for the authenticated user.
 
 import { NextResponse } from "next/server";
-import { getUserKey, setJson } from "@/lib/authStore";
+import { saveAccountFields } from "@/lib/accountPersistence";
 import { getRequestSessionToken as getToken, resolveUserFromToken } from "@/lib/authSession";
 import {
   normalizePlayerAlertPreferences,
@@ -54,7 +54,7 @@ export async function PUT(request) {
   };
   user.updatedAt = new Date().toISOString();
 
-  await setJson(getUserKey(user.email), user);
+  if (!await saveAccountFields(resolved, ["notifications"])) return json({ error: "Account changed. Retry." }, { status: 409 });
 
   return json({
     ok: true,

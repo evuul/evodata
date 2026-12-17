@@ -23,12 +23,13 @@ test("createRegisteredUser returns a normalizable new-account profile", () => {
     firstName: "New",
     lastName: "User",
     passwordHash: "hash",
-    isAdmin: false,
+    isAdmin: true,
     now: "2026-06-10T10:00:00.000Z",
   });
 
   assert.equal(user.email, "new@example.com");
   assert.equal(user.isSubscriber, false);
+  assert.equal(user.isAdmin, false);
   assert.deepEqual(user.notifications, {
     lobbyAthEmail: false,
     gameAthEmail: false,

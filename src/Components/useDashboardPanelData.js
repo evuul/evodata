@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { combineBuybackSnapshots } from "@/lib/buybackSnapshots";
 import { getDashboardPanelDataKeys } from "@/lib/dashboardPanelData";
 
+// Share in-flight imports across panels and keep successful loads for later visits.
 const loaderPromises = new Map();
 
 async function readDefault(modulePromise) {

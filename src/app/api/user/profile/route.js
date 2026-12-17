@@ -1,7 +1,7 @@
 // Serves and updates the authenticated user's portfolio profile.
 
 import { NextResponse } from "next/server";
-import { getUserKey, setJson } from "@/lib/authStore";
+import { saveAccountFields } from "@/lib/accountPersistence";
 import { normalizePortfolioProfile } from "@/lib/portfolioProfile";
 import {
   buildEditableTransactionLedger,
@@ -24,8 +24,6 @@ const json = (data, init = {}) =>
     headers: { "Cache-Control": "no-store", ...(init.headers || {}) },
   });
 
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "alexander.ek@live.se").trim().toLowerCase();
-
 const founderFields = (email) => {
   const access = findFounderAccess(email);
   return { isFounder: Boolean(access), founderSince: access?.recognizedAt ?? null };
@@ -38,7 +36,7 @@ export async function GET(request) {
     return json({ error: "Unauthorized" }, { status: 401 });
   }
   const { user } = resolved;
-  const isAdmin = String(user.email || "").toLowerCase() === ADMIN_EMAIL;
+  const isAdmin = user.isAdmin;
   return json({
     ok: true,
     email: user.email,
@@ -67,7 +65,6 @@ export async function PUT(request) {
   }
 
   const { user } = resolved;
-  user.isAdmin = String(user.email || "").toLowerCase() === ADMIN_EMAIL;
   const profile = normalizePortfolioProfile(user.profile ?? { shares: 0, avgCost: 0, acquisitionDate: null, lots: [] });
   const action = payload?.action;
   const shares = Number(payload?.shares ?? 0);
@@ -137,7 +134,7 @@ export async function PUT(request) {
       profile.updatedAt = now;
       user.profile = profile;
       user.updatedAt = now;
-      await setJson(getUserKey(user.email), user);
+      if (!await saveAccountFields(resolved, ["profile"])) return json({ error: "Account changed. Retry." }, { status: 409 });
       return json({
         ok: true,
         email: user.email,
@@ -174,7 +171,7 @@ export async function PUT(request) {
   user.profile = normalizedProfile;
   user.updatedAt = now;
 
-  await setJson(getUserKey(user.email), user);
+  if (!await saveAccountFields(resolved, ["profile"])) return json({ error: "Account changed. Retry." }, { status: 409 });
 
   return json({
     ok: true,

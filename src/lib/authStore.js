@@ -1,10 +1,8 @@
-// Stores users, password-reset records, and versioned authentication sessions.
+// Provides shared JSON storage, password hashing and session version checks.
 
 import crypto from "crypto";
 import { kvRestRequest, resolveKvRestConfig } from "./kvClient.js";
 
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
-const PASSWORD_RESET_TTL_SECONDS = 60 * 30; // 30 minutes
 const READ_CACHE_TTL_MS = (() => {
   const raw = Number(process.env.AUTHSTORE_READ_CACHE_TTL_MS);
   return Number.isFinite(raw) && raw > 0 ? raw : 15_000;
@@ -40,7 +38,7 @@ const cacheReadSet = (key, value) => {
   });
 };
 
-const cacheReadDel = (key) => {
+export const invalidateReadCache = (key) => {
   readCache.delete(key);
 };
 
@@ -79,6 +77,7 @@ export const normalizeAuthVersion = (value) => {
 export const getNextAuthVersion = (user) => normalizeAuthVersion(user?.authVersion) + 1;
 
 export const sessionMatchesUserAuthVersion = (session, user) =>
+  (session?.accountId ?? null) === (user?.accountId ?? null) &&
   normalizeAuthVersion(session?.authVersion) === normalizeAuthVersion(user?.authVersion);
 
 export const getUserKey = (email) => `user:${email.toLowerCase()}`;
@@ -107,7 +106,7 @@ export const getJson = async (key, options = {}) => {
   }
 };
 
-export const mgetJson = async (keys = []) => {
+export const mgetJson = async (keys = [], { cache = true } = {}) => {
   const list = Array.isArray(keys)
     ? keys.map((value) => String(value || "").trim()).filter(Boolean)
     : [];
@@ -117,7 +116,7 @@ export const mgetJson = async (keys = []) => {
   const missing = [];
 
   list.forEach((key, index) => {
-    const cached = cacheReadGet(key);
+    const cached = cache ? cacheReadGet(key) : undefined;
     if (cached !== undefined) {
       results[index] = cached;
       return;
@@ -138,16 +137,16 @@ export const mgetJson = async (keys = []) => {
       const raw = rawResults[offset];
       if (!raw) {
         results[entry.index] = null;
-        cacheReadSet(entry.key, null);
+        if (cache) cacheReadSet(entry.key, null);
         return;
       }
       try {
         const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
         results[entry.index] = parsed;
-        cacheReadSet(entry.key, parsed);
+        if (cache) cacheReadSet(entry.key, parsed);
       } catch {
         results[entry.index] = null;
-        cacheReadSet(entry.key, null);
+        if (cache) cacheReadSet(entry.key, null);
       }
     });
   }
@@ -165,96 +164,43 @@ export const setJson = async (key, value, ttlSeconds) => {
   cacheReadSet(key, value);
 };
 
-export const addUserToIndex = async (email) => {
-  const normalizedEmail = String(email || "").trim().toLowerCase();
-  if (!normalizedEmail) return;
-  const key = getUserIndexKey();
-  const index = (await getJson(key)) || {};
-  const emails = Array.isArray(index?.emails) ? index.emails : [];
-  if (emails.includes(normalizedEmail)) return;
-  await setJson(key, {
-    emails: [...emails, normalizedEmail].slice(-5000),
-    updatedAt: new Date().toISOString(),
-  });
-};
+// Update the bounded directory without losing simultaneous registrations on other instances.
+const UPDATE_USER_INDEX = `
+local raw = redis.call("GET", KEYS[1])
+local index = raw and cjson.decode(raw) or {}
+local emails = {}
+local found = false
+for _, email in ipairs(index.emails or {}) do
+  if email == ARGV[1] then found = true
+  else emails[#emails + 1] = email end
+end
+local add = ARGV[2] == "add"
+if found == add then return 0 end
+if add then emails[#emails + 1] = ARGV[1] end
+while #emails > 5000 do table.remove(emails, 1) end
+local encoded = #emails == 0 and "[]" or cjson.encode(emails)
+redis.call("SET", KEYS[1], '{"emails":' .. encoded .. ',"updatedAt":' .. cjson.encode(ARGV[3]) .. '}')
+return 1`;
 
-export const removeUserFromIndex = async (email) => {
-  const normalizedEmail = String(email || "").trim().toLowerCase();
-  if (!normalizedEmail) return;
+async function updateUserIndex(email, action) {
+  const normalized = String(email || "").trim().toLowerCase();
+  if (!normalized) return;
   const key = getUserIndexKey();
-  const index = (await getJson(key)) || {};
-  const emails = Array.isArray(index?.emails) ? index.emails : [];
-  if (!emails.includes(normalizedEmail)) return;
-  await setJson(key, {
-    emails: emails.filter((value) => value !== normalizedEmail),
-    updatedAt: new Date().toISOString(),
+  const response = await upstashRequest("/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(["EVAL", UPDATE_USER_INDEX, "1", key, normalized, action, new Date().toISOString()]),
   });
-};
+  if (![0, 1].includes(response?.result)) throw new Error("User directory update failed");
+  invalidateReadCache(key);
+}
+
+export const addUserToIndex = email => updateUserIndex(email, "add");
+export const removeUserFromIndex = email => updateUserIndex(email, "remove");
 
 export const deleteKey = async (key) => {
   await upstashRequest(`/del/${encodeURIComponent(key)}`, {
     method: "POST",
   });
-  cacheReadDel(key);
-};
-
-const hashResetSecret = (secret) =>
-  crypto.createHash("sha256").update(secret).digest("hex");
-
-export const createSession = async (email) => {
-  const normalizedEmail = String(email || "").trim().toLowerCase();
-  const user = await getJson(getUserKey(normalizedEmail), { cache: false });
-  if (!user) throw new Error("Cannot create a session for a missing user");
-  const token = crypto.randomUUID();
-  const session = {
-    email: normalizedEmail,
-    authVersion: normalizeAuthVersion(user.authVersion),
-    createdAt: new Date().toISOString(),
-    expiresAt: new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString(),
-  };
-  await setJson(getSessionKey(token), session, SESSION_TTL_SECONDS);
-  return { token, session };
-};
-
-export const createPasswordResetToken = async (
-  email,
-  ttlSeconds = PASSWORD_RESET_TTL_SECONDS
-) => {
-  const tokenId = crypto.randomUUID();
-  const secret = crypto.randomBytes(32).toString("hex");
-  const token = `${tokenId}.${secret}`;
-  const payload = {
-    email: String(email).toLowerCase(),
-    tokenHash: hashResetSecret(secret),
-    createdAt: new Date().toISOString(),
-    expiresAt: new Date(Date.now() + ttlSeconds * 1000).toISOString(),
-  };
-  await setJson(getPasswordResetKey(tokenId), payload, ttlSeconds);
-  return { token, tokenId, expiresAt: payload.expiresAt };
-};
-
-export const verifyAndConsumePasswordResetToken = async (email, token) => {
-  if (!email || !token || typeof token !== "string") return false;
-  const [tokenId, secret] = token.split(".");
-  if (!tokenId || !secret) return false;
-
-  const key = getPasswordResetKey(tokenId);
-  const record = await getJson(key);
-  if (!record?.email || !record?.tokenHash) return false;
-  if (String(record.email).toLowerCase() !== String(email).toLowerCase()) return false;
-
-  const now = Date.now();
-  const expiresAt = Date.parse(record.expiresAt || "");
-  if (!Number.isFinite(expiresAt) || expiresAt <= now) {
-    await deleteKey(key).catch(() => {});
-    return false;
-  }
-
-  const candidateHash = hashResetSecret(secret);
-  const a = Buffer.from(String(record.tokenHash), "hex");
-  const b = Buffer.from(candidateHash, "hex");
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
-
-  await deleteKey(key);
-  return true;
+  invalidateReadCache(key);
 };

@@ -16,18 +16,11 @@ const json = (data, init = {}) =>
     headers: { "Cache-Control": "no-store" },
   });
 
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "alexander.ek@live.se").trim().toLowerCase();
-
-const requireAdmin = (resolved) => {
-  const email = String(resolved?.user?.email || resolved?.email || "").toLowerCase();
-  return email && email === ADMIN_EMAIL;
-};
-
 export async function GET(request, { params }) {
   const token = getToken(request);
   const resolved = await resolveUserFromToken(token);
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
-  if (!requireAdmin(resolved)) return json({ error: "Forbidden" }, { status: 403 });
+  if (!resolved.user.isAdmin) return json({ error: "Forbidden" }, { status: 403 });
 
   const id = params?.id;
   const t = await getSupportTicket(id);
@@ -39,7 +32,7 @@ export async function PUT(request, { params }) {
   const token = getToken(request);
   const resolved = await resolveUserFromToken(token);
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
-  if (!requireAdmin(resolved)) return json({ error: "Forbidden" }, { status: 403 });
+  if (!resolved.user.isAdmin) return json({ error: "Forbidden" }, { status: 403 });
 
   const payload = await readBoundedJson(request);
 
@@ -56,7 +49,7 @@ export async function PUT(request, { params }) {
       adminReply: {
         message,
         repliedAt: new Date().toISOString(),
-        repliedBy: ADMIN_EMAIL,
+        repliedBy: resolved.user.email,
       },
     });
     if (!next) return json({ error: "Not found" }, { status: 404 });

@@ -15,7 +15,7 @@ test("financial panels load only their required datasets", () => {
   assert.deepEqual(getDashboardPanelDataKeys("financial"), ["financialReports", "dividendData"]);
   assert.deepEqual(getDashboardPanelDataKeys("gameshow"), ["financialReports", "averagePlayersData"]);
   assert.deepEqual(getDashboardPanelDataKeys("report"), ["financialReports"]);
-  assert.deepEqual(getDashboardPanelDataKeys("buybacks"), ["financialReports", "dividendData"]);
+  assert.deepEqual(getDashboardPanelDataKeys("buybacks"), ["dividendData"]);
   assert.deepEqual(getDashboardPanelDataKeys("fairvalue"), ["financialReports", "buybackData", "sharesData"]);
 });
 

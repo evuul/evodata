@@ -26,3 +26,7 @@ test("rejects insecure non-local origins and falls back to the request origin", 
   );
   assert.equal(resolveTrustedAppOrigin("http://localhost:3000/path", {}), "http://localhost:3000");
 });
+
+test("production requires a configured origin even when the request uses HTTPS", () => {
+  assert.throws(() => resolveTrustedAppOrigin("https://untrusted.example", { NODE_ENV: "production" }));
+});

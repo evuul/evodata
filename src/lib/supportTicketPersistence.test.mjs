@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { persistNewSupportTicket } from "./supportTicketPersistence.js";
+import { persistSupportTicket } from "./supportTicketPersistence.js";
 
 const keys = {
   ticket: "support:ticket:test-id",
@@ -13,7 +13,7 @@ const ticket = { id: "test-id", email: "reader@example.com", message: "Hello" };
 
 test("writes a ticket and both indexes with one atomic command", async () => {
   const calls = [];
-  await persistNewSupportTicket(ticket, keys, async (...args) => {
+  await persistSupportTicket(ticket, keys, async (...args) => {
     calls.push(args);
     return { result: 1 };
   });
@@ -30,7 +30,7 @@ test("writes a ticket and both indexes with one atomic command", async () => {
 
 test("fails when Redis does not commit the ticket", async () => {
   await assert.rejects(
-    persistNewSupportTicket(ticket, keys, async () => ({ result: 0 })),
+    persistSupportTicket(ticket, keys, async () => ({ result: 0 })),
     /Support ticket write failed/
   );
 });

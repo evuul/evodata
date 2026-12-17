@@ -25,7 +25,6 @@ import WorkspacePremiumRounded from "@mui/icons-material/WorkspacePremiumRounded
 import { useAuth } from "@/context/AuthContext";
 import { useLocale, useTranslate } from "@/context/LocaleContext";
 import { fetchAuthJson } from "@/lib/clientApi";
-import { isPrimaryAdminEmail } from "@/lib/adminAccess";
 import { buildDataStatus } from "@/lib/dataStatus";
 import DataStatusLine from "./DataStatusLine";
 
@@ -122,7 +121,7 @@ export default function ExtendedLobbyPanel({ accessGranted = null, embedded = fa
   const { locale } = useLocale();
   const translate = useTranslate();
   const hasAccess = accessGranted == null
-    ? Boolean(user?.isAdmin || user?.isFounder || user?.isSubscriber || isPrimaryAdminEmail(user?.email))
+    ? Boolean(user?.isAdmin || user?.isFounder || user?.isSubscriber)
     : Boolean(accessGranted);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");

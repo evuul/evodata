@@ -14,18 +14,11 @@ const json = (data, init = {}) =>
     headers: { "Cache-Control": "no-store" },
   });
 
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "alexander.ek@live.se").trim().toLowerCase();
-
-const requireAdmin = (resolved) => {
-  const email = String(resolved?.user?.email || resolved?.email || "").toLowerCase();
-  return email && email === ADMIN_EMAIL;
-};
-
 export async function POST(request) {
   const token = getToken(request);
   const resolved = await resolveUserFromToken(token);
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
-  if (!requireAdmin(resolved)) return json({ error: "Forbidden" }, { status: 403 });
+  if (!resolved.user.isAdmin) return json({ error: "Forbidden" }, { status: 403 });
 
   let payload = null;
   try {
@@ -51,7 +44,7 @@ export async function POST(request) {
         message:
           "Tack! Vi har kollat och återkommer med en fix. Under tiden kan du prova att logga ut och in igen.",
         repliedAt: new Date().toISOString(),
-        repliedBy: ADMIN_EMAIL,
+        repliedBy: resolved.user.email,
       },
     });
   }

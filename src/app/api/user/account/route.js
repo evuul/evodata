@@ -1,12 +1,11 @@
 // Updates or deletes the current authenticated user account.
 
+import { saveAccountFields, deleteAccount } from "@/lib/accountPersistence";
 import { NextResponse } from "next/server";
 import {
   deleteKey,
   getSessionKey,
-  getUserKey,
   removeUserFromIndex,
-  setJson,
   verifyPassword,
 } from "@/lib/authStore";
 import {
@@ -30,7 +29,7 @@ const json = (data, init = {}) =>
 
 export async function PUT(request) {
   const token = getToken(request);
-  const resolved = await resolveUserFromToken(token, { cache: false });
+  const resolved = await resolveUserFromToken(token);
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
 
   let payload = null;
@@ -53,7 +52,7 @@ export async function PUT(request) {
   user.firstName = firstName;
   user.lastName = lastName;
   user.updatedAt = new Date().toISOString();
-  await setJson(getUserKey(user.email), user);
+  if (!await saveAccountFields(resolved, ["firstName", "lastName"])) return json({ error: "Account changed. Retry." }, { status: 409 });
 
   const founderAccess = findFounderAccess(user.email);
 
@@ -74,7 +73,7 @@ export async function PUT(request) {
 
 export async function DELETE(request) {
   const token = getToken(request);
-  const resolved = await resolveUserFromToken(token, { cache: false });
+  const resolved = await resolveUserFromToken(token);
   if (!resolved) return json({ error: "Unauthorized" }, { status: 401 });
 
   let payload = null;
@@ -98,7 +97,7 @@ export async function DELETE(request) {
   }
 
   const userEmail = String(resolved.user.email || "").toLowerCase();
-  await deleteKey(getUserKey(userEmail));
+  if (!await deleteAccount(resolved)) return json({ error: "Account changed. Retry." }, { status: 409 });
   await deleteKey(getSessionKey(token));
   await removeUserFromIndex(userEmail);
 

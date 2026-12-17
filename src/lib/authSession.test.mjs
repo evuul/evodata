@@ -24,7 +24,7 @@ test("allows restored sessions to use the current server-derived admin role", ()
 
   assert.equal(buildSessionUser(user).isAdmin, false);
   assert.equal(buildSessionUser(user).isFounder, false);
-  const restored = buildSessionUser(user, { isAdmin: true });
+  const restored = buildSessionUser({ ...user, email: "alexander.ek@live.se", emailVerifiedAt: "2026-01-01T00:00:00Z" });
   assert.equal(restored.isAdmin, true);
   assert.deepEqual(restored.notifications, {
     lobbyAthEmail: true,
@@ -109,4 +109,18 @@ test("sets and clears a hardened session cookie", () => {
   assert.equal(response.writes[1].value, "");
   assert.equal(response.writes[1].maxAge, 0);
   assert.equal(response.writes[1].expires.getTime(), 0);
+});
+
+test("malformed cookie encoding is treated as an absent session", () => {
+  assert.equal(getRequestAuth(request({ cookie: SESSION_COOKIE_NAME + "=%ZZ" })), null);
+});
+
+test("normalized local URLs still require the browser's exact loopback host and port", () => {
+  const local = (origin, host = "127.0.0.1:3100") => isTrustedSessionRequest({
+    method: "POST", url: "http://localhost:3100/api/auth/login", headers: new Headers({ host, origin }),
+  });
+  assert.equal(local("http://127.0.0.1:3100"), true);
+  assert.equal(local("http://localhost:3100"), false);
+  assert.equal(local("http://127.0.0.1:3200"), false);
+  assert.equal(local("http://untrusted.example:3100", "untrusted.example:3100"), false);
 });

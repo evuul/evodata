@@ -253,6 +253,11 @@ test("new games do not invalidate days before their first full tracking day", ()
   assert.equal(nextDay.complete, false);
   const base = { dailyTotals: [], slugDaily: { "new-game": [{ date, avg: 999 }] } };
   assert.deepEqual(applyRegularLobbyDailyToOverview(base, [oldDay], { catalog: expanded }).slugDaily["new-game"], []);
+  base.slugDaily["new-game"].push({ date: "2026-09-08", avg: 20 });
+  const corrected = applyRegularLobbyDailyToOverview(base, [oldDay], { catalog: expanded });
+  assert.equal(corrected.slugAverages.find(game => game.slug === "new-game").avgPlayers, 20);
+  assert.deepEqual(corrected.rawSlugDaily["new-game"], [{ date: "2026-09-08", avg: 20 }]);
+  assert.deepEqual(applyRegularLobbyDailyToOverview(corrected, [oldDay], { catalog: expanded }), corrected);
   const aggregates = new Map([["new-game", new Map([[date, { sum: 999, count: 1 }]])]]);
   assert.equal(applyRegularLobbyDailyToAggregates(aggregates, [oldDay], { catalog: expanded }).get("new-game").has(date), false);
 });
@@ -277,4 +282,19 @@ test("native Unibet rows fill omissions in recorded readings without changing ex
     }));
     assert.equal(buildRegularLobbyDaily(invalid, new Map(), date, { catalog, now }).complete, false);
   }
+});
+
+test("batch corrections replace duplicate dates and remove gaps before limiting history", () => {
+  const record = buildRegularLobbyDaily(daySamples(), new Map(), date, { catalog, now });
+  const missing = buildRegularLobbyDaily(daySamples({ count: 6 }), new Map(), date, { catalog, now });
+  const earlier = { ...record, date: "2026-09-06", averages: { one: 5, two: 3 } };
+  const later = { ...record, date: "2026-09-08", averages: { one: 15, two: 7 } };
+  const result = applyRegularLobbyDailyToOverview(
+    { dailyTotals: [{ date: "2026-09-05", avgPlayers: 1 }] },
+    [later, record, earlier, missing], { catalog, days: 2, forecastIds: new Set(["one"]) }
+  );
+  assert.deepEqual(result.dailyTotals.map(row => row.avgPlayers), [8, 22]);
+  assert.deepEqual(result.forecastDailyTotals.map(row => row.avgPlayers), [5, 15]);
+  assert.equal(result.slugAverages.find(game => game.slug === "one").avgPlayers, 10);
+  assert.equal(result.trendDelta.absolute, 14);
 });

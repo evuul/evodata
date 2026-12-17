@@ -20,7 +20,6 @@ import { buildLiveHeaderPlayerMetrics, buildMaintenanceWarningParts } from "@/li
 import { getStockholmTodayYmd } from "@/lib/livePlayersControlPanel";
 import { buildNextCalendarChip } from "@/lib/financialCalendar";
 import { buildSupportUrl } from "@/lib/supportLinks";
-import { isPrimaryAdminEmail } from "@/lib/adminAccess";
 import financialCalendarEvents from "@/app/data/financialCalendar";
 import { formatLobbyAthLabel } from "@/lib/liveHeader";
 
@@ -49,7 +48,7 @@ export function useLiveHeaderModel() {
   const { isAuthenticated, user, token, logout } = useAuth();
   const isAdminView = Boolean(user?.isAdmin);
   const accountBadge = useMemo(() => {
-    if (isAdminView || isPrimaryAdminEmail(user?.email)) {
+    if (isAdminView) {
       return { kind: "admin", label: "ADMIN", description: "Admin access" };
     }
     if (user?.isFounder) {
@@ -59,7 +58,7 @@ export function useLiveHeaderModel() {
       return { kind: "premium", label: "PREMIUM", description: "Premium" };
     }
     return null;
-  }, [isAdminView, user?.email, user?.isFounder, user?.isSubscriber]);
+  }, [isAdminView, user?.isFounder, user?.isSubscriber]);
   const router = useRouter();
   const { locale, setLocale } = useLocale();
   const translate = useTranslate();

@@ -1,6 +1,6 @@
 // Stores bounded daily corrections independently of the original source history.
 
-import { getKv } from "./csStore.js";
+import { getKv } from "./csConnection.js";
 import { isRegularLobbyDailyRecord } from "./regularLobbyDailySnapshot.js";
 
 export const REGULAR_LOBBY_DAILY_KEY = "cs:lobby:regular-daily:v1";

@@ -4,9 +4,10 @@ import {
   deleteKey,
   getJson,
   getSessionKey,
-  getUserKey,
   sessionMatchesUserAuthVersion,
 } from "./authStore.js";
+import { readAccount } from "./accountPersistence.js";
+import { hasAdminAccess } from "./adminAccess.js";
 import { normalizePortfolioProfile } from "./portfolioProfile.js";
 import { normalizePlayerAlertPreferences } from "./playerAlertPreferences.js";
 import { findFounderAccess } from "./founderAccess.js";
@@ -21,7 +22,13 @@ const readCookieHeader = (header, name) => {
   const prefix = `${name}=`;
   for (const part of String(header || "").split(";")) {
     const trimmed = part.trim();
-    if (trimmed.startsWith(prefix)) return decodeURIComponent(trimmed.slice(prefix.length));
+    if (trimmed.startsWith(prefix)) {
+      try {
+        return decodeURIComponent(trimmed.slice(prefix.length));
+      } catch {
+        return null;
+      }
+    }
   }
   return null;
 };
@@ -41,9 +48,15 @@ export function isTrustedSessionRequest(request) {
   const method = String(request?.method || "GET").toUpperCase();
   if (SAFE_METHODS.has(method)) return true;
 
-  let expectedOrigin = null;
+  let expectedOrigin;
   try {
-    expectedOrigin = new URL(request.url).origin;
+    const url = new URL(request.url);
+    // Next normalizes loopback addresses to localhost. Preserve the browser's exact host and port.
+    if (url.hostname === "localhost") {
+      const host = request.headers?.get?.("host");
+      if (host === "127.0.0.1" + (url.port ? ":" + url.port : "")) url.hostname = "127.0.0.1";
+    }
+    expectedOrigin = url.origin;
   } catch {
     return false;
   }
@@ -69,9 +82,9 @@ export function isSessionExpired(session, now = Date.now()) {
   return !Number.isFinite(expiresAt) || expiresAt <= now;
 }
 
-export async function resolveUserFromToken(token, { cache = true } = {}) {
+export async function resolveUserFromToken(token) {
   if (!token) return null;
-  const session = await getJson(getSessionKey(token), { cache });
+  const session = await getJson(getSessionKey(token), { cache: false });
   if (!session?.email) return null;
 
   if (isSessionExpired(session)) {
@@ -79,22 +92,24 @@ export async function resolveUserFromToken(token, { cache = true } = {}) {
     return null;
   }
 
-  const user = await getJson(getUserKey(session.email), { cache });
+  const account = await readAccount(session.email);
+  const user = account?.user;
   if (!user || !sessionMatchesUserAuthVersion(session, user)) {
     await deleteKey(getSessionKey(token)).catch(() => {});
     return null;
   }
-  return { user, email: session.email, session, token };
+  user.isAdmin = hasAdminAccess(user);
+  return { ...account, email: session.email, session, token };
 }
 
-export async function resolveRequestUser(request, options) {
+export async function resolveRequestUser(request) {
   const auth = getRequestAuth(request);
   if (!auth) return null;
-  const resolved = await resolveUserFromToken(auth.token, options);
+  const resolved = await resolveUserFromToken(auth.token);
   return resolved ? { ...resolved, authSource: auth.source } : null;
 }
 
-export function buildSessionUser(user, { isAdmin = Boolean(user?.isAdmin) } = {}) {
+export function buildSessionUser(user) {
   const founderAccess = findFounderAccess(user?.email);
   return {
     email: user.email,
@@ -104,7 +119,7 @@ export function buildSessionUser(user, { isAdmin = Boolean(user?.isAdmin) } = {}
     subscriberPaymentSek: Number.isFinite(Number(user?.subscriberPaymentSek)) ? Number(user.subscriberPaymentSek) : null,
     subscriberStartedAt: user?.subscriberStartedAt ?? null,
     subscriberUntil: user?.subscriberUntil ?? null,
-    isAdmin: Boolean(isAdmin),
+    isAdmin: hasAdminAccess(user),
     isFounder: Boolean(founderAccess),
     founderSince: founderAccess?.recognizedAt ?? null,
     founderPublic: Boolean(founderAccess && user.founderPublic === true),

@@ -14,7 +14,6 @@ export const createRegisteredUser = ({
   firstName,
   lastName,
   passwordHash,
-  isAdmin = false,
   now = new Date().toISOString(),
 }) => ({
   email,
@@ -24,7 +23,7 @@ export const createRegisteredUser = ({
   createdAt: now,
   updatedAt: now,
   isSubscriber: false,
-  isAdmin,
+  isAdmin: false,
   notifications: {
     lobbyAthEmail: false,
     gameAthEmail: false,

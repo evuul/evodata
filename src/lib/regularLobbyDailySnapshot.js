@@ -61,12 +61,19 @@ export function applyRegularLobbyDailyToOverview(overview, records, {
   catalog = GAMES, days = 730, forecastIds = FORECAST_GAME_IDS,
 } = {}) {
   if (!overview) return overview;
-  let result = overview;
+  const corrections = new Map();
+  for (const record of records) {
+    if (isRegularLobbyDailyRecord(record, catalog)) corrections.set(record.date, record);
+  }
+  if (!corrections.size) return applyApprovedLobbyTrendEstimates(overview, { days });
+
   const quality = { ...overview.dailyQuality };
-  const correctedDates = new Set();
   const partialDates = new Set(Array.isArray(overview.partialDates) ? overview.partialDates : []);
+  const dailyTotals = [];
+  const forecastDailyTotals = [];
+  const slugDaily = {};
   let generatedAt = overview.generatedAt ?? null;
-  for (const record of records.filter(r => isRegularLobbyDailyRecord(r, catalog)).sort((a, b) => a.date.localeCompare(b.date))) {
+  for (const record of corrections.values()) {
     const observedCoveragePct = Number.isFinite(record.observedCoveragePct)
       ? record.observedCoveragePct
       : Math.round((record.coverage.slots / record.coverage.expectedSlots) * 10_000) / 100;
@@ -78,49 +85,43 @@ export function applyRegularLobbyDailyToOverview(overview, records, {
       games: record.gameIds.length,
       ...record.coverage,
     };
-    correctedDates.add(record.date);
     partialDates.delete(record.date);
     if (record.partial === true) partialDates.add(record.date);
     if (record.computedAt && (!generatedAt || record.computedAt > generatedAt)) generatedAt = record.computedAt;
-    if (!hasUsableRegularLobbyAverage(record)) {
-      const keep = row => row.date !== record.date;
-      const filterGames = values => Object.fromEntries(Object.entries(values ?? {}).map(([id, rows]) => [id, rows.filter(keep)]));
-      result = {
-        ...result,
-        ...Object.fromEntries(["dailyTotals", "rawDailyTotals", "adjustedDailyTotals", "forecastDailyTotals"].map(key => [key, (result[key] ?? []).filter(keep)])),
-        slugDaily: filterGames(result.slugDaily), rawSlugDaily: filterGames(result.rawSlugDaily),
-      };
-      continue;
-    }
+    if (!hasUsableRegularLobbyAverage(record)) continue;
     const provenance = record.partial === true ? { partial: true, observedCoveragePct } : {};
-    const row = {
-      date: record.date,
-      avgPlayers: Math.round(Object.values(record.averages).reduce((n, avg) => n + avg, 0) * 100) / 100,
-      ...provenance,
-    };
-    const slugDaily = Object.fromEntries(Object.entries(record.averages).map(([id, avg]) => [
-      id,
-      [{ date: record.date, avg, ...provenance }],
-    ]));
-    const forecast = Object.entries(record.averages).filter(([id]) => forecastIds.has(id)).reduce((n, [, avg]) => n + avg, 0);
-    result = composeLobbyOverviewSnapshots(result, {
-      dailyTotals: [row], rawDailyTotals: [row], adjustedDailyTotals: [row], slugDaily, rawSlugDaily: slugDaily,
-      forecastDailyTotals: [{ date: record.date, avgPlayers: Math.round(forecast * 100) / 100, ...provenance }],
-    }, days);
+    let total = 0;
+    let forecast = 0;
+    for (const [id, avg] of Object.entries(record.averages)) {
+      total += avg;
+      if (forecastIds.has(id)) forecast += avg;
+      (slugDaily[id] ??= []).push({ date: record.date, avg, ...provenance });
+    }
+    dailyTotals.push({ date: record.date, avgPlayers: Math.round(total * 100) / 100, ...provenance });
+    forecastDailyTotals.push({ date: record.date, avgPlayers: Math.round(forecast * 100) / 100, ...provenance });
   }
-  if (!correctedDates.size) return applyApprovedLobbyTrendEstimates(overview, { days });
-  result = composeLobbyOverviewSnapshots(result, {}, days);
-  const allowedByDate = new Map([...correctedDates].map(date => [
-    date, new Set(regularLobbyCatalogForDate(date, catalog).map(game => game.id)),
-  ]));
-  const pruneUntrackedDates = values => Object.fromEntries(Object.entries(values ?? {}).map(([id, rows]) => [
-    id, rows.filter(row => !correctedDates.has(row.date) || allowedByDate.get(row.date).has(id)),
-  ]));
+
+  // Remove superseded rows before computing averages, including games not tracked on that date.
+  const keep = row => !corrections.has(row.date);
+  const filterGames = values => Object.fromEntries(
+    Object.entries(values ?? {}).map(([id, rows]) => [id, rows.filter(keep)])
+  );
+  const base = {
+    ...overview,
+    dailyTotals: (overview.dailyTotals ?? []).filter(keep),
+    rawDailyTotals: (overview.rawDailyTotals ?? overview.dailyTotals ?? []).filter(keep),
+    adjustedDailyTotals: (overview.adjustedDailyTotals ?? overview.dailyTotals ?? []).filter(keep),
+    forecastDailyTotals: (overview.forecastDailyTotals ?? []).filter(keep),
+    slugDaily: filterGames(overview.slugDaily),
+    rawSlugDaily: filterGames(overview.rawSlugDaily ?? overview.slugDaily),
+  };
+  const result = composeLobbyOverviewSnapshots(base, {
+    dailyTotals, forecastDailyTotals, slugDaily, rawSlugDaily: slugDaily,
+  }, days);
   return applyApprovedLobbyTrendEstimates({
     ...result, dailyQuality: quality, generatedAt,
-    slugDaily: pruneUntrackedDates(result.slugDaily), rawSlugDaily: pruneUntrackedDates(result.rawSlugDaily),
     partialDates: [...partialDates].sort(),
-    estimatedDates: (result.estimatedDates ?? []).filter(date => !correctedDates.has(date)),
+    estimatedDates: result.estimatedDates.filter(date => !corrections.has(date)),
     averages: { ...result.averages, days7: result.dailyTotals.slice(-7), days30: result.dailyTotals.slice(-30) },
   }, { days });
 }
