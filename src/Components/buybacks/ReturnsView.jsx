@@ -15,14 +15,14 @@ import {
 } from "recharts";
 
 const COLORS = {
-  surface: "rgba(15,23,42,0.62)",
+  surface: "var(--inset, #252d39)",
   border: "rgba(148,163,184,0.18)",
   textPrimary: "#f8fafc",
   textSecondary: "rgba(203,213,225,0.78)",
   accent: "#38bdf8",
   accentAlt: "#34d399",
   grid: "rgba(148,163,184,0.14)",
-  tooltipBg: "rgba(15,23,42,0.92)",
+  tooltipBg: "var(--inset, #252d39)",
 };
 
 const ReturnsView = ({
@@ -113,7 +113,7 @@ const ReturnsView = ({
             sx={{
               flex: 1,
               minWidth: { xs: "100%", sm: 200 },
-              background: "linear-gradient(140deg, rgba(56,189,248,0.28), rgba(30,64,175,0.28))",
+              background: "var(--inset, #252d39)",
               borderRadius: "16px",
               border: `1px solid rgba(59,130,246,0.35)`,
               px: 2.2,
@@ -142,7 +142,7 @@ const ReturnsView = ({
             sx={{
               flex: 1,
               minWidth: { xs: "100%", sm: 180 },
-              background: "linear-gradient(140deg, rgba(52,211,153,0.22), rgba(17,94,89,0.18))",
+              background: "var(--inset, #252d39)",
               borderRadius: "16px",
               border: `1px solid rgba(52,211,153,0.35)`,
               px: 2.2,
@@ -163,7 +163,7 @@ const ReturnsView = ({
             sx={{
               flex: 1,
               minWidth: { xs: "100%", sm: 180 },
-              background: "linear-gradient(140deg, rgba(56,189,248,0.18), rgba(14,116,144,0.18))",
+              background: "var(--inset, #252d39)",
               borderRadius: "16px",
               border: `1px solid rgba(56,189,248,0.28)`,
               px: 2.2,
@@ -184,7 +184,7 @@ const ReturnsView = ({
         <Box
           sx={{
             minWidth: { xs: "100%", md: 220 },
-            background: "rgba(15,23,42,0.45)",
+            background: "var(--inset, #252d39)",
             borderRadius: "16px",
             border: `1px solid ${COLORS.border}`,
             px: 2.2,

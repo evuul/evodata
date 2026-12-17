@@ -51,14 +51,14 @@ function DateBadge({ event, locale }) {
         px: 1,
         py: 0.8,
         textAlign: "center",
-        background: "rgba(15,23,42,0.72)",
+        background: "var(--inset, #252d39)",
         border: "1px solid rgba(148,163,184,0.22)",
       }}
     >
       <Typography sx={{ color: "#f8fafc", fontWeight: 900, fontSize: "1.18rem", lineHeight: 1.1 }}>
         {endDay ? `${startDay}–${endDay}` : startDay}
       </Typography>
-      <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.82)", textTransform: "uppercase", fontWeight: 800 }}>
+      <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)", textTransform: "uppercase", fontWeight: 800 }}>
         {month}
       </Typography>
     </Box>
@@ -85,7 +85,7 @@ function EventCard({ event, locale, translate, past = false }) {
         alignItems: "flex-start",
         borderRadius: "16px",
         p: { xs: 1.3, sm: 1.6 },
-        background: past ? "rgba(15,23,42,0.3)" : "rgba(15,23,42,0.55)",
+        background: past ? "var(--inset, #252d39)" : "var(--inset, #252d39)",
         border: `1px solid ${past ? "rgba(148,163,184,0.14)" : colors.border}`,
         opacity: past ? 0.76 : 1,
       }}
@@ -105,11 +105,11 @@ function EventCard({ event, locale, translate, past = false }) {
         <Typography sx={{ color: "#f8fafc", fontWeight: 800, fontSize: { xs: "0.98rem", sm: "1.08rem" } }}>
           {title}
         </Typography>
-        <Typography variant="body2" sx={{ color: "rgba(203,213,225,0.78)", lineHeight: 1.55 }}>
+        <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", lineHeight: 1.55 }}>
           {description}
         </Typography>
         <Stack direction="row" gap={1.2} flexWrap="wrap" alignItems="center">
-          <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.78)" }}>
+          <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
             {formatEventDate(event, locale)}{event.time ? ` · ${event.time} (Europe/Stockholm)` : ""}
           </Typography>
           <Link
@@ -161,11 +161,11 @@ export default function FinancialCalendarPanel() {
     <Box
       sx={{
         width: "100%",
-        mx: { xs: 0, sm: -3, md: -4 },
+        mx: 0,
         px: { xs: 2, sm: 3, md: 4 },
         py: { xs: 3, md: 4 },
         borderRadius: { xs: 0, md: "18px" },
-        background: "linear-gradient(135deg, #0f172a, #111c2f)",
+        background: "var(--panel, #202938)",
         color: "#f8fafc",
         boxSizing: "border-box",
         overflowX: "hidden",
@@ -177,7 +177,7 @@ export default function FinancialCalendarPanel() {
           <Typography variant="h4" sx={{ fontWeight: 850, fontSize: { xs: "1.8rem", sm: "2.2rem" } }}>
             {translate("Finansiell kalender", "Financial calendar")}
           </Typography>
-          <Typography sx={{ color: "rgba(203,213,225,0.76)", maxWidth: 720, lineHeight: 1.6 }}>
+          <Typography sx={{ color: "var(--sub, #cbd5e1)", maxWidth: 720, lineHeight: 1.6 }}>
             {translate(
               "Officiellt bekräftade rapporter, bolagshändelser och relevanta investerardatum för Evolution.",
               "Officially confirmed reports, corporate events and relevant investor dates for Evolution."
@@ -186,14 +186,14 @@ export default function FinancialCalendarPanel() {
         </Stack>
 
         {nextEvent ? (
-          <Box sx={{ p: { xs: 1.7, sm: 2.2 }, borderRadius: "18px", background: "linear-gradient(135deg, rgba(14,116,144,0.24), rgba(30,41,59,0.56))", border: "1px solid rgba(56,189,248,0.34)" }}>
+          <Box sx={{ p: { xs: 1.7, sm: 2.2 }, borderRadius: "18px", background: "var(--inset, #252d39)", border: "1px solid rgba(56,189,248,0.34)" }}>
             <Stack direction={{ xs: "column", sm: "row" }} gap={1.5} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }}>
               <Stack spacing={0.45}>
                 <Typography variant="overline" sx={{ color: "#7dd3fc", fontWeight: 800, letterSpacing: 1.1 }}>
                   {translate("Nästa händelse", "Next event")}
                 </Typography>
                 <Typography variant="h5" sx={{ fontWeight: 850 }}>{nextTitle}</Typography>
-                <Typography variant="body2" sx={{ color: "rgba(203,213,225,0.78)" }}>
+                <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
                   {formatEventDate(nextEvent, locale)}{nextEvent.time ? ` · ${nextEvent.time} (Europe/Stockholm)` : ""}
                 </Typography>
               </Stack>
@@ -228,7 +228,7 @@ export default function FinancialCalendarPanel() {
           {upcoming.length ? upcoming.map((event) => (
             <EventCard key={event.id} event={event} locale={locale} translate={translate} />
           )) : (
-            <Typography sx={{ color: "rgba(148,163,184,0.75)" }}>{translate("Inga kommande händelser i den här kategorin.", "No upcoming events in this category.")}</Typography>
+            <Typography sx={{ color: "var(--sub, #cbd5e1)" }}>{translate("Inga kommande händelser i den här kategorin.", "No upcoming events in this category.")}</Typography>
           )}
         </Stack>
 
@@ -244,7 +244,7 @@ export default function FinancialCalendarPanel() {
           </>
         ) : null}
 
-        <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.65)", textAlign: "center", lineHeight: 1.55 }}>
+        <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center", lineHeight: 1.55 }}>
           {translate(
             "Endast officiellt publicerade datum visas. Kalendern innehåller inga uppskattade rapportdatum och uppdateras när Evolution publicerar ny information.",
             "Only officially published dates are shown. The calendar contains no estimated report dates and is updated when Evolution publishes new information."

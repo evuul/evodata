@@ -104,8 +104,12 @@ const buildFinancialXAxisTicks = (series, viewMode, maxTicks = 8) => {
   const candidates = annualRows.length ? annualRows : rows;
   const step = Math.max(1, Math.ceil(candidates.length / maxTicks));
   const ticks = candidates.filter((_row, index) => index % step === 0).map((row) => row.xLabel);
-  const last = rows.at(-1)?.xLabel;
-  if (last && ticks.at(-1) !== last) ticks.push(last);
+  const last = rows.at(-1);
+  if (last?.xLabel && ticks.at(-1) !== last.xLabel) {
+    // Keep the latest quarter without printing its year twice.
+    if (rows.some(row => row.xLabel === ticks.at(-1) && row.year === last.year)) ticks.pop();
+    ticks.push(last.xLabel);
+  }
   return ticks;
 };
 

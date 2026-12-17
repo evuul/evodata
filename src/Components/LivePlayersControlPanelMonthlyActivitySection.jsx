@@ -56,7 +56,7 @@ export default function LivePlayersControlPanelMonthlyActivitySection({
       <Typography sx={{ color: "#f8fafc", fontWeight: 800 }}>
         {translate("Jämför samma månad mellan år", "Compare the same month across years")}
       </Typography>
-      <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.68)", maxWidth: 540, lineHeight: 1.6 }}>
+      <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", maxWidth: 540, lineHeight: 1.6 }}>
         {translate(
           "Månadsjämförelsen använder upp till två års lobbyhistorik och ingår för Founders och Premium.",
           "The monthly comparison uses up to two years of lobby history and is included for Founders and Premium."
@@ -73,7 +73,7 @@ export default function LivePlayersControlPanelMonthlyActivitySection({
   return (
     <Box
       sx={{
-        background: "rgba(15,23,42,0.45)",
+        background: "var(--inset, #252d39)",
         borderRadius: "16px",
         border: "1px solid rgba(56,189,248,0.24)",
         p: { xs: 2, md: 2.5 },
@@ -87,7 +87,7 @@ export default function LivePlayersControlPanelMonthlyActivitySection({
           <Typography variant="overline" sx={{ color: "#7dd3fc", letterSpacing: 1.2, fontWeight: 700 }}>
             {translate("Månadsvis aktivitet · år mot år", "Monthly activity · year over year")}
           </Typography>
-          <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.68)" }}>
+          <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
             {translate(
               "Samma kalendermånad visas sida vid sida. 2025 visas från november på grund av ändrad datatäckning.",
               "The same calendar month is shown side by side. 2025 starts in November because tracking coverage changed."
@@ -105,7 +105,7 @@ export default function LivePlayersControlPanelMonthlyActivitySection({
               />
             ))}
             {monthlyUpdatedLabel ? (
-              <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.6)" }}>
+              <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
                 {translate(`Uppdaterad ${monthlyUpdatedLabel}`, `Updated ${monthlyUpdatedLabel}`)}
               </Typography>
             ) : null}
@@ -116,7 +116,7 @@ export default function LivePlayersControlPanelMonthlyActivitySection({
       {!hasExtendedAccess ? lockedContent : monthlyLoading ? (
         <Box sx={{ minHeight: { xs: 250, md: 320 }, display: "flex", alignItems: "center", justifyContent: "center", gap: 1.2 }}>
           <CircularProgress size={20} sx={{ color: "#38bdf8" }} />
-          <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)" }}>
+          <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
             {translate("Laddar månadsjämförelse…", "Loading monthly comparison…")}
           </Typography>
         </Box>
@@ -136,13 +136,13 @@ export default function LivePlayersControlPanelMonthlyActivitySection({
                 border: "1px solid rgba(56,189,248,0.18)",
               }}
             >
-              <Typography variant="caption" sx={{ color: "rgba(226,232,240,0.78)", fontWeight: 700 }}>
+              <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 700 }}>
                 {translate("Senaste jämförbara månad", "Latest comparable month")}: {latestComparison[monthLabelKey]} {latestComparison.previousYear} → {latestComparison[monthLabelKey]} {latestComparison.currentYear}
               </Typography>
               <Typography variant="caption" sx={{ color: latestComparison.changePct >= 0 ? "#34d399" : "#f87171", fontWeight: 800 }}>
                 {latestComparison.changePct >= 0 ? "+" : ""}{latestComparison.changePct.toFixed(1)}%
               </Typography>
-              <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.7)" }}>
+              <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
                 {numberFormatter.format(latestComparison[latestComparison.previousYear])} → {numberFormatter.format(latestComparison[latestComparison.currentYear])} {translate("spelare", "players")}
               </Typography>
             </Box>
@@ -151,17 +151,17 @@ export default function LivePlayersControlPanelMonthlyActivitySection({
             <ResponsiveContainer>
               <BarChart data={chartData} margin={isMobile ? MOBILE_CHART_MARGIN : { top: 12, right: 16, left: -10, bottom: 0 }} barCategoryGap={isMobile ? "20%" : "26%"} barGap={isMobile ? 2 : 4}>
                 <CartesianGrid stroke="rgba(148,163,184,0.14)" strokeDasharray="4 4" vertical={false} />
-                <XAxis dataKey={monthLabelKey} tick={{ fontSize: isMobile ? 10 : 11, fill: "rgba(148,163,184,0.75)" }} tickLine={false} axisLine={{ stroke: "rgba(148,163,184,0.25)" }} />
-                <YAxis width={isMobile ? MOBILE_PLAYER_AXIS_WIDTH : 58} tickFormatter={formatAxis} tick={{ fontSize: isMobile ? 10 : 11, fill: "rgba(148,163,184,0.75)" }} tickLine={false} axisLine={{ stroke: "rgba(148,163,184,0.25)" }} />
+                <XAxis dataKey={monthLabelKey} tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }} tickLine={false} axisLine={{ stroke: "rgba(148,163,184,0.25)" }} />
+                <YAxis width={isMobile ? MOBILE_PLAYER_AXIS_WIDTH : 58} tickFormatter={formatAxis} tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }} tickLine={false} axisLine={{ stroke: "rgba(148,163,184,0.25)" }} />
                 <RechartsTooltip
-                  contentStyle={{ background: "rgba(15,23,42,0.96)", border: "1px solid rgba(96,165,250,0.32)", borderRadius: 12, color: "#f8fafc" }}
+                  contentStyle={{ background: "var(--inset, #252d39)", border: "1px solid rgba(96,165,250,0.32)", borderRadius: 12, color: "#f8fafc" }}
                   labelFormatter={(label) => translate(`${label}`, `${label}`)}
                   formatter={(value, name, item) => {
                     const days = item?.payload?.[`${name}Days`] ?? 0;
                     return [`${numberFormatter.format(value)} ${translate("spelare", "players")} · ${days} ${translate("dagar", "days")}`, name];
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: isMobile ? 11 : 12, color: "rgba(226,232,240,0.82)", paddingTop: 8 }} />
+                <Legend wrapperStyle={{ fontSize: isMobile ? 11 : 12, color: "var(--sub, #cbd5e1)", paddingTop: 8 }} />
                 {activeYears.map((year, index) => (
                   <Bar key={year} dataKey={year} name={year} fill={YEAR_COLORS[index]} radius={[6, 6, 0, 0]} maxBarSize={isMobile ? 18 : 30} />
                 ))}
@@ -170,7 +170,7 @@ export default function LivePlayersControlPanelMonthlyActivitySection({
           </Box>
         </>
       ) : (
-        <Box sx={{ minHeight: { xs: 250, md: 320 }, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", color: "rgba(148,163,184,0.75)", px: 2 }}>
+        <Box sx={{ minHeight: { xs: 250, md: 320 }, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", color: "var(--sub, #cbd5e1)", px: 2 }}>
           {monthlyError || translate("Det finns ännu inte tillräckligt med historik för en årsjämförelse.", "There is not yet enough history for a year-over-year comparison.")}
         </Box>
       )}

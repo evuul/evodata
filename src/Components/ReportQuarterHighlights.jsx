@@ -10,7 +10,7 @@ export default function ReportQuarterHighlights({ kpiCards }) {
         <Grid item xs={12} sm={6} md={3} key={card.label}>
           <Box
             sx={{
-              background: "rgba(15,23,42,0.45)",
+              background: "var(--inset, #252d39)",
               borderRadius: "16px",
               border: "1px solid rgba(148,163,184,0.2)",
               p: 2,
@@ -18,7 +18,7 @@ export default function ReportQuarterHighlights({ kpiCards }) {
               textAlign: "center",
             }}
           >
-            <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.85rem" }}>
+            <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.85rem" }}>
               {card.label}
             </Typography>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>

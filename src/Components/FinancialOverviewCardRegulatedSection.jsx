@@ -75,7 +75,7 @@ export default function FinancialOverviewCardRegulatedSection({
         mt: embedded ? 0 : { xs: 2.5, md: 3 },
         width: "100%",
         mx: 0,
-        background: "rgba(15,23,42,0.55)",
+        background: "var(--inset, #252d39)",
         borderRadius: embedded ? "12px" : 0,
         border: embedded ? "1px solid rgba(148,163,184,0.18)" : 0,
         px: embedded ? { xs: 1.5, md: 2 } : { xs: 2, sm: 3, md: 4, lg: 6 },
@@ -95,7 +95,7 @@ export default function FinancialOverviewCardRegulatedSection({
               ? translate("Reglerad andel vs EBITDA-marginal", "Regulated share vs EBITDA margin")
               : translate("Reglerad andel vs total intäkt", "Regulated share vs total revenue")}
           </Typography>
-          <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.85rem" }}>
+          <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.85rem" }}>
             {translate(
               comparesMargin
                 ? "Jämför reglerad andel med justerad EBITDA-marginal. Sambandet visar samvariation, inte orsakssamband."
@@ -127,10 +127,10 @@ export default function FinancialOverviewCardRegulatedSection({
             size="small"
             sx={{ backgroundColor: "rgba(148,163,184,0.12)", borderRadius: "999px", p: 0.4 }}
           >
-            <ToggleButton value="revenue" sx={{ textTransform: "none", color: "rgba(226,232,240,0.8)", border: 0, borderRadius: "999px!important", px: { xs: 1.2, md: 1.6 }, "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(56,189,248,0.28)" } }}>
+            <ToggleButton value="revenue" sx={{ textTransform: "none", color: "var(--sub, #cbd5e1)", border: 0, borderRadius: "999px!important", px: { xs: 1.2, md: 1.6 }, "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(56,189,248,0.28)" } }}>
               {translate("Intäkt", "Revenue")}
             </ToggleButton>
-            <ToggleButton value="margin" sx={{ textTransform: "none", color: "rgba(226,232,240,0.8)", border: 0, borderRadius: "999px!important", px: { xs: 1.2, md: 1.6 }, "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(56,189,248,0.28)" } }}>
+            <ToggleButton value="margin" sx={{ textTransform: "none", color: "var(--sub, #cbd5e1)", border: 0, borderRadius: "999px!important", px: { xs: 1.2, md: 1.6 }, "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(56,189,248,0.28)" } }}>
               {translate("Marginal", "Margin")}
             </ToggleButton>
           </ToggleButtonGroup>
@@ -145,7 +145,7 @@ export default function FinancialOverviewCardRegulatedSection({
               value="quarterly"
               sx={{
                 textTransform: "none",
-                color: "rgba(226,232,240,0.8)",
+                color: "var(--sub, #cbd5e1)",
                 border: 0,
                 borderRadius: "999px!important",
                 px: { xs: 1.2, md: 1.6 },
@@ -158,7 +158,7 @@ export default function FinancialOverviewCardRegulatedSection({
               value="annual"
               sx={{
                 textTransform: "none",
-                color: "rgba(226,232,240,0.8)",
+                color: "var(--sub, #cbd5e1)",
                 border: 0,
                 borderRadius: "999px!important",
                 px: { xs: 1.2, md: 1.6 },
@@ -176,10 +176,10 @@ export default function FinancialOverviewCardRegulatedSection({
               size="small"
               sx={{ backgroundColor: "rgba(148,163,184,0.12)", borderRadius: "999px", p: 0.4 }}
             >
-              <ToggleButton value="relationship" sx={{ textTransform: "none", color: "rgba(226,232,240,0.8)", border: 0, borderRadius: "999px!important", px: { xs: 1.2, md: 1.6 }, "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(56,189,248,0.28)" } }}>
+              <ToggleButton value="relationship" sx={{ textTransform: "none", color: "var(--sub, #cbd5e1)", border: 0, borderRadius: "999px!important", px: { xs: 1.2, md: 1.6 }, "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(56,189,248,0.28)" } }}>
                 {translate("Samband", "Relationship")}
               </ToggleButton>
-              <ToggleButton value="time" sx={{ textTransform: "none", color: "rgba(226,232,240,0.8)", border: 0, borderRadius: "999px!important", px: { xs: 1.2, md: 1.6 }, "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(56,189,248,0.28)" } }}>
+              <ToggleButton value="time" sx={{ textTransform: "none", color: "var(--sub, #cbd5e1)", border: 0, borderRadius: "999px!important", px: { xs: 1.2, md: 1.6 }, "&.Mui-selected": { color: "#f8fafc", backgroundColor: "rgba(56,189,248,0.28)" } }}>
                 {translate("Över tid", "Over time")}
               </ToggleButton>
             </ToggleButtonGroup>
@@ -196,7 +196,7 @@ export default function FinancialOverviewCardRegulatedSection({
               value="line"
               sx={{
                 textTransform: "none",
-                color: "rgba(226,232,240,0.8)",
+                color: "var(--sub, #cbd5e1)",
                 border: 0,
                 borderRadius: "999px!important",
                 px: { xs: 1.2, md: 1.6 },
@@ -209,7 +209,7 @@ export default function FinancialOverviewCardRegulatedSection({
               value="bar"
               sx={{
                 textTransform: "none",
-                color: "rgba(226,232,240,0.8)",
+                color: "var(--sub, #cbd5e1)",
                 border: 0,
                 borderRadius: "999px!important",
                 px: { xs: 1.2, md: 1.6 },
@@ -222,10 +222,10 @@ export default function FinancialOverviewCardRegulatedSection({
         </Stack>
       </Stack>
 
-      <Box sx={{ height: isMobile ? 230 : 290, mx: { xs: -1, md: 0 } }}>
+      <Box sx={{ height: isMobile ? 260 : 365, mx: 0 }}>
         <ResponsiveContainer width="100%" height="100%">
           {comparesMargin && regulatedPlotMode === "relationship" ? (
-            <ScatterChart margin={isMobile ? { top: 8, right: 8, left: -6, bottom: 8 } : { top: 8, right: 16, left: 4, bottom: 8 }}>
+            <ScatterChart margin={isMobile ? { top: 8, right: 8, left: 0, bottom: 8 } : { top: 8, right: 16, left: 4, bottom: 8 }}>
               <CartesianGrid stroke="rgba(148,163,184,0.15)" strokeDasharray="4 4" />
               <XAxis
                 type="number"
@@ -233,10 +233,10 @@ export default function FinancialOverviewCardRegulatedSection({
                 name={translate("Reglerad andel", "Regulated share")}
                 domain={regulatedRelationshipStats?.xDomain || [0, 100]}
                 tickFormatter={(value) => `${value}%`}
-                tick={{ fontSize: isMobile ? 10 : 12, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 12, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
-                label={{ value: translate("Reglerad andel", "Regulated share"), position: "insideBottom", offset: -2, fill: "rgba(148,163,184,0.8)", fontSize: isMobile ? 10 : 12 }}
+                label={{ value: translate("Reglerad andel", "Regulated share"), position: "insideBottom", offset: -2, fill: "var(--sub, #cbd5e1)", fontSize: isMobile ? 10 : 12 }}
               />
               <YAxis
                 type="number"
@@ -244,11 +244,11 @@ export default function FinancialOverviewCardRegulatedSection({
                 name={comparisonLabel}
                 domain={regulatedRelationshipStats?.yDomain || [0, 100]}
                 tickFormatter={(value) => `${value}%`}
-                tick={{ fontSize: isMobile ? 10 : 12, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 12, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 width={isMobile ? 38 : 52}
-                label={{ value: translate("EBITDA-marginal", "EBITDA margin"), angle: -90, position: "insideLeft", fill: "rgba(148,163,184,0.8)", fontSize: isMobile ? 10 : 12 }}
+                label={{ value: translate("EBITDA-marginal", "EBITDA margin"), angle: -90, position: "insideLeft", fill: "var(--sub, #cbd5e1)", fontSize: isMobile ? 10 : 12 }}
               />
               <ZAxis range={[isMobile ? 42 : 58, isMobile ? 42 : 58]} />
               <RechartsTooltip
@@ -270,7 +270,7 @@ export default function FinancialOverviewCardRegulatedSection({
           ) : regulatedChartType === "line" ? (
             <LineChart
               data={regulatedSeries}
-              margin={isMobile ? { top: 5, right: 2, left: -8, bottom: 0 } : { top: 5, right: 10, left: 0, bottom: 0 }}
+              margin={isMobile ? { top: 5, right: 2, left: 0, bottom: 0 } : { top: 5, right: 10, left: 0, bottom: 0 }}
             >
               <CartesianGrid stroke="rgba(148,163,184,0.15)" strokeDasharray="4 4" />
               <XAxis
@@ -278,7 +278,7 @@ export default function FinancialOverviewCardRegulatedSection({
                 ticks={regulatedXAxisTicks}
                 interval={0}
                 tickFormatter={formatCompactAxisLabel}
-                tick={{ fontSize: isMobile ? 10 : 12, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 12, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 minTickGap={isMobile ? 22 : 16}
@@ -286,7 +286,7 @@ export default function FinancialOverviewCardRegulatedSection({
               />
               <YAxis
                 yAxisId="left"
-                tick={{ fontSize: isMobile ? 10 : 12, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 12, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 tickFormatter={(v) => (comparesMargin ? `${Number(v).toFixed(0)}%` : formatMillion(v, v >= 100 ? 0 : 1))}
@@ -296,7 +296,7 @@ export default function FinancialOverviewCardRegulatedSection({
               <YAxis
                 yAxisId="right"
                 orientation="right"
-                tick={{ fontSize: isMobile ? 10 : 12, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 12, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 tickFormatter={(v) => `${Number(v).toFixed(0)}%`}
@@ -305,14 +305,14 @@ export default function FinancialOverviewCardRegulatedSection({
               />
               <RechartsTooltip
                 contentStyle={{
-                  background: "rgba(15,23,42,0.92)",
+                  background: "var(--inset, #252d39)",
                   border: "1px solid rgba(96,165,250,0.25)",
                   borderRadius: 12,
                   color: "#f8fafc",
                 }}
                 formatter={(value, _name, props) => formatTooltipValue(value, props?.dataKey)}
               />
-              <Legend wrapperStyle={{ color: "rgba(226,232,240,0.78)" }} />
+              <Legend wrapperStyle={{ color: "var(--sub, #cbd5e1)" }} />
               <Line
                 type="monotone"
                 dataKey={comparisonKey}
@@ -335,7 +335,7 @@ export default function FinancialOverviewCardRegulatedSection({
           ) : (
             <ComposedChart
               data={regulatedSeries}
-              margin={isMobile ? { top: 5, right: 2, left: -8, bottom: 0 } : { top: 5, right: 10, left: 0, bottom: 0 }}
+              margin={isMobile ? { top: 5, right: 2, left: 0, bottom: 0 } : { top: 5, right: 10, left: 0, bottom: 0 }}
             >
               <CartesianGrid stroke="rgba(148,163,184,0.15)" strokeDasharray="4 4" />
               <XAxis
@@ -343,7 +343,7 @@ export default function FinancialOverviewCardRegulatedSection({
                 ticks={regulatedXAxisTicks}
                 interval={0}
                 tickFormatter={formatCompactAxisLabel}
-                tick={{ fontSize: isMobile ? 10 : 12, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 12, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 minTickGap={isMobile ? 22 : 16}
@@ -351,7 +351,7 @@ export default function FinancialOverviewCardRegulatedSection({
               />
               <YAxis
                 yAxisId="left"
-                tick={{ fontSize: isMobile ? 10 : 12, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 12, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 tickFormatter={(v) => (comparesMargin ? `${Number(v).toFixed(0)}%` : formatMillion(v, v >= 100 ? 0 : 1))}
@@ -361,7 +361,7 @@ export default function FinancialOverviewCardRegulatedSection({
               <YAxis
                 yAxisId="right"
                 orientation="right"
-                tick={{ fontSize: isMobile ? 10 : 12, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 12, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 tickFormatter={(v) => `${Number(v).toFixed(0)}%`}
@@ -370,14 +370,14 @@ export default function FinancialOverviewCardRegulatedSection({
               />
               <RechartsTooltip
                 contentStyle={{
-                  background: "rgba(15,23,42,0.92)",
+                  background: "var(--inset, #252d39)",
                   border: "1px solid rgba(96,165,250,0.25)",
                   borderRadius: 12,
                   color: "#f8fafc",
                 }}
                 formatter={(value, _name, props) => formatTooltipValue(value, props?.dataKey)}
               />
-              <Legend wrapperStyle={{ color: "rgba(226,232,240,0.78)" }} />
+              <Legend wrapperStyle={{ color: "var(--sub, #cbd5e1)" }} />
               <Bar
                 dataKey={comparisonKey}
                 name={comparisonLabel}

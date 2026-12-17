@@ -51,7 +51,7 @@ test("filterFinancialSeriesByRange keeps the requested number of quarterly perio
 test("buildFinancialXAxisTicks uses annual anchors and always includes the latest period", () => {
   const ticks = buildFinancialXAxisTicks(quarterlySeries.slice(-20), "quarterly", 8);
 
-  assert.deepEqual(ticks, ["Q1-21", "Q1-22", "Q1-23", "Q1-24", "Q1-25", "Q4-25"]);
+  assert.deepEqual(ticks, ["Q1-21", "Q1-22", "Q1-23", "Q1-24", "Q4-25"]);
   assert.equal(formatFinancialXAxisTick("Q1-24", quarterlySeries, "quarterly"), "2024");
   assert.equal(formatFinancialXAxisTick("Q4-25", quarterlySeries, "quarterly"), "2025");
 });

@@ -144,7 +144,7 @@ export default function LivePlayersControlPanelTrendSection({
   return (
     <Box
       sx={{
-        background: "rgba(15,23,42,0.45)",
+        background: "var(--inset, #252d39)",
         borderRadius: "16px",
         border: "1px solid rgba(148,163,184,0.18)",
         p: { xs: 2, md: 2.5 },
@@ -160,10 +160,10 @@ export default function LivePlayersControlPanelTrendSection({
         spacing={1}
       >
         <Stack spacing={0.4}>
-          <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.85)", letterSpacing: 1.2, fontWeight: 600 }}>
+          <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.2, fontWeight: 600 }}>
             {translate("Trend – genomsnittliga spelare", "Trend – average players")}
           </Typography>
-          <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.6)" }}>
+          <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
             {overviewLoading
               ? translate("Hämtar trenddata…", "Fetching trend data…")
               : trendUpdatedLabel
@@ -203,7 +203,7 @@ export default function LivePlayersControlPanelTrendSection({
                   value={option}
                   sx={{
                     textTransform: "none",
-                    color: "rgba(226,232,240,0.75)",
+                    color: "var(--sub, #cbd5e1)",
                     border: 0,
                     borderRadius: "999px!important",
                     px: { xs: 1.25, md: 1.75 },
@@ -246,7 +246,7 @@ export default function LivePlayersControlPanelTrendSection({
         spacing={{ xs: 0.75, md: 2 }}
         alignItems={{ xs: "flex-start", md: "center" }}
         justifyContent="space-between"
-        sx={{ color: "rgba(148,163,184,0.75)" }}
+        sx={{ color: "var(--sub, #cbd5e1)" }}
       >
         <Typography variant="caption">
           {translate("Start", "Start")}: <strong>{resolvedStartText}</strong> ({resolvedStartDateText})
@@ -264,7 +264,7 @@ export default function LivePlayersControlPanelTrendSection({
         {overviewLoading ? (
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", gap: 1.2 }}>
             <CircularProgress size={20} sx={{ color: "#38bdf8" }} />
-            <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)" }}>
+            <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
               {translate("Laddar spelardata…", "Loading player data…")}
             </Typography>
           </Box>
@@ -288,12 +288,12 @@ export default function LivePlayersControlPanelTrendSection({
                 tickFormatter={formatAxisDate}
                 minTickGap={isMobile ? 26 : 18}
                 tickMargin={8}
-                tick={{ fontSize: isMobile ? 10 : 11, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
               />
               <YAxis
-                tick={{ fontSize: isMobile ? 10 : 11, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 width={isMobile ? MOBILE_PLAYER_AXIS_WIDTH : 60}
@@ -301,7 +301,7 @@ export default function LivePlayersControlPanelTrendSection({
               />
               <RechartsTooltip
                 contentStyle={{
-                  background: "rgba(15,23,42,0.92)",
+                  background: "var(--inset, #252d39)",
                   border: "1px solid rgba(96,165,250,0.25)",
                   borderRadius: 12,
                   color: "#f8fafc",
@@ -333,7 +333,7 @@ export default function LivePlayersControlPanelTrendSection({
               alignItems: "center",
               justifyContent: "center",
               height: "100%",
-              color: "rgba(148,163,184,0.75)",
+              color: "var(--sub, #cbd5e1)",
             }}
           >
             {translate("Ingen trenddata tillgänglig.", "No trend data available.")}

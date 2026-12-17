@@ -16,6 +16,7 @@ import {
   formatDateOnly,
   timeFormatter,
 } from "@/lib/livePlayersControlPanel";
+import { buildLiveHeaderPlayerMetrics, INITIAL_VISIBLE_LIVE } from "@/lib/liveHeaderPlayers";
 import { GAMES as GAME_CONFIG, COLORS as GAME_COLORS } from "@/config/games";
 import useLivePlayerPeaks from "./useLivePlayerPeaks";
 import { SLUG_TO_GAME } from "./liveGameIndex";
@@ -28,7 +29,7 @@ const TOP_GROWTH_DAYS = 90;
 
 const STANDARD_ATH_DAY_OPTIONS = [90, 180];
 const EXTENDED_ATH_DAY_OPTIONS = [...STANDARD_ATH_DAY_OPTIONS, 365, 730];
-const INITIAL_VISIBLE_LIVE = 10;
+
 const INITIAL_VISIBLE_ATH = 10;
 
 const SHOW_YESTERDAY_PEAK_CARD = false;
@@ -127,52 +128,17 @@ export default function useLivePlayersControlPanelModel() {
       : translate("Uppdatering saknas", "No update available");
   }, [lastUpdated, translate]);
 
-  const liveGamesList = useMemo(() => {
-    const sourceGames = contextGames ?? GAME_CONFIG ?? [];
-    const rows = sourceGames.map((g) => {
-      const entry = liveGames?.[g.id] || {};
-      const rawPlayers = typeof entry.players === "number" ? entry.players : null;
-      const stuck = Boolean(entry.stuck);
-      const players = stuck ? null : rawPlayers;
-      return {
-        id: g.id,
-        label: g.label,
-        players,
-        updated: entry.updated || null,
-        stuck,
-        stuckDays: Number.isFinite(Number(entry.stuckDays)) ? Math.round(Number(entry.stuckDays)) : null,
-        stuckSince: entry.stuckSince ?? null,
-        stuckLatestAt: entry.stuckLatestAt ?? null,
-        stuckValue: Number.isFinite(Number(entry.stuckValue)) ? Math.round(Number(entry.stuckValue)) : null,
-        stuckRunLength: Number.isFinite(Number(entry.stuckRunLength))
-          ? Math.round(Number(entry.stuckRunLength))
-          : null,
-        color: GAME_COLORS?.[g.id] || "#38bdf8",
-      };
-    });
-    rows.sort((a, b) => {
-      const av = a.players;
-      const bv = b.players;
-      if (av == null && bv == null) return 0;
-      if (av == null) return 1;
-      if (bv == null) return -1;
-      return bv - av;
-    });
-    return rows;
-  }, [contextGames, liveGames]);
+  const { rankedRows: liveGamesList, playersValue: totalLivePlayers } = useMemo(
+    () => buildLiveHeaderPlayerMetrics({ playerGames: contextGames ?? GAME_CONFIG, liveGames, gameColors: GAME_COLORS }),
+    [contextGames, liveGames]
+  );
 
   const visibleLiveGames = useMemo(() => {
     if (showAllLive) return liveGamesList;
     return liveGamesList.slice(0, INITIAL_VISIBLE_LIVE);
   }, [liveGamesList, showAllLive]);
 
-  const totalLivePlayers = useMemo(() => {
-    const total = liveGamesList.reduce((sum, row) => {
-      if (Number.isFinite(row.players)) return sum + row.players;
-      return sum;
-    }, 0);
-    return total > 0 ? total : null;
-  }, [liveGamesList]);
+
 
   const totalLiveDisplayValue = useMemo(() => {
     if (!Number.isFinite(totalLivePlayers)) return null;

@@ -233,32 +233,15 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) 
   return (
     <Box
       sx={{
-        background: 'linear-gradient(135deg, #0f172a, #1f2937)',
+        background: 'var(--panel, #202938)',
         borderRadius: 0,
         border: '1px solid rgba(148,163,184,0.18)',
         boxShadow: '0 20px 45px rgba(15, 23, 42, 0.45)',
         color: '#f8fafc',
-        padding: { xs: 3, md: 4 },
+        padding: { xs: 1.25, md: 2 },
         width: '100%',
       }}
     >
-      <Stack direction={isMobile ? 'column' : 'row'} spacing={isMobile ? 2 : 3} alignItems="center" justifyContent="center">
-        <Box sx={{ textAlign: 'center', width: '100%' }}>
-          <Typography variant="overline" sx={{ letterSpacing: 1, color: 'rgba(148,163,184,0.65)' }}>
-            {translate('Live Buybacks', 'Live Buybacks')}
-          </Typography>
-          <Typography variant={isMobile ? 'h5' : 'h4'} sx={{ fontWeight: 700 }}>
-            {translate('Återköp – fart & takt', 'Buybacks – pace & run rate')}
-          </Typography>
-          <Typography sx={{ color: 'rgba(226,232,240,0.7)', mt: 1, maxWidth: 560, mx: 'auto' }}>
-            {translate(
-              'Nytt återköpsmandat på 2000 M€ och EST-fördelningen visas här. Jämför senaste veckans återköp, följ takten och se tidslinjen.',
-              'The new 2000 M€ buyback mandate and the EST allocation are shown here. Compare the latest week, track pace, and view the timeline.'
-            )}
-          </Typography>
-        </Box>
-      </Stack>
-
       {(Number.isFinite(fxRate) || fxUpdatedLabel) && (
         <Stack
           direction="row"
@@ -376,7 +359,7 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) 
       )}
 
       {subView === 'ownership' && (
-        <Box sx={{ mt: 2, mx: { xs: -3, sm: -3, md: 0 } }}>
+        <Box sx={{ mt: 2, mx: 0 }}>
           <OwnershipView
             isMobile={isMobile}
             evolutionOwnershipData={evolutionOwnershipData}
@@ -393,7 +376,7 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) 
       )}
 
       {subView === 'total' && (
-        <Box sx={{ mt: 2, mx: { xs: -3, sm: -3, md: 0 } }}>
+        <Box sx={{ mt: 2, mx: 0 }}>
           <TotalSharesView
             isMobile={isMobile}
             totalSharesData={totalSharesData}
@@ -411,7 +394,7 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) 
       )}
 
       {subView === 'pool' && (
-        <Box sx={{ mt: 2, mx: { xs: -3, sm: -3, md: 0 } }}>
+        <Box sx={{ mt: 2, mx: 0 }}>
           <SharePoolView
             totalShares={latestTotalSharesCount}
             verifiedTreasuryShares={treasuryShares}
@@ -427,7 +410,7 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) 
       )}
 
       {subView === 'freeFloat' && (
-        <Box sx={{ mt: 2, mx: { xs: -3, sm: -3, md: 0 } }}>
+        <Box sx={{ mt: 2, mx: 0 }}>
           <FreeFloatView
             shareholderOverview={shareholderOverview}
             snapshotDate={FREE_FLOAT_SNAPSHOT_DATE}
@@ -440,7 +423,7 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) 
       )}
 
       {subView === 'history' && (
-        <Box sx={{ mt: 2, mx: { xs: -3, sm: -3, md: 0 } }}>
+        <Box sx={{ mt: 2, mx: 0 }}>
           <HistoryView
             isMobile={isMobile}
             viewMode={viewMode}
@@ -463,7 +446,7 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) 
       )}
 
       {subView === 'returns' && (
-        <Box sx={{ mt: 2, mx: { xs: -3, sm: -3, md: 0 } }}>
+        <Box sx={{ mt: 2, mx: 0 }}>
           <ReturnsView
             isMobile={isMobile}
             chartData={chartReturns}
@@ -479,7 +462,7 @@ export default function LiveStockBuyBackInfo({ buybackCash = 0, dividendData }) 
       )}
 
       <Stack direction={isMobile ? 'column' : 'row'} spacing={{ xs: 1.5, md: 2 }} justifyContent="space-between" sx={{ mt: 2 }}>
-        <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.6)' }}>
+        <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
           {lastUpdatedLabel
             ? translate(`Senast uppdaterad ${lastUpdatedLabel}`, `Last updated ${lastUpdatedLabel}`)
             : '—'}

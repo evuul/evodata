@@ -136,58 +136,30 @@ const LivePlayersControlPanel = () => {
   return (
     <Box
       sx={{
-        background: "linear-gradient(135deg, #0f172a, #111c2f)",
+        background: "var(--panel, #202938)",
         borderRadius: { xs: 0, md: "18px" },
         border: "1px solid rgba(148,163,184,0.18)",
         boxShadow: "0 24px 50px rgba(15,23,42,0.45)",
         color: "#f8fafc",
-        mx: { xs: -2, sm: -3, md: -4 },
-        px: { xs: 1.5, sm: 3, md: 4 },
-        py: { xs: 2.25, md: 4 },
+        mx: 0,
+        px: {xs:1.25,sm:2},
+        py: 2,
         minWidth: 0,
         overflow: "visible",
       }}
     >
       <Stack spacing={{ xs: 1.75, md: 3.2 }} sx={{ minWidth: 0 }}>
-        <Stack
-          spacing={{ xs: 0.7, md: 1.25 }}
-          alignItems={{ xs: "flex-start", sm: "center" }}
-          textAlign={{ xs: "left", sm: "center" }}
-        >
-          <Typography
-            variant="h4"
-            sx={{ fontWeight: 700, fontSize: { xs: "1.55rem", sm: "2.3rem" }, lineHeight: { xs: 1.2, sm: 1.25 } }}
-          >
-            {translate("Gameshow live-data & historik", "Gameshow live data & history")}
-          </Typography>
-          <Typography
-            variant="body1"
-            sx={{
-              color: "rgba(226,232,240,0.75)",
-              maxWidth: 760,
-              lineHeight: { xs: 1.5, sm: 1.6 },
-              fontSize: { xs: "0.9rem", sm: "1rem" },
-            }}
-          >
-            {translate(
-              "En förädlad vy över live-spelare, trendutveckling, ranking och toppnoteringar. Uppdateras automatiskt med lobbydata.",
-              "A refined view of live players, trend development, rankings and peak records. Updates automatically with lobby data."
-            )}
-          </Typography>
-        </Stack>
-
         <Box
           component="nav"
           aria-label={translate("Mobilnavigering för gameshow-data", "Mobile navigation for gameshow data")}
           sx={{
             display: { xs: "block", sm: "none" },
-            position: "sticky",
-            top: 8,
+            position: "relative",
             zIndex: 10,
             mx: -0.5,
             p: 0.5,
             borderRadius: "14px",
-            backgroundColor: "rgba(15,23,42,0.94)",
+            backgroundColor: "var(--inset, #252d39)",
             boxShadow: "0 8px 24px rgba(2,6,23,0.38)",
           }}
         >
@@ -214,8 +186,8 @@ const LivePlayersControlPanel = () => {
                 minHeight: 46,
                 color: "#f8fafc",
                 borderRadius: "11px",
-                backgroundColor: "rgba(30,41,59,0.86)",
-                "& .MuiSelect-icon": { color: "rgba(226,232,240,0.75)" },
+                backgroundColor: "var(--inset, #252d39)",
+                "& .MuiSelect-icon": { color: "var(--sub, #cbd5e1)" },
                 "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(56,189,248,0.45)" },
                 "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(56,189,248,0.7)" },
                 "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#38bdf8" },
@@ -292,7 +264,7 @@ const LivePlayersControlPanel = () => {
             value="trend"
             sx={{
               textTransform: "none",
-              color: "rgba(226,232,240,0.75)",
+              color: "var(--sub, #cbd5e1)",
               border: 0,
               borderRadius: "999px!important",
               px: { xs: 1.75, md: 3 },
@@ -306,7 +278,7 @@ const LivePlayersControlPanel = () => {
             value="monthly"
             sx={{
               textTransform: "none",
-              color: "rgba(226,232,240,0.75)",
+              color: "var(--sub, #cbd5e1)",
               border: 0,
               borderRadius: "999px!important",
               px: { xs: 1.75, md: 3 },
@@ -321,7 +293,7 @@ const LivePlayersControlPanel = () => {
               value="hourly"
               sx={{
                 textTransform: "none",
-                color: "rgba(226,232,240,0.75)",
+                color: "var(--sub, #cbd5e1)",
                 border: 0,
                 borderRadius: "999px!important",
                 px: { xs: 1.75, md: 3 },
@@ -336,7 +308,7 @@ const LivePlayersControlPanel = () => {
             value="gameTrend"
             sx={{
               textTransform: "none",
-              color: "rgba(226,232,240,0.75)",
+              color: "var(--sub, #cbd5e1)",
               border: 0,
               borderRadius: "999px!important",
               px: { xs: 1.75, md: 3 },
@@ -350,7 +322,7 @@ const LivePlayersControlPanel = () => {
             value="asia"
             sx={{
               textTransform: "none",
-              color: "rgba(226,232,240,0.75)",
+              color: "var(--sub, #cbd5e1)",
               border: 0,
               borderRadius: "999px!important",
               px: { xs: 1.75, md: 3 },
@@ -364,7 +336,7 @@ const LivePlayersControlPanel = () => {
             value="ranking"
             sx={{
               textTransform: "none",
-              color: "rgba(226,232,240,0.75)",
+              color: "var(--sub, #cbd5e1)",
               border: 0,
               borderRadius: "999px!important",
               px: { xs: 1.75, md: 3 },
@@ -378,7 +350,7 @@ const LivePlayersControlPanel = () => {
             value="ath"
             sx={{
               textTransform: "none",
-              color: "rgba(226,232,240,0.75)",
+              color: "var(--sub, #cbd5e1)",
               border: 0,
               borderRadius: "999px!important",
               px: { xs: 1.75, md: 3 },

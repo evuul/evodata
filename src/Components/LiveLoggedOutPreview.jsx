@@ -2,6 +2,8 @@
 
 // Public product teaser that explains EvoTracker without exposing subscriber data.
 
+import { ThemeButton, useDashboardTheme } from "./DashboardTheme";
+import styles from "./Dashboard.module.css";
 import NextLink from "next/link";
 import {
   Box,
@@ -160,15 +162,17 @@ function ReportPreview({ translate }) {
 export default function LiveLoggedOutPreview() {
   const translate = useTranslate();
   const { locale } = useLocale();
+  const theme = useDashboardTheme();
   const model = buildLandingPreviewModel(locale);
 
   return (
-    <Box sx={{ minHeight: "100vh", background: `radial-gradient(circle at 78% 8%, rgba(74,144,226,0.09), transparent 28%), linear-gradient(180deg, #0b1424, #0f1b2c 70%, #0b1424)`, color: colors.text, overflow: "hidden" }}>
+    <Box className={styles.publicPage} data-theme={theme.name} sx={{overflow:"hidden"}}>
       <Box component="nav" aria-label={translate("Huvudnavigation", "Main navigation")} sx={{ maxWidth: 1200, mx: "auto", px: { xs: 2, sm: 3 }, py: { xs: 1.5, sm: 1.8 }, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <BrandMark />
-        <Stack direction="row" spacing={{ xs: 1, sm: 2 }} alignItems="center">
+        <Stack direction="row" spacing={{ xs: 0.3, sm: 2 }} alignItems="center">
           <Button component={NextLink} href="/founders" variant="text" sx={{ display: { xs: "none", md: "inline-flex" }, color: "#fde68a", textTransform: "none", fontWeight: 700 }}>{translate("Founders", "Founders")}</Button>
           <Button component={NextLink} href="/premium" variant="text" sx={{ display: { xs: "none", lg: "inline-flex" }, color: "#7dd3fc", textTransform: "none", fontWeight: 700 }}>{translate("Premium", "Premium")}</Button>
+          <ThemeButton theme={theme}/>
           <LocalePicker />
           <Button component={NextLink} href="/login" variant="text" sx={{ display: { xs: "none", sm: "inline-flex" }, color: "#dbe7f2", textTransform: "none", fontWeight: 700 }}>{translate("Logga in", "Log in")}</Button>
           <Button

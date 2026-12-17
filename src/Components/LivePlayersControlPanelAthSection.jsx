@@ -39,7 +39,7 @@ export default function LivePlayersControlPanelAthSection({
   return (
     <Box
       sx={{
-        background: "rgba(15,23,42,0.45)",
+        background: "var(--inset, #252d39)",
         borderRadius: "16px",
         border: "1px solid rgba(148,163,184,0.18)",
         p: { xs: 2, md: 2.5 },
@@ -55,10 +55,10 @@ export default function LivePlayersControlPanelAthSection({
         spacing={1}
       >
         <Stack spacing={0.4}>
-          <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.85)", letterSpacing: 1.2, fontWeight: 600 }}>
+          <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.2, fontWeight: 600 }}>
             {translate("All-Time High (ATH) & Senaste", "All-Time High (ATH) & Latest")}
           </Typography>
-          <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.6)" }}>
+          <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
             {isLoading
               ? translate("Hämtar toppdata…", "Fetching peak data…")
               : showError
@@ -84,7 +84,7 @@ export default function LivePlayersControlPanelAthSection({
       {isLoading ? (
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", py: 3, gap: 1.2 }}>
           <CircularProgress size={20} sx={{ color: "#c084fc" }} />
-          <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)" }}>
+          <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
             {translate("Hämtar toppdata…", "Fetching peak data…")}
           </Typography>
         </Box>
@@ -93,7 +93,7 @@ export default function LivePlayersControlPanelAthSection({
           {translate(`Fel: ${overviewError}`, `Error: ${overviewError}`)}
         </Typography>
       ) : isEmpty ? (
-        <Typography sx={{ color: "rgba(148,163,184,0.7)", textAlign: "center", py: 2 }}>
+        <Typography sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center", py: 2 }}>
           {translate("Ingen ATH-data tillgänglig.", "No ATH data available.")}
         </Typography>
       ) : (
@@ -102,7 +102,7 @@ export default function LivePlayersControlPanelAthSection({
             <Box
               key={row.slug}
               sx={{
-                background: "rgba(15,23,42,0.55)",
+                background: "var(--inset, #252d39)",
                 borderRadius: "12px",
                 border: `1px solid ${row.color}55`,
                 p: 1.25,
@@ -128,25 +128,25 @@ export default function LivePlayersControlPanelAthSection({
                   sx={{ width: { xs: "100%", sm: "auto" } }}
                 >
                   <Stack spacing={0} alignItems={{ xs: "flex-start", sm: "flex-end" }} sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.75)" }}>
+                    <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
                       {translate("ATH", "ATH")}
                     </Typography>
                     <Typography sx={{ color: "#f8fafc", fontWeight: 700 }}>
                       {row.ath?.value != null ? numberFormatter.format(row.ath.value) : "—"}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.6)" }}>
+                    <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
                       {row.ath?.at ? formatDateTime(row.ath.at) : ""}
                     </Typography>
                   </Stack>
                   <Divider orientation="vertical" flexItem sx={{ borderColor: "rgba(148,163,184,0.2)" }} />
                   <Stack spacing={0} alignItems="flex-end" sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.75)" }}>
+                    <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
                       {translate("Senaste", "Latest")}
                     </Typography>
                     <Typography sx={{ color: "#f8fafc", fontWeight: 700 }}>
                       {row.latest?.value != null ? numberFormatter.format(row.latest.value) : "—"}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.6)" }}>
+                    <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
                       {row.latest?.at ? formatDateTime(row.latest.at) : ""}
                     </Typography>
                   </Stack>

@@ -10,7 +10,7 @@ import {
 } from "@/lib/buybackSharePool";
 
 const COLORS = {
-  surface: "rgba(15,23,42,0.62)",
+  surface: "var(--inset, #252d39)",
   border: "rgba(148,163,184,0.18)",
   primary: "#f8fafc",
   secondary: "rgba(203,213,225,0.78)",
@@ -104,7 +104,7 @@ export default function SharePoolView({
       </Stack>
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr auto 1fr" }, gap: 1.6, alignItems: "stretch", mt: 2.5 }}>
-        <Box sx={{ border: "1px solid rgba(56,189,248,0.32)", borderRadius: "16px", p: 2.1, background: "linear-gradient(135deg, rgba(56,189,248,0.18), rgba(15,23,42,0.6))" }}>
+        <Box sx={{ border: "1px solid rgba(56,189,248,0.32)", borderRadius: "16px", p: 2.1, background: "var(--inset, #252d39)" }}>
           <Typography variant="subtitle2" sx={{ color: COLORS.secondary }}>{translate("Utestående aktier", "Outstanding shares")}</Typography>
           <Typography variant="h4" sx={{ color: COLORS.primary, fontWeight: 800, mt: 0.55 }}>{formatShares(pool.illustrativeOutstandingShares)}</Typography>
           <Typography variant="body2" sx={{ color: COLORS.secondary, mt: 0.6 }}>{formatShares(outstandingPct, 2)}% {translate("av utgivna aktier", "of issued shares")}</Typography>
@@ -120,7 +120,7 @@ export default function SharePoolView({
           </Typography>
         </Stack>
 
-        <Box sx={{ border: "1px solid rgba(110,231,183,0.32)", borderRadius: "16px", p: 2.1, background: "linear-gradient(135deg, rgba(16,185,129,0.18), rgba(15,23,42,0.6))" }}>
+        <Box sx={{ border: "1px solid rgba(110,231,183,0.32)", borderRadius: "16px", p: 2.1, background: "var(--inset, #252d39)" }}>
           <Typography variant="subtitle2" sx={{ color: COLORS.secondary }}>{translate("Evolutions egna aktier", "Evolution treasury shares")}</Typography>
           <Typography variant="h4" sx={{ color: COLORS.primary, fontWeight: 800, mt: 0.55 }}>{formatShares(pool.illustrativeTreasuryShares)}</Typography>
           <Typography variant="body2" sx={{ color: COLORS.secondary, mt: 0.6 }}>{formatShares(treasuryPct, 2)}% {translate("av utgivna aktier", "of issued shares")}</Typography>

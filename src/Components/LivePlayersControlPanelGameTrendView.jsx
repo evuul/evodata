@@ -112,7 +112,7 @@ export default function LivePlayersControlPanelGameTrendView({
   return (
     <Box
       sx={{
-        background: "rgba(15,23,42,0.45)",
+        background: "var(--inset, #252d39)",
         borderRadius: "16px",
         border: "1px solid rgba(148,163,184,0.18)",
         p: { xs: 2, md: 2.5 },
@@ -122,10 +122,10 @@ export default function LivePlayersControlPanelGameTrendView({
       }}
     >
       <Stack spacing={0.4}>
-        <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.85)", letterSpacing: 1.2, fontWeight: 600 }}>
+        <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.2, fontWeight: 600 }}>
           {translate("Speltrend – dagligt snitt", "Game trend – daily average")}
         </Typography>
-        <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.6)" }}>
+        <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
           {overviewLoading
             ? translate("Hämtar speltrend…", "Fetching game trend…")
             : trendUpdatedLabel
@@ -135,7 +135,7 @@ export default function LivePlayersControlPanelGameTrendView({
       </Stack>
 
       <Stack spacing={1}>
-        <Typography variant="subtitle2" sx={{ color: "rgba(226,232,240,0.8)", fontWeight: 600 }}>
+        <Typography variant="subtitle2" sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 600 }}>
           {translate("Välj spel att analysera", "Select a game to analyse")}
         </Typography>
         <Box
@@ -168,7 +168,7 @@ export default function LivePlayersControlPanelGameTrendView({
               );
             })
           ) : (
-            <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.65)" }}>
+            <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
               {translate("Ingen speldata tillgänglig ännu.", "No game data available yet.")}
             </Typography>
           )}
@@ -180,7 +180,7 @@ export default function LivePlayersControlPanelGameTrendView({
         spacing={{ xs: 0.75, md: 2 }}
         alignItems={{ xs: "flex-start", md: "center" }}
         justifyContent="center"
-        sx={{ color: "rgba(148,163,184,0.75)", textAlign: { xs: "left", md: "center" } }}
+        sx={{ color: "var(--sub, #cbd5e1)", textAlign: { xs: "left", md: "center" } }}
       >
         <Typography variant="caption">
           {translate("Start", "Start")}: <strong>{startText}</strong> ({startDateText})
@@ -196,7 +196,7 @@ export default function LivePlayersControlPanelGameTrendView({
         alignItems={{ xs: "flex-start", md: "center" }}
         spacing={1}
       >
-        <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.65)" }}>
+        <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
           {translate("Visa dagar", "Show days")}
         </Typography>
         <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: "wrap", rowGap: 1 }}>
@@ -230,7 +230,7 @@ export default function LivePlayersControlPanelGameTrendView({
                   value={option}
                   sx={{
                     textTransform: "none",
-                    color: "rgba(226,232,240,0.75)",
+                    color: "var(--sub, #cbd5e1)",
                     border: 0,
                     borderRadius: "999px!important",
                     px: { xs: 1.25, md: 1.75 },
@@ -287,7 +287,7 @@ export default function LivePlayersControlPanelGameTrendView({
         {overviewLoading ? (
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", gap: 1.2 }}>
             <CircularProgress size={20} sx={{ color: "#38bdf8" }} />
-            <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)" }}>
+            <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
               Laddar spelardata…
             </Typography>
           </Box>
@@ -306,12 +306,12 @@ export default function LivePlayersControlPanelGameTrendView({
                 tickFormatter={formatAxisDate}
                 minTickGap={isMobile ? 26 : 18}
                 tickMargin={8}
-                tick={{ fontSize: isMobile ? 10 : 11, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
               />
               <YAxis
-                tick={{ fontSize: isMobile ? 10 : 11, fill: "rgba(148,163,184,0.75)" }}
+                tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }}
                 tickFormatter={formatPlayersAxis}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
@@ -319,7 +319,7 @@ export default function LivePlayersControlPanelGameTrendView({
               />
               <RechartsTooltip
                 contentStyle={{
-                  background: "rgba(15,23,42,0.92)",
+                  background: "var(--inset, #252d39)",
                   border: "1px solid rgba(96,165,250,0.25)",
                   borderRadius: 12,
                   color: "#f8fafc",
@@ -336,7 +336,7 @@ export default function LivePlayersControlPanelGameTrendView({
               alignItems: "center",
               justifyContent: "center",
               height: "100%",
-              color: "rgba(148,163,184,0.75)",
+              color: "var(--sub, #cbd5e1)",
             }}
           >
             {translate("Ingen trenddata för valt spel.", "No trend data for the selected game.")}

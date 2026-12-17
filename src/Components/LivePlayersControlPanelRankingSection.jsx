@@ -14,7 +14,7 @@ export default function LivePlayersControlPanelRankingSection({
   return (
     <Box
       sx={{
-        background: "rgba(15,23,42,0.45)",
+        background: "var(--inset, #252d39)",
         borderRadius: "16px",
         border: "1px solid rgba(148,163,184,0.18)",
         p: { xs: 2, md: 2.5 },
@@ -29,10 +29,10 @@ export default function LivePlayersControlPanelRankingSection({
         alignItems={{ xs: "flex-start", md: "center" }}
         spacing={1.5}
       >
-        <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.85)", letterSpacing: 1.2, fontWeight: 600 }}>
+        <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.2, fontWeight: 600 }}>
           {translate("Ranking", "Ranking")}
         </Typography>
-        <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.6)" }}>
+        <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
           {overviewLoading
             ? translate("Uppdaterar ranking…", "Updating ranking…")
             : translate(`${rankingRows.length} spel listade`, `${rankingRows.length} games listed`)}
@@ -46,7 +46,7 @@ export default function LivePlayersControlPanelRankingSection({
             alignItems="center"
             justifyContent="space-between"
             sx={{
-              background: "rgba(15,23,42,0.55)",
+              background: "var(--inset, #252d39)",
               borderRadius: "12px",
               border: `1px solid ${row.color}33`,
               p: { xs: 1.25, sm: "12px 16px" },
@@ -81,14 +81,14 @@ export default function LivePlayersControlPanelRankingSection({
                 </Typography>
               </Stack>
             ) : (
-              <Typography sx={{ color: "rgba(226,232,240,0.85)", fontWeight: 600, flexShrink: 0 }}>
+              <Typography sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 600, flexShrink: 0 }}>
                 {numberFormatter.format(row.avgPlayers)}
               </Typography>
             )}
           </Stack>
         ))}
         {rankingRows.length === 0 && (
-          <Typography sx={{ color: "rgba(148,163,184,0.7)", textAlign: "center", py: 2 }}>
+          <Typography sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center", py: 2 }}>
             {translate("Ingen rankingdata tillgänglig.", "No ranking data available.")}
           </Typography>
         )}

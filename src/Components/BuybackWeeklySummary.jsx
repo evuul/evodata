@@ -12,10 +12,10 @@ export default function BuybackWeeklySummary({
     <Box
       sx={{
         mt: 2,
-        background: 'rgba(15,23,42,0.55)',
+        background: 'var(--inset, #252d39)',
         border: '1px solid rgba(148,163,184,0.18)',
         borderRadius: { xs: '14px', md: '16px' },
-        mx: { xs: -3, sm: -3, md: -4 },
+        mx: 0,
         px: { xs: 1, sm: 3, md: 4 },
         py: { xs: 2, md: 2.5 },
       }}
@@ -31,7 +31,7 @@ export default function BuybackWeeklySummary({
           sx={{
             flex: '1 1 0',
             minWidth: { xs: '100%', lg: 440 },
-            background: 'rgba(15,23,42,0.45)',
+            background: 'var(--inset, #252d39)',
             borderRadius: { xs: '14px', md: '16px' },
             border: '1px solid rgba(148,163,184,0.18)',
             p: { xs: 1.4, md: 2 },
@@ -40,7 +40,7 @@ export default function BuybackWeeklySummary({
           <Typography
             variant="overline"
             sx={{
-              color: 'rgba(148,163,184,0.85)',
+              color: 'var(--sub, #cbd5e1)',
               letterSpacing: 1.2,
               fontWeight: 600,
               display: 'block',
@@ -60,7 +60,7 @@ export default function BuybackWeeklySummary({
               }}
             >
               <CircularProgress size={18} sx={{ color: '#38bdf8' }} />
-              <Typography variant="body2" sx={{ color: 'rgba(148,163,184,0.75)' }}>
+              <Typography variant="body2" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                 {translate('Hämtar…', 'Fetching…')}
               </Typography>
             </Box>
@@ -69,17 +69,17 @@ export default function BuybackWeeklySummary({
               <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 {translate(`${fmtNum(weekNow.totalShares)} aktier`, `${fmtNum(weekNow.totalShares)} shares`)}
               </Typography>
-              <Typography variant="body2" sx={{ color: 'rgba(148,163,184,0.75)' }}>
+              <Typography variant="body2" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                 {weekNow.periodStart && weekNow.periodEnd
                   ? `${weekNow.periodStart.toLocaleDateString('sv-SE')}–${weekNow.periodEnd.toLocaleDateString('sv-SE')}`
                   : '—'}
               </Typography>
-              <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
+              <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                 {translate('Andel av aktiestocken', 'Share of outstanding stock')}
               </Typography>
               <Typography sx={{ fontWeight: 700 }}>{fmtPercent(weekNowPercentOfShares)}</Typography>
               <Divider sx={{ borderColor: 'rgba(148,163,184,0.12)', my: 1 }} />
-              <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
+              <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                 {translate('Genomsnittlig daglig takt', 'Average daily pace')}
               </Typography>
               <Typography sx={{ fontWeight: 700 }}>
@@ -120,7 +120,7 @@ export default function BuybackWeeklySummary({
                     gap: 0.3,
                   }}
                 >
-                  <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
+                  <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                     {translate('Prognos för denna rapportvecka', 'Forecast for this report week')}
                   </Typography>
                   <Typography sx={{ fontWeight: 800, color: '#f8fafc' }}>
@@ -133,7 +133,7 @@ export default function BuybackWeeklySummary({
                   </Typography>
                   {weeklyBuybackEstimate && (
                     <Stack spacing={0.15}>
-                      <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
+                      <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                         {weeklyBuybackEstimate.periodStart && weeklyBuybackEstimate.periodEnd
                           ? translate(
                               `${weeklyBuybackEstimate.periodStart.toLocaleDateString('sv-SE')}–${weeklyBuybackEstimate.periodEnd.toLocaleDateString('sv-SE')}`,
@@ -141,13 +141,13 @@ export default function BuybackWeeklySummary({
                             )
                           : '—'}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
+                      <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                         {translate(
                           `Baserat på ${fmtNum(weeklyBuybackEstimate.tradingDays)} prognostiserade handelsdagar.`,
                           `Based on ${fmtNum(weeklyBuybackEstimate.tradingDays)} projected trading days.`
                         )}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
+                      <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                         {translate(
                           `Antaget snittutnyttjande av 25%-taket, baserat på senaste mätta dagar: ${fmtPercent(weeklyBuybackEstimate.utilizationRate * 100)}`,
                           `Assumed average utilization of the 25% cap, based on the latest measured days: ${fmtPercent(weeklyBuybackEstimate.utilizationRate * 100)}`
@@ -165,7 +165,7 @@ export default function BuybackWeeklySummary({
           sx={{
             flex: '1 1 0',
             minWidth: { xs: '100%', lg: 440 },
-            background: 'rgba(15,23,42,0.45)',
+            background: 'var(--inset, #252d39)',
             borderRadius: { xs: '14px', md: '16px' },
             border: '1px solid rgba(148,163,184,0.18)',
             p: { xs: 1.4, md: 2 },
@@ -174,7 +174,7 @@ export default function BuybackWeeklySummary({
           <Typography
             variant="overline"
             sx={{
-              color: 'rgba(148,163,184,0.85)',
+              color: 'var(--sub, #cbd5e1)',
               letterSpacing: 1.2,
               fontWeight: 600,
               display: 'block',
@@ -194,7 +194,7 @@ export default function BuybackWeeklySummary({
               }}
             >
               <CircularProgress size={18} sx={{ color: '#34d399' }} />
-              <Typography variant="body2" sx={{ color: 'rgba(148,163,184,0.75)' }}>
+              <Typography variant="body2" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                 {translate('Hämtar…', 'Fetching…')}
               </Typography>
             </Box>
@@ -203,17 +203,17 @@ export default function BuybackWeeklySummary({
               <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 {translate(`${fmtNum(weekPrev.totalShares)} aktier`, `${fmtNum(weekPrev.totalShares)} shares`)}
               </Typography>
-              <Typography variant="body2" sx={{ color: 'rgba(148,163,184,0.75)' }}>
+              <Typography variant="body2" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                 {weekPrev.periodStart && weekPrev.periodEnd
                   ? `${weekPrev.periodStart.toLocaleDateString('sv-SE')}–${weekPrev.periodEnd.toLocaleDateString('sv-SE')}`
                   : '—'}
               </Typography>
-              <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
+              <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                 {translate('Andel av aktiestocken', 'Share of outstanding stock')}
               </Typography>
               <Typography sx={{ fontWeight: 700 }}>{fmtPercent(weekPrevPercentOfShares)}</Typography>
               <Divider sx={{ borderColor: 'rgba(148,163,184,0.12)', my: 1 }} />
-              <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.85)' }}>
+              <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
                 {translate('Snittpris i programmet', 'Average program price')}
               </Typography>
               <Typography sx={{ fontWeight: 700 }}>{fmtNum(Math.round(stats.averagePrice))} SEK</Typography>

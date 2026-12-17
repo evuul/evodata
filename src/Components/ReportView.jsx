@@ -103,7 +103,7 @@ export default function ReportView({ financialReports }) {
   return (
     <Box
       sx={{
-        background: "linear-gradient(135deg, #0f172a, #111c2f)",
+        background: "var(--panel, #202938)",
         borderRadius: "20px",
         border: "1px solid rgba(148,163,184,0.18)",
         boxShadow: "0 20px 45px rgba(15,23,42,0.45)",
@@ -113,7 +113,7 @@ export default function ReportView({ financialReports }) {
     >
       <Stack spacing={{ xs: 2, md: 3 }} alignItems="center" textAlign="center">
         <Box>
-          <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.7)", letterSpacing: 1.2 }}>
+          <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.2 }}>
             {translate("Rapportkommentar", "Report commentary")}
           </Typography>
         </Box>
@@ -138,7 +138,7 @@ export default function ReportView({ financialReports }) {
 
             <Box
               sx={{
-                background: "rgba(15,23,42,0.55)",
+                background: "var(--inset, #252d39)",
                 borderRadius: "20px",
                 border: "1px solid rgba(148,163,184,0.2)",
                 p: { xs: 2, md: 3 },
@@ -152,7 +152,7 @@ export default function ReportView({ financialReports }) {
                   alignItems="center"
                   justifyContent="space-between"
                 >
-                  <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.7)", letterSpacing: 1.1 }}>
+                  <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.1 }}>
                     {translate("Kommentar", "Commentary")}
                   </Typography>
                   {commentaryDate ? (
@@ -214,14 +214,14 @@ export default function ReportView({ financialReports }) {
                   p: { xs: 2, md: 2.5 },
                   borderRadius: "16px",
                   border: "1px dashed rgba(148,163,184,0.25)",
-                  background: "rgba(15,23,42,0.35)",
+                  background: "var(--inset, #252d39)",
                   textAlign: "left",
                 }}
               >
                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                   {supportMessage.title}
                 </Typography>
-                <Typography sx={{ color: "rgba(226,232,240,0.8)", mt: 0.6, lineHeight: 1.6 }}>
+                <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 0.6, lineHeight: 1.6 }}>
                   {supportMessage.body}
                 </Typography>
                 <Box sx={{ mt: 1 }}>

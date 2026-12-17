@@ -25,7 +25,7 @@ const CONTROL_CONFIG = [
 const panelSx = {
   borderRadius: '18px',
   border: '1px solid rgba(167,139,250,0.28)',
-  background: 'linear-gradient(145deg, rgba(88,28,135,0.14), rgba(15,23,42,0.7))',
+  background: 'var(--inset, #252d39)',
 };
 
 function AssumptionControl({ config, assumptions, limits, onChange, translate }) {
@@ -41,7 +41,7 @@ function AssumptionControl({ config, assumptions, limits, onChange, translate })
   return (
     <Box sx={{ width: '100%', minWidth: 0 }}>
       <Stack direction="row" justifyContent="space-between" alignItems="baseline" spacing={1}>
-        <Typography variant="caption" sx={{ color: 'rgba(203,213,225,0.78)' }}>{label}</Typography>
+        <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>{label}</Typography>
         <Typography variant="body2" sx={{ color: '#ddd6fe', fontWeight: 800 }}>{config.format(value)}</Typography>
       </Stack>
       <Slider
@@ -86,7 +86,7 @@ export default function ValuationScenarioWorkshop({ assumptions, limits, forecas
             <Typography variant="subtitle1" sx={{ color: '#f8fafc', fontWeight: 800 }}>{translate('Scenarioverkstad', 'Scenario workshop')}</Typography>
             <Chip size="small" label={translate('Sparas automatiskt', 'Auto-saved')} sx={{ color: '#ddd6fe', bgcolor: 'rgba(139,92,246,0.15)' }} />
           </Stack>
-          <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.72)', display: 'block', mt: 0.35 }}>
+          <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)', display: 'block', mt: 0.35 }}>
             {translate('Tillväxten tonas mot terminal tillväxt under fem år. Marginalen påverkar både vinst och kassaflöde.', 'Growth fades toward the terminal rate over five years. Margin affects both earnings and cash flow.')}
           </Typography>
         </Box>
@@ -105,10 +105,10 @@ export default function ValuationScenarioWorkshop({ assumptions, limits, forecas
         <Typography variant="subtitle2" sx={{ color: '#e2e8f0', fontWeight: 750 }}>{translate('Beräknat femårsutfall', 'Calculated five-year outcome')}</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(5, minmax(0, 1fr))' }, gap: 1, mt: 1 }}>
           {forecast.map((item) => (
-            <Box key={item.year} sx={{ p: 1.25, borderRadius: '13px', bgcolor: 'rgba(15,23,42,0.62)', border: '1px solid rgba(148,163,184,0.14)', minWidth: 0 }}>
+            <Box key={item.year} sx={{ p: 1.25, borderRadius: '13px', bgcolor: 'var(--inset, #252d39)', border: '1px solid rgba(148,163,184,0.14)', minWidth: 0 }}>
               <Typography variant="caption" sx={{ color: '#c4b5fd', fontWeight: 800 }}>{translate(`År ${item.year}`, `Year ${item.year}`)}</Typography>
               <Typography sx={{ color: '#f8fafc', fontWeight: 800, mt: 0.35 }}>{number1.format(item.revenueMEUR)} MEUR</Typography>
-              <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.74)', display: 'block' }}>EPS {currency2.format(item.epsSEK)} · {number1.format(item.growth * 100)}%</Typography>
+              <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)', display: 'block' }}>EPS {currency2.format(item.epsSEK)} · {number1.format(item.growth * 100)}%</Typography>
               <Typography variant="caption" sx={{ color: '#cbd5e1', display: 'block' }}>FCFE {currency2.format(item.equityCashFlowPerShareSEK)} / {translate('aktie', 'share')}</Typography>
               <Box sx={{ height: 4, borderRadius: 999, bgcolor: 'rgba(51,65,85,0.7)', mt: 0.9, overflow: 'hidden' }}>
                 <Box sx={{ width: `${Math.max(8, (item.revenueMEUR / maxRevenue) * 100)}%`, height: '100%', bgcolor: '#a78bfa', borderRadius: 999 }} />

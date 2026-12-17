@@ -6,7 +6,7 @@ import { useTranslate } from "@/context/LocaleContext";
 import { calculateBuybackPctOfFreeFloat, FREE_FLOAT_SOURCE_URL } from "@/lib/buybackFreeFloat";
 
 const COLORS = {
-  surface: "rgba(15,23,42,0.62)",
+  surface: "var(--inset, #252d39)",
   border: "rgba(148,163,184,0.18)",
   primary: "#f8fafc",
   secondary: "rgba(203,213,225,0.78)",
@@ -75,7 +75,7 @@ export default function FreeFloatView({
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(4, minmax(0, 1fr))" }, gap: 1.4 }}>
         {cards.map(([label, value, caption]) => (
-          <Box key={label} sx={{ background: "linear-gradient(135deg, rgba(56,189,248,0.16), rgba(15,23,42,0.58))", borderRadius: "14px", border: "1px solid rgba(56,189,248,0.25)", px: 1.8, py: 1.6 }}>
+          <Box key={label} sx={{ background: "var(--inset, #252d39)", borderRadius: "14px", border: "1px solid rgba(56,189,248,0.25)", px: 1.8, py: 1.6 }}>
             <Typography variant="subtitle2" sx={{ color: COLORS.secondary }}>{label}</Typography>
             <Typography variant="h6" sx={{ color: COLORS.primary, fontWeight: 800, mt: 0.35 }}>{value}</Typography>
             <Typography variant="caption" sx={{ color: COLORS.secondary }}>{caption}</Typography>
@@ -128,7 +128,7 @@ export default function FreeFloatView({
         </Table>
       </TableContainer>
 
-      <Typography variant="caption" sx={{ color: "rgba(203,213,225,0.62)" }}>
+      <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
         {translate("Ägarlistan är daterad och kan innehålla olika innehavsdatum per ägare. Källa: ", "The ownership list is dated and may contain different holding dates per owner. Source: ")}
         <a href={FREE_FLOAT_SOURCE_URL} target="_blank" rel="noreferrer" style={{ color: "#7dd3fc" }}>{translate("Evolution", "Evolution")}</a>
       </Typography>

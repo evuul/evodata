@@ -73,7 +73,7 @@ const WARNING_LABELS = {
 const panelSx = {
   borderRadius: '18px',
   border: '1px solid rgba(148,163,184,0.18)',
-  background: 'rgba(15,23,42,0.58)',
+  background: 'var(--inset, #252d39)',
 };
 
 const toPriceNumber = (value) => {
@@ -102,9 +102,9 @@ const formatSek2 = (value) => Number.isFinite(value) ? currency2.format(value) :
 function MetricCard({ label, value, helper, color = '#e2e8f0', sx = {}, testId }) {
   return (
     <Box sx={{ ...panelSx, p: 2, height: '100%', ...sx }}>
-      <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.82)' }}>{label}</Typography>
+      <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>{label}</Typography>
       <Typography data-testid={testId} variant="h6" sx={{ color, fontWeight: 800, mt: 0.35 }}>{value}</Typography>
-      {helper && <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.68)', display: 'block', mt: 0.45 }}>{helper}</Typography>}
+      {helper && <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)', display: 'block', mt: 0.45 }}>{helper}</Typography>}
     </Box>
   );
 }
@@ -126,7 +126,7 @@ function ScenarioCard({ scenario, selected, onSelect, translate }) {
         textAlign: 'left',
         cursor: 'pointer',
         color: 'inherit',
-        background: selected ? `linear-gradient(145deg, ${style.color}22, rgba(15,23,42,0.82))` : 'rgba(15,23,42,0.64)',
+        background: selected ? "var(--soft)" : 'var(--inset, #252d39)',
         border: selected ? `1px solid ${style.color}66` : '1px solid rgba(148,163,184,0.18)',
         transition: 'border-color 160ms ease, transform 160ms ease',
         '&:hover': { borderColor: `${style.color}88`, transform: 'translateY(-1px)' },
@@ -141,7 +141,7 @@ function ScenarioCard({ scenario, selected, onSelect, translate }) {
       </Stack>
       <Typography variant="h5" sx={{ color: '#f8fafc', fontWeight: 850, mt: 1.1 }}>{formatSek0(scenario.impliedPriceSEK)}</Typography>
       <Typography variant="body2" sx={{ color: scenario.upsidePct >= 0 ? '#86efac' : '#fca5a5', fontWeight: 700, mt: 0.2 }}>{formatPercent(scenario.upsidePct)} {translate('mot kurs', 'vs price')}</Typography>
-      <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.72)', display: 'block', mt: 0.6 }}>{number2.format(scenario.pe)}x P/E · {number1.format(scenario.discountRate * 100)}% {translate('avkastningskrav', 'cost of equity')}</Typography>
+      <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)', display: 'block', mt: 0.6 }}>{number2.format(scenario.pe)}x P/E · {number1.format(scenario.discountRate * 100)}% {translate('avkastningskrav', 'cost of equity')}</Typography>
     </Box>
   );
 }
@@ -157,7 +157,7 @@ function VerifiedBuybacksPanel({ buyback, translate }) {
           <Typography variant="subtitle1" sx={{ color: '#f8fafc', fontWeight: 750 }}>
             {translate('Verifierade återköp', 'Verified buybacks')}
           </Typography>
-          <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.7)' }}>
+          <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
             {translate(
               `Hela programmet sedan ${executionStartDate}`,
               `Full program since ${executionStartDate}`
@@ -221,7 +221,7 @@ function VerifiedBuybacksPanel({ buyback, translate }) {
           }}
         >
           <Box>
-            <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.75)' }}>
+            <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
               {translate('Aktier', 'Shares')}
             </Typography>
             <Typography sx={{ color: '#e2e8f0', fontWeight: 750 }}>
@@ -229,7 +229,7 @@ function VerifiedBuybacksPanel({ buyback, translate }) {
             </Typography>
           </Box>
           <Box>
-            <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.75)' }}>
+            <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
               {translate('Kassa', 'Cash')}
             </Typography>
             <Typography sx={{ color: '#e2e8f0', fontWeight: 750 }}>
@@ -237,7 +237,7 @@ function VerifiedBuybacksPanel({ buyback, translate }) {
             </Typography>
           </Box>
           <Box>
-            <Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.75)' }}>
+            <Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>
               {translate('Minskning sedan aktiesnapshot', 'Reduction since share snapshot')}
             </Typography>
             <Typography sx={{ color: '#86efac', fontWeight: 750 }}>
@@ -249,7 +249,7 @@ function VerifiedBuybacksPanel({ buyback, translate }) {
 
       <Typography
         variant="caption"
-        sx={{ color: 'rgba(148,163,184,0.7)', display: 'block', mt: 1 }}
+        sx={{ color: 'var(--sub, #cbd5e1)', display: 'block', mt: 1 }}
       >
         {translate(
           'Bolagets kassaflöde och vinst delas med aktuellt aktieantal. Kända återköp efter kassans rapportdatum dras från kassan. Outnyttjat mandat räknas inte in.',
@@ -347,15 +347,15 @@ export default function LiveAiFairValue({ reports = [], buybackData = [], shares
   const scenarioOptions = fairValue.scenarios.map((scenario) => ({ ...scenario, style: SCENARIO_STYLE[scenario.id] ?? SCENARIO_STYLE.fair }));
 
   return (
-    <Box sx={{ width: '100%', background: 'linear-gradient(140deg, rgba(15,23,42,0.96), rgba(12,20,35,0.94))', borderRadius: '24px', border: '1px solid rgba(148,163,184,0.18)', boxShadow: '0 28px 60px rgba(2,6,23,0.48)', px: { xs: 2, sm: 3, md: 3.6 }, py: { xs: 2.5, sm: 3.2 } }}>
+    <Box sx={{ width: '100%', background: 'var(--panel, #202938)', borderRadius: '24px', border: '1px solid rgba(148,163,184,0.18)', boxShadow: '0 28px 60px rgba(2,6,23,0.48)', px: { xs: 2, sm: 3, md: 3.6 }, py: { xs: 2.5, sm: 3.2 } }}>
       <Stack spacing={{ xs: 2.2, sm: 2.8 }} sx={{ width: '100%', maxWidth: 1160, alignSelf: 'center', marginInline: 'auto' }}>
         <Stack spacing={1.1} alignItems="center" textAlign="center">
           <Stack direction="row" spacing={1} alignItems="center" justifyContent="center" flexWrap="wrap">
             <Typography variant={isMobile ? 'h5' : 'h4'} sx={{ color: '#f8fafc', fontWeight: 800 }}>{translate('Fair value-modell', 'Fair value model')}</Typography>
             <Chip size="small" icon={<InsightsIcon sx={{ color: '#bae6fd !important' }} />} label={translate('Modell v3 · FCFE', 'Model v3 · FCFE')} sx={{ color: '#bae6fd', bgcolor: 'rgba(56,189,248,0.12)', border: '1px solid rgba(56,189,248,0.3)' }} />
-            {fairValue.latestLabel && <Chip size="small" label={translate(`Rapport ${fairValue.latestLabel}`, `Report ${fairValue.latestLabel}`)} sx={{ color: '#cbd5e1', bgcolor: 'rgba(148,163,184,0.1)' }} />}
+            {fairValue.latestLabel && <Chip size="small" label={translate(`Rapport ${fairValue.latestLabel}`, `Report ${fairValue.latestLabel}`)} sx={{ color: '#cbd5e1', bgcolor: "var(--edge, #444)" }} />}
           </Stack>
-          <Typography variant="body2" sx={{ color: 'rgba(203,213,225,0.72)', maxWidth: 680 }}>
+          <Typography variant="body2" sx={{ color: 'var(--sub, #cbd5e1)', maxWidth: 680 }}>
             {translate('Bolagsbaserade kassaflöden och vinster värderas per aktuell utestående aktie. Avkastningskravet avser eget kapital i EUR.', 'Company-level cash flows and earnings are valued per current outstanding share. The discount rate is the required EUR equity return.')}
           </Typography>
           <Stack direction="row" spacing={0.8} flexWrap="wrap" justifyContent="center">
@@ -370,7 +370,7 @@ export default function LiveAiFairValue({ reports = [], buybackData = [], shares
         ) : (
           <>
             <ToggleButtonGroup value={scenarioId} exclusive onChange={handleScenarioChange} size="small" sx={{ alignSelf: 'center', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1, '& .MuiToggleButtonGroup-grouped': { border: '1px solid rgba(148,163,184,0.24) !important' } }}>
-              {scenarioOptions.map((scenario) => <ToggleButton key={scenario.id} value={scenario.id} sx={{ borderRadius: '999px !important', color: 'rgba(203,213,225,0.78)', bgcolor: 'rgba(15,23,42,0.5)', textTransform: 'none', px: { xs: 1.8, sm: 3 }, '&.Mui-selected': { color: scenario.style.color, bgcolor: `${scenario.style.color}1f`, borderColor: `${scenario.style.color}66 !important` } }}>{translate(scenario.style.sv, scenario.style.en)}</ToggleButton>)}
+              {scenarioOptions.map((scenario) => <ToggleButton key={scenario.id} value={scenario.id} sx={{ borderRadius: '999px !important', color: 'var(--sub, #cbd5e1)', bgcolor: 'var(--inset, #252d39)', textTransform: 'none', px: { xs: 1.8, sm: 3 }, '&.Mui-selected': { color: scenario.style.color, bgcolor: `${scenario.style.color}1f`, borderColor: `${scenario.style.color}66 !important` } }}>{translate(scenario.style.sv, scenario.style.en)}</ToggleButton>)}
             </ToggleButtonGroup>
 
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 2, width: '100%', maxWidth: 940, alignSelf: 'center', marginInline: 'auto' }}>
@@ -378,7 +378,7 @@ export default function LiveAiFairValue({ reports = [], buybackData = [], shares
                 <MetricCard label={translate('Aktuell kurs', 'Current price')} value={formatSek2(currentPriceSEK)} helper={translate(`Uppdaterad ${formatTime(priceUpdated) ?? '–'}`, `Updated ${formatTime(priceUpdated) ?? '–'}`)} />
               </Box>
               <Box>
-                <Box sx={{ ...panelSx, p: 2.2, height: '100%', textAlign: 'center', background: `linear-gradient(145deg, ${activeStyle.color}20, rgba(15,23,42,0.78))`, borderColor: `${activeStyle.color}55` }}>
+                <Box sx={{ ...panelSx, p: 2.2, height: '100%', textAlign: 'center', background: "var(--soft)", borderColor: `${activeStyle.color}55` }}>
                   <Stack direction="row" spacing={0.7} justifyContent="center" alignItems="center"><activeStyle.Icon sx={{ color: activeStyle.color }} /><Typography variant="subtitle2" sx={{ color: activeStyle.color, fontWeight: 750 }}>{translate(activeStyle.sv, activeStyle.en)} · Fair value</Typography></Stack>
                   <Typography variant="h3" sx={{ color: '#f8fafc', fontWeight: 850, mt: 0.55 }}>{formatSek0(activeScenario?.impliedPriceSEK)}</Typography>
                   <Typography sx={{ color: activeScenario?.upsidePct >= 0 ? '#86efac' : '#fca5a5', fontWeight: 750 }}>{formatPercent(activeScenario?.upsidePct)} {translate('mot kurs', 'vs price')}</Typography>
@@ -406,9 +406,9 @@ export default function LiveAiFairValue({ reports = [], buybackData = [], shares
               {scenarioOptions.map((scenario) => <ScenarioCard key={scenario.id} scenario={scenario} selected={scenario.id === scenarioId} onSelect={setScenarioId} translate={translate} />)}
             </Box>
 
-            <Box sx={{ ...panelSx, p: { xs: 1.7, sm: 2.2 }, width: '100%', maxWidth: 940, alignSelf: 'center', marginInline: 'auto', background: 'rgba(15,23,42,0.42)' }}>
+            <Box sx={{ ...panelSx, p: { xs: 1.7, sm: 2.2 }, width: '100%', maxWidth: 940, alignSelf: 'center', marginInline: 'auto', background: 'var(--inset, #252d39)' }}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }}>
-                <Box><Typography variant="subtitle1" sx={{ color: '#f8fafc', fontWeight: 750 }}>{translate('Värderingsbrygga', 'Valuation bridge')}</Typography><Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.72)' }}>{translate('Två metoder, ett tydligt sammanvägt värde', 'Two methods, one transparent blended value')}</Typography></Box>
+                <Box><Typography variant="subtitle1" sx={{ color: '#f8fafc', fontWeight: 750 }}>{translate('Värderingsbrygga', 'Valuation bridge')}</Typography><Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>{translate('Två metoder, ett tydligt sammanvägt värde', 'Two methods, one transparent blended value')}</Typography></Box>
                 <Typography variant="h6" sx={{ color: activeStyle.color, fontWeight: 800 }}>{selectedValueLabel}</Typography>
               </Stack>
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' }, gap: 1.5, mt: 0.2, maxWidth: 760, mx: 'auto' }}>
@@ -420,7 +420,7 @@ export default function LiveAiFairValue({ reports = [], buybackData = [], shares
 
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 1.5, width: '100%', maxWidth: 940, alignSelf: 'center', marginInline: 'auto' }}>
               <VerifiedBuybacksPanel buyback={buyback} translate={translate} />
-              <Box sx={{ ...panelSx, p: { xs: 1.7, sm: 2.2 }, minWidth: 0 }}><Typography variant="subtitle1" sx={{ color: '#f8fafc', fontWeight: 750 }}>{translate('DCF-känslighet', 'DCF sensitivity')}</Typography><Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.7)' }}>{translate('Avkastningskrav rader · terminal tillväxt kolumner', 'Cost of equity rows · terminal growth columns')}</Typography><Box sx={{ display: 'grid', gridTemplateColumns: '54px repeat(3, 1fr)', gap: 0.5, mt: 1.2 }}><Box />{activeScenario.sensitivity.terminalGrowthRates.map((rate) => <Typography key={rate} variant="caption" sx={{ textAlign: 'center', color: '#94a3b8' }}>{number1.format(rate * 100)}%</Typography>)}{activeScenario.sensitivity.discountRates.flatMap((rate, rowIndex) => [<Typography key={`r-${rate}`} variant="caption" sx={{ color: '#94a3b8', alignSelf: 'center' }}>{number1.format(rate * 100)}%</Typography>, ...activeScenario.sensitivity.values[rowIndex].map((value, columnIndex) => <Box key={`${rate}-${columnIndex}`} sx={{ py: 0.7, textAlign: 'center', borderRadius: '8px', bgcolor: rowIndex === 1 && columnIndex === 1 ? 'rgba(34,197,94,0.16)' : 'rgba(30,41,59,0.7)' }}><Typography variant="caption" sx={{ color: '#e2e8f0', fontWeight: 700 }}>{formatSek0(value)}</Typography></Box>),])}</Box></Box>
+              <Box sx={{ ...panelSx, p: { xs: 1.7, sm: 2.2 }, minWidth: 0 }}><Typography variant="subtitle1" sx={{ color: '#f8fafc', fontWeight: 750 }}>{translate('DCF-känslighet', 'DCF sensitivity')}</Typography><Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>{translate('Avkastningskrav rader · terminal tillväxt kolumner', 'Cost of equity rows · terminal growth columns')}</Typography><Box sx={{ display: 'grid', gridTemplateColumns: '54px repeat(3, 1fr)', gap: 0.5, mt: 1.2 }}><Box />{activeScenario.sensitivity.terminalGrowthRates.map((rate) => <Typography key={rate} variant="caption" sx={{ textAlign: 'center', color: '#94a3b8' }}>{number1.format(rate * 100)}%</Typography>)}{activeScenario.sensitivity.discountRates.flatMap((rate, rowIndex) => [<Typography key={`r-${rate}`} variant="caption" sx={{ color: '#94a3b8', alignSelf: 'center' }}>{number1.format(rate * 100)}%</Typography>, ...activeScenario.sensitivity.values[rowIndex].map((value, columnIndex) => <Box key={`${rate}-${columnIndex}`} sx={{ py: 0.7, textAlign: 'center', borderRadius: '8px', bgcolor: rowIndex === 1 && columnIndex === 1 ? 'rgba(34,197,94,0.16)' : 'var(--inset, #252d39)' }}><Typography variant="caption" sx={{ color: '#e2e8f0', fontWeight: 700 }}>{formatSek0(value)}</Typography></Box>),])}</Box></Box>
             </Box>
 
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 1.2, width: '100%', maxWidth: 940, alignSelf: 'center', marginInline: 'auto' }}><MetricCard label="TTM EPS" value={formatSek2(fairValue.annualEpsTTMSEK)} /><MetricCard label={translate('Normaliserad EPS', 'Normalized EPS')} value={formatSek2(fairValue.annualEpsNormSEK)} helper={translate('Justerad TTM-vinst / dagens aktier', 'Adjusted TTM earnings / current shares')} /><MetricCard label={translate('FCFE/aktie', 'FCFE/share')} value={formatSek2(fairValue.ownerEarningsPerShareSEK)} helper={translate('TTM efter capex, leasing och justeringar', 'TTM after capex, leases and adjustments')} /><MetricCard label={translate('Bas: omsättning', 'Base: revenue')} value={formatPercent(fairValue.revenueGrowth * 100)} helper="65% TTM · 35% senaste kvartal" /></Box>
@@ -432,10 +432,10 @@ export default function LiveAiFairValue({ reports = [], buybackData = [], shares
 
         <Divider sx={{ borderColor: 'rgba(148,163,184,0.16)' }} />
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={1} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }}>
-          <Stack direction="row" spacing={0.7} alignItems="flex-start"><InfoOutlinedIcon sx={{ color: '#93c5fd', fontSize: 18, mt: 0.1 }} /><Typography variant="caption" sx={{ color: 'rgba(148,163,184,0.72)' }}>{translate('FCFE diskonteras med aktieägarnas avkastningskrav i EUR. Både DCF och P/E inkluderar samma tillgängliga överskottskassa. Viktningen är fortsatt 55/45 och är inte historiskt kalibrerad.', 'FCFE is discounted at the required EUR equity return. DCF and P/E both include the same available excess cash. The 55/45 weighting is unchanged and has not been historically calibrated.')}</Typography></Stack>
+          <Stack direction="row" spacing={0.7} alignItems="flex-start"><InfoOutlinedIcon sx={{ color: '#93c5fd', fontSize: 18, mt: 0.1 }} /><Typography variant="caption" sx={{ color: 'var(--sub, #cbd5e1)' }}>{translate('FCFE diskonteras med aktieägarnas avkastningskrav i EUR. Både DCF och P/E inkluderar samma tillgängliga överskottskassa. Viktningen är fortsatt 55/45 och är inte historiskt kalibrerad.', 'FCFE is discounted at the required EUR equity return. DCF and P/E both include the same available excess cash. The 55/45 weighting is unchanged and has not been historically calibrated.')}</Typography></Stack>
           <Typography variant="caption" sx={{ color: 'rgba(100,116,139,0.8)', whiteSpace: { md: 'nowrap' } }}>{translate(`Kurs ${priceError ? 'fel' : 'OK'} · FX ${fxError ? 'fel' : 'OK'} · återköp ${buybackMeta?.updatedAt ? formatTime(buybackMeta.updatedAt) : 'fallback'} · FX ${formatTime(fxUpdated) ?? '–'}`, `Price ${priceError ? 'error' : 'OK'} · FX ${fxError ? 'error' : 'OK'} · buybacks ${buybackMeta?.updatedAt ? formatTime(buybackMeta.updatedAt) : 'fallback'} · FX ${formatTime(fxUpdated) ?? '–'}`)}</Typography>
         </Stack>
-        {(fxLoading || priceLoading) && <LinearProgress sx={{ height: 4, borderRadius: 999, bgcolor: 'rgba(30,41,59,0.7)', '& .MuiLinearProgress-bar': { bgcolor: '#38bdf8', borderRadius: 999 } }} />}
+        {(fxLoading || priceLoading) && <LinearProgress sx={{ height: 4, borderRadius: 999, bgcolor: 'var(--inset, #252d39)', '& .MuiLinearProgress-bar': { bgcolor: '#38bdf8', borderRadius: 999 } }} />}
       </Stack>
     </Box>
   );

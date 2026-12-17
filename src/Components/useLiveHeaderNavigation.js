@@ -1,31 +1,10 @@
 "use client";
 
-// Panel selection, URL sync and mobile overview card navigation.
+// Keep dashboard navigation in sync with links and browser history.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-const LIVE_HEADER_OVERVIEW_CARDS = 4;
-const PANEL_VALUE_LIST = [
-  "live",
-  "extended",
-  "releases",
-  "financial",
-  "calendar",
-  "gameshow",
-  "fairvalue",
-  "report",
-  "money",
-  "buybacks",
-  "short",
-  "faq",
-];
-
-export function useLiveHeaderNavigation({ isMobileMenu, translate }) {
-  const [activePanel, setActivePanel] = useState("live");
-  const [mobileCardIndex, setMobileCardIndex] = useState(0);
-  const mobileCardsRef = useRef(null);
-
-  const panelValues = useMemo(() => new Set(PANEL_VALUE_LIST), []);
+export function useLiveHeaderNavigation({ translate }) {
   const panelGroups = useMemo(
     () => [
       {
@@ -67,82 +46,37 @@ export function useLiveHeaderNavigation({ isMobileMenu, translate }) {
         options: [{ value: "faq", label: translate("Metodik & FAQ", "Methodology & FAQ") }],
       },
     ],
-    [translate]
+    [translate],
   );
-  const panelOptions = useMemo(
-    () => panelGroups.flatMap((group) => group.options),
-    [panelGroups]
-  );
+  const panelOptions = useMemo(() => panelGroups.flatMap((group) => group.options), [panelGroups]);
 
-  const scrollToCard = useCallback((index) => {
-    const el = mobileCardsRef.current;
-    if (!el) return;
-    const width = el.clientWidth;
-    if (!width) return;
-    el.scrollTo({ left: index * width, behavior: "smooth" });
-  }, []);
+  const valid = useCallback((value) => panelOptions.some((option) => option.value === value), [panelOptions]);
+  const readPanel = useCallback(() => {
+    const value = new URLSearchParams(window.location.search).get("panel");
+    return valid(value) ? value : "overview";
+  }, [valid]);
+  const [activePanel, setActivePanel] = useState(readPanel);
 
   useEffect(() => {
-    if (!isMobileMenu) return () => {};
-    const el = mobileCardsRef.current;
-    if (!el) return () => {};
+    const restore = () => setActivePanel(readPanel());
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [readPanel]);
 
-    let rafId = 0;
-    const updateIndex = () => {
-      const width = el.clientWidth;
-      if (!width) return;
-      const nextIndex = Math.max(0, Math.min(LIVE_HEADER_OVERVIEW_CARDS - 1, Math.round(el.scrollLeft / width)));
-      setMobileCardIndex(nextIndex);
-    };
+  const handlePanelChange = useCallback(
+    (_, value) => {
+      if (value !== "overview" && !valid(value)) return;
+      if (activePanel !== value) {
+        const url = new URL(window.location.href);
+        if (value === "overview") url.searchParams.delete("panel");
+        else url.searchParams.set("panel", value);
+        window.history.pushState(null, "", url);
+        setActivePanel(value);
+      }
+      window.scrollTo(0, 0);
+    },
+    [activePanel, valid],
+  );
 
-    const onScroll = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(updateIndex);
-    };
-
-    updateIndex();
-    el.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", updateIndex);
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      el.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", updateIndex);
-    };
-  }, [isMobileMenu]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const panelParam = params.get("panel");
-    if (panelParam && panelValues.has(panelParam)) {
-      setActivePanel(panelParam);
-    }
-  }, [panelValues]);
-
-  const handlePanelChange = useCallback((_, value) => {
-    if (!value) return;
-    setActivePanel(value);
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    if (value === "live") {
-      url.searchParams.delete("panel");
-    } else {
-      url.searchParams.set("panel", value);
-    }
-    window.history.replaceState(null, "", url.toString());
-  }, []);
-
-  return {
-    activePanel,
-    setActivePanel,
-    panelValues,
-    panelGroups,
-    panelOptions,
-    handlePanelChange,
-    isLiveMoneyPanel: activePanel === "money",
-    isLivePanel: activePanel === "live",
-    mobileCardsRef,
-    mobileCardIndex,
-    scrollToCard,
-  };
+  return { activePanel, panelGroups, panelOptions, handlePanelChange };
 }

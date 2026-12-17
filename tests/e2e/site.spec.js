@@ -2,19 +2,28 @@
 
 import { test, expect } from "@playwright/test";
 
-const testUser = { email: "browser-test@example.com", firstName: "Test", lastName: "User", isSubscriber: false, isAdmin: false, profile: { shares: 0, avgCost: 0 } };
+const testUser = {
+  email: "browser-test@example.com",
+  firstName: "Test",
+  lastName: "User",
+  isSubscriber: false,
+  isAdmin: false,
+  profile: { shares: 0, avgCost: 0 },
+};
 
 async function mockApis(page, { signedIn = false } = {}) {
   let authenticated = signedIn;
   await page.route("**/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path.startsWith("/api/calendar/")) return route.continue();
-    if (path === "/api/auth/session") return route.fulfill({ json: { authenticated, user: authenticated ? testUser : null } });
+    if (path === "/api/auth/session")
+      return route.fulfill({ json: { authenticated, user: authenticated ? testUser : null } });
     if (path === "/api/auth/login" || path === "/api/auth/register") {
       authenticated = true;
       return route.fulfill({ json: { user: testUser } });
     }
-    if (path === "/api/extended-lobby") return route.fulfill({ status: 503, json: { error: "Test service unavailable" } });
+    if (path === "/api/extended-lobby")
+      return route.fulfill({ status: 503, json: { error: "Test service unavailable" } });
     return route.fulfill({ json: { items: [], data: [], games: [], current: [], latest: [], totalPercent: 0 } });
   });
 }
@@ -48,8 +57,12 @@ test("language selection tolerates blocked local storage and works from the keyb
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
-    Storage.prototype.getItem = () => { throw new DOMException("Storage blocked", "SecurityError"); };
-    Storage.prototype.setItem = () => { throw new DOMException("Storage blocked", "SecurityError"); };
+    Storage.prototype.getItem = () => {
+      throw new DOMException("Storage blocked", "SecurityError");
+    };
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage blocked", "SecurityError");
+    };
   });
   // Wait for hydration before sending a keyboard event to a server-rendered control.
   await Promise.all([
@@ -85,7 +98,9 @@ test("language updates document semantics and survives reload", async ({ page })
 
 test("public information stays available without a session request", async ({ page }) => {
   const sessionRequests = [];
-  page.on("request", (request) => { if (request.url().includes("/api/auth/session")) sessionRequests.push(request.url()); });
+  page.on("request", (request) => {
+    if (request.url().includes("/api/auth/session")) sessionRequests.push(request.url());
+  });
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Integritet och dina uppgifter");
   await page.getByRole("link", { name: "Metodik & FAQ", exact: true }).click();
@@ -96,7 +111,9 @@ test("public information stays available without a session request", async ({ pa
 test("calendar downloads preserve confirmed dates and reject unknown entries", async ({ page, request }) => {
   await page.goto("/calendar");
   await expect(page.getByText("Bokslutskommuniké 2026", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Lägg till i kalender: Bokslutskommuniké 2026", exact: true })).toHaveAttribute("href", "/api/calendar/year-end-report-2026?locale=sv");
+  await expect(
+    page.getByRole("link", { name: "Lägg till i kalender: Bokslutskommuniké 2026", exact: true }),
+  ).toHaveAttribute("href", "/api/calendar/year-end-report-2026?locale=sv");
   const response = await request.get("/api/calendar/year-end-report-2026?locale=en");
   expect(response.headers()["content-type"]).toContain("text/calendar");
   expect(await response.text()).toContain("DTSTART;VALUE=DATE:20270204");
@@ -105,7 +122,9 @@ test("calendar downloads preserve confirmed dates and reject unknown entries", a
 
 test("registration validates passwords before creating an account", async ({ page }) => {
   let submissions = 0;
-  page.on("request", (request) => { if (request.url().endsWith("/api/auth/register")) submissions += 1; });
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/auth/register")) submissions += 1;
+  });
   await page.goto("/register");
   await page.getByRole("textbox", { name: "Förnamn" }).fill("Test");
   await page.getByRole("textbox", { name: "Efternamn" }).fill("User");
@@ -125,7 +144,9 @@ test("login explains server errors and allows retry", async ({ page }) => {
   let attempts = 0;
   await page.route("**/api/auth/login", (route) => {
     attempts += 1;
-    return route.fulfill(attempts === 1 ? { status: 503, json: { error: "Unavailable" } } : { json: { user: testUser } });
+    return route.fulfill(
+      attempts === 1 ? { status: 503, json: { error: "Unavailable" } } : { json: { user: testUser } },
+    );
   });
   await page.goto("/login?next=%2F%3Fpanel%3Dcalendar");
   await page.getByRole("textbox", { name: "E-post" }).fill(testUser.email);
@@ -142,17 +163,24 @@ test("authenticated favourites persist and panel switching works on mobile and d
   await page.goto("/?panel=calendar");
   const favorite = page.getByRole("button", { name: "Spara Kalender som favorit", exact: true });
   await favorite.click();
-  await expect(page.getByRole("button", { name: "Ta bort Kalender från favorit", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Ta bort Kalender från favorit", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.reload();
-  await expect(page.getByRole("button", { name: "Ta bort Kalender från favorit", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Ta bort Kalender från favorit", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   if (testInfo.project.name === "mobile") {
-    await page.getByRole("combobox", { name: "Välj dashboardvy" }).click();
-    await page.getByRole("option", { name: "Metodik & FAQ", exact: true }).click();
-  } else {
-    await page.getByRole("button", { name: "Metodik & FAQ", exact: true }).click();
+    await page.getByRole("button", { name: "Mer", exact: true }).click();
   }
+  await page.getByRole("button", { name: "Metodik & FAQ", exact: true }).click();
   await expect(page).toHaveURL(/panel=faq/);
-  await page.getByRole("navigation", { name: "Favoritvyer" }).getByRole("button", { name: "Kalender", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Favoritvyer" })
+    .getByRole("button", { name: "Kalender", exact: true })
+    .click();
   await expect(page).toHaveURL(/panel=calendar/);
 });
 
@@ -160,7 +188,9 @@ test("data failures show a useful message without crashing the dashboard", async
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await mockApis(page, { signedIn: true });
-  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: true, user: { ...testUser, isSubscriber: true } } }));
+  await page.route("**/api/auth/session", (route) =>
+    route.fulfill({ json: { authenticated: true, user: { ...testUser, isSubscriber: true } } }),
+  );
   await page.goto("/?panel=extended");
   await expect(page.getByText("Test service unavailable", { exact: true })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Favoritvyer" })).toBeVisible();
@@ -171,7 +201,9 @@ test("financial charts disclose the report source and period", async ({ page }) 
   await mockApis(page, { signedIn: true });
   await page.goto("/?panel=financial");
   await expect(page.getByRole("link", { name: "Källa: Evolutions rapporter", exact: true })).toBeVisible();
-  await expect(page.getByRole("note", { name: "Datakälla och status" }).filter({ hasText: "Rapporterat" }).last()).toContainText(/Q[1-4] 20\d{2}/);
+  await expect(
+    page.getByRole("note", { name: "Datakälla och status" }).filter({ hasText: "Rapporterat" }).last(),
+  ).toContainText(/Q[1-4] 20\d{2}/);
 });
 
 test("buyback navigation switches between mandate and share history", async ({ page }) => {
@@ -191,16 +223,21 @@ test("lobby history switches to the regional tracker", async ({ page }, testInfo
   } else {
     await page.getByText("Asia Tracker", { exact: true }).filter({ visible: true }).first().click();
   }
-  await expect(page.getByText(/^Live just nu:/).filter({ visible: true }).first()).toBeVisible();
+  await expect(
+    page
+      .getByText(/^Live just nu:/)
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
 });
 
 test("admin tabs retain the account filter and render read-only diagnostics", async ({ page }) => {
   await mockApis(page, { signedIn: true });
   const user = { ...testUser, isAdmin: true };
-  await page.route("**/api/auth/session", route => route.fulfill({ json: { authenticated: true, user } }));
-  await page.route("**/api/user/profile", route => route.fulfill({ json: { ...user, ok: true } }));
+  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: true, user } }));
+  await page.route("**/api/user/profile", (route) => route.fulfill({ json: { ...user, ok: true } }));
   await page.goto("/mina-sidor?vy=admin");
-  const tab = name => page.getByRole("button", { name, exact: true }).filter({ visible: true }).last();
+  const tab = (name) => page.getByRole("button", { name, exact: true }).filter({ visible: true }).last();
   await tab("Användare").click();
   const search = page.getByPlaceholder("Sök e-post...");
   await search.fill("example.com");
@@ -220,10 +257,14 @@ test("admin tabs retain the account filter and render read-only diagnostics", as
 test("quarterly votes roll back on failure even when local storage is blocked", async ({ page }) => {
   await mockApis(page, { signedIn: true });
   await page.addInitScript(() => {
-    Object.defineProperty(window, "localStorage", { get() { throw new Error("Storage disabled"); } });
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new Error("Storage disabled");
+      },
+    });
   });
   let attempts = 0;
-  await page.route("**/api/report-votes**", route => {
+  await page.route("**/api/report-votes**", (route) => {
     if (route.request().method() === "GET") return route.fulfill({ json: { up: 3, down: 0 } });
     attempts += 1;
     return route.fulfill({ status: attempts === 1 ? 503 : 200, json: {} });
@@ -236,4 +277,180 @@ test("quarterly votes roll back on failure even when local storage is blocked", 
   await vote.click();
   await expect.poll(() => attempts).toBe(2);
   await expect(page.getByText("👍 4", { exact: true })).toBeVisible();
+});
+
+test("dashboard themes persist, controls fit and history restores the selected panel", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  await page.goto("/");
+  const overview = page.getByRole("heading", { name: "Översikt", exact: true });
+  await expect(overview).toBeVisible();
+  await expect(page.getByText("Börsvärde", { exact: true })).toBeVisible();
+  await expect(page.getByText("Mest spelade just nu")).toBeVisible();
+  await expect(page.getByText("Ingen historik för perioden")).toBeVisible();
+  await expect(page.getByRole("button", { name: "30 d", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "7 d", exact: true }).click();
+  await expect(page.getByRole("button", { name: "7 d", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Byt till grafit" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Byt till skifferblå" })).toBeVisible();
+  await page.getByRole("button", { name: "Se detaljer" }).click();
+  await expect(page).toHaveURL(/panel=buybacks/);
+  await page.goBack();
+  await expect(overview).toBeVisible();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
+  for (const width of [320, 390, 768, 960, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
+test("overview ranks valid games, shows weighted buyback price and supports blocked storage", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Blocked", "SecurityError");
+    };
+  });
+  const items = [
+    { id: "monopoly-live", players: 31 },
+    { id: "crazy-time", players: 98 },
+    { id: "funky-time", players: 1000, stale: true },
+    { id: "lightning-roulette", players: 51 },
+  ];
+  await page.route("**/api/casinoscores/players/**", (route) => route.fulfill({ json: { ok: true, items } }));
+  await page.route("**/api/buybacks/data", (route) =>
+    route.fulfill({
+      json: {
+        current: [
+          { Datum: "2026-06-01", Antal_aktier: 10, Transaktionsvärde: 6000 },
+          { Datum: "2026-06-02", Antal_aktier: 30, Transaktionsvärde: 21000 },
+        ],
+      },
+    }),
+  );
+  await page.goto("/?panel=invalid");
+  const ranking = page.getByRole("article").filter({ hasText: "Mest spelade just nu" });
+  await expect(ranking).toHaveText(/Crazy Time.*Lightning Roulette.*Monopoly Live/);
+  await expect(ranking).not.toContainText("Funky Time");
+  await expect(ranking.getByRole("progressbar")).toHaveCount(0);
+  await expect(page.getByText("675 SEK", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Byt till grafit" }).click();
+  await expect(page.getByRole("button", { name: "Byt till skifferblå" })).toBeVisible();
+  await page.getByRole("button", { name: /^Blankning / }).click();
+  await expect(page).toHaveURL(/panel=short/);
+});
+
+test("failed trend requests recover and the footer stays above mobile navigation", async ({ page }, testInfo) => {
+  await mockApis(page, { signedIn: true });
+  let offline = true;
+  const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
+  await page.route("**/api/casinoscores/lobby/overview?**", (route) =>
+    offline
+      ? route.fulfill({ status: 503, json: {} })
+      : route.fulfill({ json: { dailyTotals: [{ date, avgPlayers: 7500, estimated: true }] } }),
+  );
+  await page.goto("/");
+  const retry = page.getByRole("button", { name: "Historik saknas. Försök igen" });
+  await expect(retry).toBeVisible();
+  offline = false;
+  await retry.click();
+  await expect(page.getByText("Dagsgenomsnitt · 1/30 dagar")).toBeVisible();
+  await expect(page.getByText("Innehåller uppskattade eller ofullständiga dagar.")).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const footer = page.getByText(/Oberoende analystjänst/).last();
+  await expect(footer).toBeInViewport();
+  if (testInfo.project.name === "mobile") {
+    const box = await footer.boundingBox();
+    const menu = await page.getByRole("navigation", { name: "Huvudnavigation" }).boundingBox();
+    expect(box.y + box.height).toBeLessThan(menu.y);
+  }
+});
+
+test("overview expands regular games without requesting premium data", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  let extendedRequests = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/extended-lobby") extendedRequests++;
+  });
+  await page.route("**/api/casinoscores/players/**", (route) =>
+    route.fulfill({
+      json: {
+        ok: true,
+        items: [
+          { id: "crazy-time", players: 20 },
+          { id: "monopoly-live", players: 100 },
+          { id: "extended-only", players: 500 },
+        ],
+      },
+    }),
+  );
+  await page.goto("/");
+  const games = page.getByRole("region", { name: "Livespel", exact: true });
+  await expect(games.getByRole("listitem")).toHaveCount(10);
+  await expect(games.getByRole("listitem").first()).toContainText("Monopoly Live");
+  await expect(page.getByRole("heading", { name: "Mina favoriter" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Kalender" })).toHaveCount(0);
+  await games.getByRole("button", { name: "Visa alla livespel" }).click();
+  const collapse = games.getByRole("button", { name: "Visa färre" });
+  await expect(collapse).toHaveAttribute("aria-expanded", "true");
+  expect(await games.getByRole("listitem").count()).toBeGreaterThan(10);
+  await expect(games).not.toContainText("extended-only");
+  await collapse.click();
+  await expect(games.getByRole("listitem")).toHaveCount(10);
+  await page.goto("/?panel=extended");
+  await expect(page.getByRole("link", { name: "Läs om Premium" })).toBeVisible();
+  expect(extendedRequests).toBe(0);
+});
+
+test("financial controls keep charts and summary cards inside the dashboard", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  await page.goto("/?panel=financial");
+  const detail = page.locator('[data-panel="financial"]');
+  const chart = detail.locator(".recharts-surface").first();
+  await expect(chart).toBeVisible();
+  const annual = detail.getByRole("button", { name: "Helår" });
+  await annual.click();
+  await expect(annual).toHaveAttribute("aria-pressed", "true");
+  const bounds = await detail.boundingBox();
+  const graph = await chart.boundingBox();
+  expect(graph.x).toBeGreaterThanOrEqual(bounds.x);
+  expect(graph.x + graph.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+  expect(graph.y).toBeLessThan(500);
+  await expect(detail.getByText("Högsta", { exact: true })).toBeVisible();
+  const picker = detail.getByRole("combobox", { name: "Välj mätvärde" });
+  if (await picker.isVisible()) await picker.selectOption("margin");
+  else await detail.getByRole("button", { name: "Marginal", exact: true }).click();
+  await expect(chart).toBeVisible();
+  expect(await detail.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test("short interest keeps the graph near the top and distinct percentage ticks in dark mode", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  await page.addInitScript(() => localStorage.setItem("evotracker_theme", "graphite"));
+  const items = Array.from({ length: 30 }, (_, i) => ({
+    date: new Date(Date.now() - (30 - i) * 86400000).toISOString().slice(0, 10),
+    percent: 4.3 - i / 100,
+  }));
+  await page.route("**/api/short/history*", (route) => route.fulfill({ json: { items } }));
+  await page.route("**/api/short/activity?days=30", (route) =>
+    route.fulfill({ json: { ok: true, items: [], aggregateShare: 9.7 } }),
+  );
+  await page.goto("/?panel=short");
+  const panel = page.locator('[data-panel="short"]');
+  const chart = panel.locator(".recharts-surface").first();
+  await expect(chart).toBeVisible();
+  expect((await chart.boundingBox()).y).toBeLessThan(590);
+  const ticks = chart.locator(".recharts-yAxis .recharts-cartesian-axis-tick-value");
+  await expect(ticks.first()).toBeVisible();
+  const labels = await ticks.allTextContents();
+  expect(new Set(labels).size).toBeGreaterThan(2);
+  await expect(panel.getByText(/Blankares andel 30D/)).toBeVisible();
+  await expect(panel.getByText("Senaste FI-blankning", { exact: true })).toHaveCount(1);
+  await expect(panel.getByText("Beräknad exponering").locator("..")).toHaveCSS("background-color", "rgb(41, 41, 44)");
+  const week = panel.getByRole("button", { name: "7D" });
+  await week.click();
+  await expect(week).toHaveAttribute("aria-pressed", "true");
+  await panel.getByRole("button", { name: "Handel & andelar" }).click();
+  expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });

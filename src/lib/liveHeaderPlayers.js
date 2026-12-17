@@ -1,5 +1,6 @@
 // Derived player metrics for the live header.
 
+export const INITIAL_VISIBLE_LIVE = 10;
 export const DEFAULT_GAME_COLOR = "#38bdf8";
 
 export function buildLiveHeaderPlayerMetrics({
@@ -12,7 +13,7 @@ export function buildLiveHeaderPlayerMetrics({
 
   const rankedRows = games.map((game) => {
     const entry = entries?.[game.id] || {};
-    const rawPlayers = typeof entry.players === "number" ? entry.players : null;
+    const rawPlayers = Number.isFinite(entry.players) && entry.players >= 0 ? entry.players : null;
     const stuck = Boolean(entry.stuck);
     const stale = Boolean(entry.stale);
     const players = stuck || stale ? null : rawPlayers;
@@ -48,33 +49,21 @@ export function buildLiveHeaderPlayerMetrics({
   let activeGamesCount = 0;
   let staleGamesCount = 0;
 
-  for (const game of games) {
-    const entry = entries?.[game.id] || {};
-    const stuck = Boolean(entry.stuck);
-    const stale = Boolean(entry.stale);
-    if (stuck) stuckLiveGamesCount += 1;
-    if (stale) staleGamesCount += 1;
-
-    const value = stuck || stale ? null : entry.players;
-    if (Number.isFinite(value)) {
-      totalPlayers += value;
-      hasPlayers = true;
-      activeGamesCount += 1;
-    }
-
-    if (Number(entry.players) === 0 && !entry.stale && !stuck) {
-      zeroPlayerGames.push({
-        id: game.id,
-        label: game.label || game.id,
-        players: entry.players,
-        stale: Boolean(entry.stale),
-        stuck,
-      });
+  for (const game of rankedRows) {
+    if (game.stuck) stuckLiveGamesCount += 1;
+    if (game.stale) staleGamesCount += 1;
+    if (game.players == null) continue;
+    totalPlayers += game.players;
+    hasPlayers = true;
+    activeGamesCount += 1;
+    if (game.players === 0) {
+      zeroPlayerGames.push({ id: game.id, label: game.label || game.id, players: 0, stale: false, stuck: false });
     }
   }
 
   const liveTotalPlayers = hasPlayers ? totalPlayers : null;
   return {
+    rankedRows,
     top3: rankedRows.slice(0, 3),
     totalPlayers: liveTotalPlayers,
     playersValue: liveTotalPlayers,

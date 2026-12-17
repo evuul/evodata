@@ -11,7 +11,7 @@ export default function RevenueForecastOutcome({ outcome, translate }) {
   if (!outcome) return null;
   const [year, quarter] = outcome.period.split(" ");
   return (
-    <Box component="section" aria-label={translate("Prognos mot utfall", "Forecast versus actual")} sx={{ mb: 3, p: { xs: 1.5, sm: 2.5 }, borderRadius: 3, border: "1px solid rgba(148,163,184,0.2)", background: "rgba(15,23,42,0.45)" }}>
+    <Box component="section" aria-label={translate("Prognos mot utfall", "Forecast versus actual")} sx={{ mb: 3, p: { xs: 1.5, sm: 2.5 }, borderRadius: 3, border: "1px solid rgba(148,163,184,0.2)", background: "var(--inset, #252d39)" }}>
       <Typography variant="h6" sx={{ fontWeight: 750, mb: 1 }}>
         {translate(`Prognos mot utfall · ${quarter} ${year}`, `Forecast versus actual · ${quarter} ${year}`)}
       </Typography>

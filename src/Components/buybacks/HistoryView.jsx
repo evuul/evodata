@@ -29,13 +29,13 @@ import {
 import { useTranslate } from "@/context/LocaleContext";
 
 const COLORS = {
-  surface: "rgba(15,23,42,0.62)",
+  surface: "var(--inset, #252d39)",
   border: "rgba(148,163,184,0.18)",
   textPrimary: "#f8fafc",
   textSecondary: "rgba(203,213,225,0.78)",
   accent: "#38bdf8",
   grid: "rgba(148,163,184,0.14)",
-  tooltipBg: "rgba(15,23,42,0.92)",
+  tooltipBg: "var(--inset, #252d39)",
 };
 
 const PERIOD_LABELS = {
@@ -235,7 +235,7 @@ const HistoryView = ({
           <Box
             sx={{
               flex: 1,
-              background: "linear-gradient(140deg, rgba(56,189,248,0.22), rgba(14,116,144,0.22))",
+              background: "var(--inset, #252d39)",
               borderRadius: "16px",
               border: `1px solid rgba(56,189,248,0.32)`,
               px: 2.2,
@@ -268,7 +268,7 @@ const HistoryView = ({
           <Box
             sx={{
               flex: 1,
-              background: "rgba(15,23,42,0.45)",
+              background: "var(--inset, #252d39)",
               borderRadius: "16px",
               border: `1px solid ${COLORS.border}`,
               px: 2.2,
@@ -304,7 +304,7 @@ const HistoryView = ({
             <Box
               sx={{
                 flex: 1,
-                background: "linear-gradient(140deg, rgba(244,114,182,0.2), rgba(185,28,28,0.16))",
+                background: "var(--inset, #252d39)",
                 borderRadius: "16px",
                 border: `1px solid rgba(248,113,113,0.32)`,
                 px: 2.2,
@@ -333,7 +333,7 @@ const HistoryView = ({
             <Box
               sx={{
                 flex: 1,
-                background: "linear-gradient(140deg, rgba(52,211,153,0.18), rgba(56,189,248,0.18))",
+                background: "var(--inset, #252d39)",
                 borderRadius: "16px",
                 border: "1px solid rgba(52,211,153,0.32)",
                 px: 2.2,
@@ -377,7 +377,7 @@ const HistoryView = ({
           textColor="inherit"
           TabIndicatorProps={{ style: { display: "none" } }}
           sx={{
-            backgroundColor: "rgba(15,23,42,0.45)",
+            backgroundColor: "var(--inset, #252d39)",
             borderRadius: "999px",
             p: 0.5,
             minHeight: "unset",
@@ -385,7 +385,7 @@ const HistoryView = ({
             "& .MuiTab-root": {
               fontSize: { xs: "0.85rem", sm: "0.95rem", md: "1rem" },
               padding: { xs: "6px 12px", sm: "8px 18px" },
-              color: "rgba(203,213,225,0.75)",
+              color: "var(--sub, #cbd5e1)",
               textTransform: "none",
               borderRadius: "999px",
               minHeight: 36,
@@ -415,7 +415,7 @@ const HistoryView = ({
           textColor="inherit"
           TabIndicatorProps={{ style: { display: "none" } }}
           sx={{
-            backgroundColor: "rgba(15,23,42,0.45)",
+            backgroundColor: "var(--inset, #252d39)",
             borderRadius: "999px",
             p: 0.5,
             minHeight: "unset",
@@ -423,7 +423,7 @@ const HistoryView = ({
             "& .MuiTab-root": {
               fontSize: { xs: "0.85rem", sm: "0.95rem", md: "1rem" },
               padding: { xs: "6px 12px", sm: "8px 18px" },
-              color: "rgba(203,213,225,0.75)",
+              color: "var(--sub, #cbd5e1)",
               textTransform: "none",
               borderRadius: "999px",
               minHeight: 36,
@@ -620,7 +620,7 @@ const HistoryView = ({
       </Typography>
       <TableContainer
         sx={{
-          backgroundColor: "rgba(15,23,42,0.5)",
+          backgroundColor: "var(--inset, #252d39)",
           borderRadius: "16px",
           border: `1px solid ${COLORS.border}`,
           backdropFilter: "blur(12px)",
@@ -636,12 +636,12 @@ const HistoryView = ({
             <TableRow>
               <TableCell
                 sx={{
-                  color: 'rgba(226,232,240,0.82)',
+                  color: 'var(--sub, #cbd5e1)',
                   textAlign: "center",
                   cursor: "pointer",
                   fontWeight: 600,
                   borderBottom: `1px solid ${COLORS.border}`,
-                  backgroundColor: 'rgba(15,23,42,0.75)',
+                  backgroundColor: 'var(--inset, #252d39)',
                 }}
                 onClick={() => onSort("Datum")}
               >
@@ -649,12 +649,12 @@ const HistoryView = ({
               </TableCell>
               <TableCell
                 sx={{
-                  color: 'rgba(226,232,240,0.82)',
+                  color: 'var(--sub, #cbd5e1)',
                   textAlign: "center",
                   cursor: "pointer",
                   fontWeight: 600,
                   borderBottom: `1px solid ${COLORS.border}`,
-                  backgroundColor: 'rgba(15,23,42,0.75)',
+                  backgroundColor: 'var(--inset, #252d39)',
                 }}
                 onClick={() => onSort("Antal_aktier")}
               >
@@ -662,12 +662,12 @@ const HistoryView = ({
               </TableCell>
               <TableCell
                 sx={{
-                  color: 'rgba(226,232,240,0.82)',
+                  color: 'var(--sub, #cbd5e1)',
                   textAlign: "center",
                   cursor: "pointer",
                   fontWeight: 600,
                   borderBottom: `1px solid ${COLORS.border}`,
-                  backgroundColor: 'rgba(15,23,42,0.75)',
+                  backgroundColor: 'var(--inset, #252d39)',
                 }}
                 onClick={() => onSort("Transaktionsvärde")}
               >
