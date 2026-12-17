@@ -41,6 +41,11 @@ test("forecast preserves the Q3 estimate and moves the calibrated model to Q4", 
   }));
   await page.route("**/api/casinoscores/lobby/overview**", (route) => route.fulfill({ json: { forecastDailyTotals, generatedAt: "2026-10-22T22:00:27.768Z" } }));
   await page.goto("/?panel=gameshow");
+  const panel = page.locator('[data-panel="gameshow"]');
+  const chart = panel.locator(".recharts-surface").first();
+  await expect(chart).toBeVisible();
+  expect((await chart.boundingBox()).y).toBeLessThan(800);
+  expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   const outcome = page.getByRole("region", { name: "Prognos mot utfall", exact: true });
   await expect(outcome).toBeVisible();
   await expect(outcome).toContainText("564,8 MEUR");

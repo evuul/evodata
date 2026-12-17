@@ -23,7 +23,7 @@ export default function ReportAnnualSummary({
       <Box
         sx={{
           mt: 1.5,
-          background: "rgba(15,23,42,0.55)",
+          background: "var(--inset, #252d39)",
           borderRadius: "20px",
           border: "1px solid rgba(148,163,184,0.2)",
           p: { xs: 2, md: 3 },
@@ -37,7 +37,7 @@ export default function ReportAnnualSummary({
             alignItems="center"
             justifyContent="space-between"
           >
-            <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.7)", letterSpacing: 1.1 }}>
+            <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.1 }}>
               {translate("Helårssummering", "Full-year summary")}
             </Typography>
             {yearSummaryDate ? (
@@ -70,7 +70,7 @@ export default function ReportAnnualSummary({
               <Grid item xs={12} sm={6} md={4} key={`year-kpi-${idx}`}>
                 <Box
                   sx={{
-                    background: "rgba(15,23,42,0.45)",
+                    background: "var(--inset, #252d39)",
                     borderRadius: "16px",
                     border: "1px solid rgba(148,163,184,0.2)",
                     p: 2,
@@ -78,7 +78,7 @@ export default function ReportAnnualSummary({
                     textAlign: "center",
                   }}
                 >
-                  <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.85rem" }}>
+                  <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.85rem" }}>
                     {kpi.displayLabel ?? kpi.label}
                   </Typography>
                   <Typography variant="h6" sx={{ fontWeight: 700 }}>
@@ -112,7 +112,7 @@ export default function ReportAnnualSummary({
               <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                 {translate(section.heading, section.headingEn || section.heading)}
               </Typography>
-              <Typography sx={{ color: "rgba(226,232,240,0.82)", mt: 0.6, lineHeight: 1.7 }}>
+              <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 0.6, lineHeight: 1.7 }}>
                 {translate(section.body, section.bodyEn || section.body)}
               </Typography>
             </Box>

@@ -52,7 +52,7 @@ function SummaryCard({ icon, label, value, detail, accent }) {
         p: { xs: 2, sm: 2.4 },
         border: `1px solid ${accent.border}`,
         borderRadius: "16px",
-        backgroundColor: "rgba(15,23,42,0.82)",
+        backgroundColor: "var(--inset, #252d39)",
         boxShadow: "0 10px 24px rgba(2,6,23,0.16)",
         "&::before": {
           content: '\"\"',
@@ -66,14 +66,14 @@ function SummaryCard({ icon, label, value, detail, accent }) {
     >
       <Stack direction="row" alignItems="center" spacing={0.8}>
         {icon}
-        <Typography sx={{ color: "rgba(203,213,225,0.76)", fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+        <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>
           {label}
         </Typography>
       </Stack>
       <Typography sx={{ color: "#f8fafc", mt: 0.7, fontWeight: 900, fontSize: { xs: "2.15rem", sm: "2.75rem" }, lineHeight: 1, letterSpacing: "-0.045em", fontVariantNumeric: "tabular-nums" }}>
         {value}
       </Typography>
-      <Typography sx={{ color: "rgba(148,163,184,0.82)", mt: 0.85, fontSize: 12.5 }}>
+      <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 0.85, fontSize: 12.5 }}>
         {detail}
       </Typography>
     </Box>
@@ -91,14 +91,14 @@ function LockedExtendedLobby({ translate }) {
         textAlign: "center",
         border: "1px solid rgba(148,163,184,0.2)",
         borderRadius: "18px",
-        backgroundColor: "#0f192b",
+        backgroundColor: "var(--panel, #202938)",
       }}
     >
       <LockRounded sx={{ color: "#facc15", fontSize: 30, mb: 1.2 }} />
       <Typography variant="h5" sx={{ color: "#f8fafc", fontWeight: 800 }}>
         {translate("Extended lobby", "Extended lobby")}
       </Typography>
-      <Typography sx={{ color: "rgba(203,213,225,0.76)", maxWidth: 610, mx: "auto", mt: 1.2, lineHeight: 1.65 }}>
+      <Typography sx={{ color: "var(--sub, #cbd5e1)", maxWidth: 610, mx: "auto", mt: 1.2, lineHeight: 1.65 }}>
         {translate(
           "Extended lobby är tillgänglig för Founders och Premium-medlemmar som frivilligt hjälper till att dela på EvoTrackers data- och driftkostnader.",
           "Extended lobby is available to Founders and Premium members who voluntarily help share EvoTracker's data and operating costs."
@@ -178,7 +178,7 @@ export default function ExtendedLobbyPanel({ accessGranted = null, embedded = fa
   }
 
   return (
-    <Box sx={{ width: "100%", backgroundColor: embedded ? "transparent" : "#0f192b", border: embedded ? 0 : "1px solid rgba(148,163,184,0.18)", borderRadius: embedded ? 0 : "18px", px: { xs: 0, sm: embedded ? 0 : 3 }, py: embedded ? 0 : { xs: 2.5, sm: 3 } }}>
+    <Box sx={{ width: "100%", backgroundColor: embedded ? "transparent" : "var(--panel, #202938)", border: embedded ? 0 : "1px solid rgba(148,163,184,0.18)", borderRadius: embedded ? 0 : "18px", px: { xs: 0, sm: embedded ? 0 : 3 }, py: embedded ? 0 : { xs: 2.5, sm: 3 } }}>
       <Stack spacing={{ xs: 2.2, md: 2.6 }}>
         <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} gap={1.5}>
           <Box>
@@ -188,7 +188,7 @@ export default function ExtendedLobbyPanel({ accessGranted = null, embedded = fa
                 {translate("Extended lobby", "Extended lobby")}
               </Typography>
             </Stack>
-            <Typography sx={{ color: "rgba(203,213,225,0.68)", mt: 0.65 }}>
+            <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 0.65 }}>
               {translate("Utökad livebild med spel som inte finns i den vanliga vyn.", "Extended live view with games outside the standard view.")}
             </Typography>
           </Box>
@@ -237,14 +237,14 @@ export default function ExtendedLobbyPanel({ accessGranted = null, embedded = fa
           </Stack>
         ) : null}
 
-        <Stack spacing={1.2} sx={{ p: { xs: 1.4, sm: 1.6 }, borderRadius: "14px", border: "1px solid rgba(148,163,184,0.14)", bgcolor: "rgba(15,23,42,0.44)" }}>
+        <Stack spacing={1.2} sx={{ p: { xs: 1.4, sm: 1.6 }, borderRadius: "14px", border: "1px solid rgba(148,163,184,0.14)", bgcolor: "var(--inset, #252d39)" }}>
           <TextField
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={translate("Sök spel", "Search games")}
             size="small"
-            slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchRounded sx={{ color: "rgba(148,163,184,0.72)", fontSize: 19 }} /></InputAdornment> } }}
-            sx={{ width: "100%", "& .MuiOutlinedInput-root": { color: "#f8fafc", borderRadius: "11px", backgroundColor: "rgba(2,6,23,0.32)", "& fieldset": { borderColor: "rgba(148,163,184,0.2)" }, "&:hover fieldset": { borderColor: "rgba(125,211,252,0.34)" }, "&.Mui-focused fieldset": { borderColor: "rgba(56,189,248,0.62)" } } }}
+            slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchRounded sx={{ color: "var(--sub, #cbd5e1)", fontSize: 19 }} /></InputAdornment> } }}
+            sx={{ width: "100%", "& .MuiOutlinedInput-root": { color: "#f8fafc", borderRadius: "11px", backgroundColor: "var(--inset, #252d39)", "& fieldset": { borderColor: "rgba(148,163,184,0.2)" }, "&:hover fieldset": { borderColor: "rgba(125,211,252,0.34)" }, "&.Mui-focused fieldset": { borderColor: "rgba(56,189,248,0.62)" } } }}
           />
           <Stack direction="row" sx={{ flexWrap: "wrap", gap: 0.8, pb: 0.25 }}>
             {categoryFilters.map((filter) => {
@@ -281,20 +281,20 @@ export default function ExtendedLobbyPanel({ accessGranted = null, embedded = fa
         </Stack>
 
         {state.error ? <Typography sx={{ color: "#fca5a5" }}>{state.error}</Typography> : null}
-        {!state.error && !games.length ? <Typography sx={{ color: "rgba(203,213,225,0.7)" }}>{translate("Inga spel matchar filtret.", "No games match this filter.")}</Typography> : null}
+        {!state.error && !games.length ? <Typography sx={{ color: "var(--sub, #cbd5e1)" }}>{translate("Inga spel matchar filtret.", "No games match this filter.")}</Typography> : null}
 
         {games.length ? (
-          <Box sx={{ overflow: "hidden", border: "1px solid rgba(148,163,184,0.16)", borderRadius: "15px", bgcolor: "rgba(2,6,23,0.18)" }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ px: { xs: 1.5, sm: 2 }, py: 1.2, borderBottom: "1px solid rgba(148,163,184,0.14)", bgcolor: "rgba(15,23,42,0.82)" }}>
+          <Box sx={{ overflow: "hidden", border: "1px solid rgba(148,163,184,0.16)", borderRadius: "15px", bgcolor: "var(--inset, #252d39)" }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ px: { xs: 1.5, sm: 2 }, py: 1.2, borderBottom: "1px solid rgba(148,163,184,0.14)", bgcolor: "var(--inset, #252d39)" }}>
               <Box>
                 <Typography sx={{ color: "#f8fafc", fontSize: 13, fontWeight: 800 }}>
                   {translate("Spellista", "Game list")}
                 </Typography>
-                <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.7)" }}>
+                <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
                   {formatNumber(games.length, locale)} {translate("visade spel", "games shown")}
                 </Typography>
               </Box>
-              <Typography sx={{ color: "rgba(203,213,225,0.62)", fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+              <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase" }}>
                 {state.data?.stale ? translate("Senast sparade spelare", "Last saved players") : translate("Live players", "Live players")}
               </Typography>
             </Stack>
@@ -315,16 +315,16 @@ export default function ExtendedLobbyPanel({ accessGranted = null, embedded = fa
                 scrollbarColor: "rgba(125,211,252,0.56) rgba(15,23,42,0.5)",
                 scrollbarWidth: "thin",
                 "&::-webkit-scrollbar": { width: 8 },
-                "&::-webkit-scrollbar-track": { background: "rgba(15,23,42,0.5)" },
+                "&::-webkit-scrollbar-track": { background: "var(--inset, #252d39)" },
                 "&::-webkit-scrollbar-thumb": { background: "rgba(125,211,252,0.5)", borderRadius: 8, border: "2px solid rgba(15,23,42,0.5)" },
               }}
             >
               {games.map((game, index) => {
                 const palette = CATEGORY_COLORS[game.category] ?? CATEGORY_COLORS.gameshows;
                 return (
-                  <Stack key={game.id} direction="row" justifyContent="space-between" alignItems="center" spacing={1.5} sx={{ px: { xs: 1.5, sm: 2 }, py: 1.45, borderBottom: index < games.length - 1 ? "1px solid rgba(148,163,184,0.11)" : 0, transition: "background-color 150ms ease", "&:hover": { bgcolor: "rgba(148,163,184,0.055)" } }}>
+                  <Stack key={game.id} direction="row" justifyContent="space-between" alignItems="center" spacing={1.5} sx={{ px: { xs: 1.5, sm: 2 }, py: 1.45, borderBottom: index < games.length - 1 ? "1px solid rgba(148,163,184,0.11)" : 0, transition: "background-color 150ms ease", "&:hover": { bgcolor: "var(--edge, #444)" } }}>
                     <Stack direction="row" spacing={1.2} alignItems="center" sx={{ minWidth: 0 }}>
-                      <Box sx={{ flexShrink: 0, width: 29, height: 29, display: "grid", placeItems: "center", borderRadius: "9px", bgcolor: "rgba(148,163,184,0.08)", color: "rgba(148,163,184,0.76)", fontSize: 11, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+                      <Box sx={{ flexShrink: 0, width: 29, height: 29, display: "grid", placeItems: "center", borderRadius: "9px", bgcolor: "var(--edge, #444)", color: "var(--sub, #cbd5e1)", fontSize: 11, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
                         {index + 1}
                       </Box>
                       <Box sx={{ minWidth: 0 }}>

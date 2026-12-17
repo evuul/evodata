@@ -31,7 +31,7 @@ export default function ForecastAccuracyTable({ translate, forecastAccuracy, isM
       <Typography variant="h6" sx={{ fontWeight: 700, mb: 1.5 }}>
         {translate("Historisk modellkontroll", "Historical model check")}
       </Typography>
-      <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.85rem", mb: 2 }}>
+      <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.85rem", mb: 2 }}>
         {translate(
           "Jämförelse mot faktisk Live-omsättning. Märkta estimat är dokumenterade; övriga rader är omräknad modellkontroll. Δ = utfall − estimat.",
           "Comparison against actual Live revenue. Marked estimates are documented; other rows are recalculated model checks. Δ = actual − estimate.",
@@ -41,7 +41,7 @@ export default function ForecastAccuracyTable({ translate, forecastAccuracy, isM
       {isMobile ? (
         <Stack spacing={1.2}>
           {accuracyTableRows.length === 0 && (
-            <Box sx={{ color: "rgba(148,163,184,0.75)", py: 1.5 }}>
+            <Box sx={{ color: "var(--sub, #cbd5e1)", py: 1.5 }}>
               {translate("Ingen kvartalsdata tillgänglig ännu.", "No quarterly data available yet.")}
             </Box>
           )}
@@ -51,7 +51,7 @@ export default function ForecastAccuracyTable({ translate, forecastAccuracy, isM
               sx={{
                 borderRadius: "14px",
                 border: "1px solid rgba(148,163,184,0.16)",
-                background: row.highlight ? "rgba(37,99,235,0.12)" : "rgba(15,23,42,0.45)",
+                background: row.highlight ? "rgba(37,99,235,0.12)" : "var(--inset, #252d39)",
                 p: { xs: 1.2, md: 1.6 },
               }}
             >
@@ -75,13 +75,13 @@ export default function ForecastAccuracyTable({ translate, forecastAccuracy, isM
                     />
                   )}
                 </Stack>
-                <Typography sx={{ color: "rgba(226,232,240,0.75)", fontSize: "0.85rem" }}>
+                <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.85rem" }}>
                   {row.playersUsed.toLocaleString("sv-SE")} {translate("spelare", "players")}
                 </Typography>
               </Stack>
               <Grid container spacing={1}>
                 <Grid item xs={3}>
-                  <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.75rem" }}>
+                  <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.75rem" }}>
                     {translate("Est.", "Est.")}
                   </Typography>
                   <Typography sx={{ color: "#93c5fd", fontWeight: 700 }}>
@@ -89,23 +89,23 @@ export default function ForecastAccuracyTable({ translate, forecastAccuracy, isM
                   </Typography>
                 </Grid>
                 <Grid item xs={3}>
-                  <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.75rem" }}>
+                  <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.75rem" }}>
                     {translate("Faktisk", "Actual")}
                   </Typography>
-                  <Typography sx={{ color: "rgba(226,232,240,0.9)", fontWeight: 700 }}>
+                  <Typography sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 700 }}>
                     {formatMillion(row.actual)}
                   </Typography>
                 </Grid>
                 <Grid item xs={3}>
-                  <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.75rem" }}>Δ</Typography>
-                  <Typography sx={{ color: "rgba(226,232,240,0.85)", fontWeight: 700 }}>
+                  <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.75rem" }}>Δ</Typography>
+                  <Typography sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 700 }}>
                     {Number.isFinite(row.diff)
                       ? `${row.diff >= 0 ? "+" : "-"}${formatMillion(Math.abs(row.diff))}`
                       : "–"}
                   </Typography>
                 </Grid>
                 <Grid item xs={3}>
-                  <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.75rem" }}>
+                  <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.75rem" }}>
                     {translate("Fel", "Error")}
                   </Typography>
                   <Typography
@@ -124,7 +124,7 @@ export default function ForecastAccuracyTable({ translate, forecastAccuracy, isM
       ) : (
         <Table size="small" sx={{ minWidth: 360 }}>
           <TableHead>
-            <TableRow sx={{ "& th": { color: "rgba(148,163,184,0.75)", fontWeight: 600 } }}>
+            <TableRow sx={{ "& th": { color: "var(--sub, #cbd5e1)", fontWeight: 600 } }}>
               <TableCell>{translate("Period", "Period")}</TableCell>
               <TableCell align="right">{translate("Spelare", "Players")}</TableCell>
               <TableCell align="right">{translate("Est.", "Est.")}</TableCell>
@@ -136,7 +136,7 @@ export default function ForecastAccuracyTable({ translate, forecastAccuracy, isM
           <TableBody>
             {accuracyTableRows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} sx={{ color: "rgba(148,163,184,0.75)", py: 3 }}>
+                <TableCell colSpan={6} sx={{ color: "var(--sub, #cbd5e1)", py: 3 }}>
                   {translate("Ingen kvartalsdata tillgänglig ännu.", "No quarterly data available yet.")}
                 </TableCell>
               </TableRow>
@@ -170,16 +170,16 @@ export default function ForecastAccuracyTable({ translate, forecastAccuracy, isM
                     )}
                   </Stack>
                 </TableCell>
-                <TableCell align="right" sx={{ color: "rgba(226,232,240,0.85)" }}>
+                <TableCell align="right" sx={{ color: "var(--sub, #cbd5e1)" }}>
                   {row.playersUsed.toLocaleString("sv-SE")}
                 </TableCell>
                 <TableCell align="right" sx={{ color: "#93c5fd" }}>
                   {formatMillion(row.estimated)}
                 </TableCell>
-                <TableCell align="right" sx={{ color: "rgba(226,232,240,0.85)" }}>
+                <TableCell align="right" sx={{ color: "var(--sub, #cbd5e1)" }}>
                   {formatMillion(row.actual)}
                 </TableCell>
-                <TableCell align="right" sx={{ color: "rgba(226,232,240,0.85)" }}>
+                <TableCell align="right" sx={{ color: "var(--sub, #cbd5e1)" }}>
                   {Number.isFinite(row.diff)
                     ? `${row.diff >= 0 ? "+" : "-"}${formatMillion(Math.abs(row.diff))}`
                     : "–"}

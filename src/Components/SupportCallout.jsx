@@ -26,7 +26,7 @@ export default function SupportCallout() {
         mt: { xs: 3, md: 4 },
         p: { xs: 1.8, sm: 2.3 },
         borderRadius: "18px",
-        backgroundColor: "rgba(15,23,42,0.72)",
+        backgroundColor: "var(--inset, #252d39)",
         border: "1px solid rgba(125,211,252,0.2)",
       }}
     >
@@ -40,7 +40,7 @@ export default function SupportCallout() {
           <Typography sx={{ color: "#f8fafc", fontWeight: 850 }}>
             {translate("Stötta EvoTracker och få Premium", "Support EvoTracker and get Premium")}
           </Typography>
-          <Typography variant="body2" sx={{ color: "rgba(203,213,225,0.78)", lineHeight: 1.6 }}>
+          <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", lineHeight: 1.6 }}>
             {translate(
               `${PREMIUM_PROGRAM.monthlyDonationSek} kr motsvarar en månad Premium med Extended lobby, längre historik och dataexport. Donationer är alltid frivilliga och hjälper till med livedata, drift och vidareutveckling.`,
               `SEK ${PREMIUM_PROGRAM.monthlyDonationSek} equals one month of Premium with Extended lobby, extended history, and data export. Donations are always voluntary and help fund live data, operations, and continued development.`

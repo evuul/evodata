@@ -4,7 +4,9 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
-import { Box, CircularProgress, Stack, Typography } from "@mui/material";
+import { Box, CircularProgress } from "@mui/material";
+import styles from "./Dashboard.module.css";
+import { useDashboardTheme } from "./DashboardTheme";
 import LiveHeaderTopBar from "./LiveHeaderTopBar";
 import LiveHeaderOverviewSection from "./LiveHeaderOverviewSection";
 import LiveHeaderPanelSwitcher from "./LiveHeaderPanelSwitcher";
@@ -42,63 +44,9 @@ const GameReleasesPanel = dynamic(() => import("./GameReleasesPanel"), { ssr: fa
 const ExtendedLobbyPanel = dynamic(() => import("./ExtendedLobbyPanel"), { ssr: false, loading: PanelLoader });
 
 export default function LiveHeader() {
-  const {
-    isMobileMenu,
-    loadingPlayers,
-    playersValue,
-    playersUpdatedLabel,
-    hourlyComparisonMeta,
-    maintenanceWarningLabel,
-    liveTrackerOffline,
-    liveTrackerOfflineNote,
-    priceDisplay,
-    loadingPrice,
-    changeColor,
-    changeDisplay,
-    ytdLabel,
-    gainsLossLabel,
-    stockUpdatedLabel,
-    fmtCap,
-    marketCap,
-    marketStatusChip,
-    top3,
-    formatTime,
-    showDonationNudge,
-    donationNudgeText,
-    donationNudgeClickLabel,
-    handleDismissDonationNudge,
-    supportUrl,
-    donationNudgeUrl,
-    isAuthenticated,
-    userNameLabel,
-    accountBadge,
-    venueChipLabel,
-    venueChipLabelMobile,
-    marketDotColor,
-    blankningChipLabel,
-    blankningChipLabelMobile,
-    nextCalendarEventChip,
-    lobbyAthLabel,
-    userMenuAnchor,
-    setUserMenuAnchor,
-    handleLogout,
-    locale,
-    setLocale,
-    showMyPageNewBadge,
-    stuckLiveGamesCount,
-    buybackSummary,
-    cashView,
-    setCashView,
-    activePanel,
-    panelGroups,
-    handlePanelChange,
-    isLiveMoneyPanel,
-    isLivePanel,
-    mobileCardsRef,
-    mobileCardIndex,
-    scrollToCard,
-    translate,
-  } = useLiveHeaderModel();
+  const model = useLiveHeaderModel();
+  const theme = useDashboardTheme();
+  const { activePanel, translate, cashView, setCashView } = model;
   const {
     data: panelData,
     loading: panelDataLoading,
@@ -138,120 +86,12 @@ export default function LiveHeader() {
       }}
     />
   );
-  const isUserMenuOpen = Boolean(userMenuAnchor);
-
   return (
-    <Box
-      sx={{
-        background: "linear-gradient(135deg, #0f172a, #111c2f)",
-        borderRadius: 0,
-        border: "1px solid rgba(148,163,184,0.18)",
-        boxShadow: "0 24px 50px rgba(15,23,42,0.45)",
-        px: { xs: 2, sm: 3, md: 4 },
-        py: isLivePanel ? { xs: 2.2, sm: 3 } : { xs: 1.5, sm: 2 },
-        width: "100%",
-      }}
-    >
-      <Stack spacing={isLivePanel ? { xs: 1.8, sm: 2.5, md: 3 } : { xs: 1.2, sm: 1.5 }}>
-        <LiveHeaderTopBar
-          translate={translate}
-          isMobileMenu={isMobileMenu}
-          venueChipLabel={venueChipLabel}
-          venueChipLabelMobile={venueChipLabelMobile}
-          marketDotColor={marketDotColor}
-          blankningChipLabel={blankningChipLabel}
-          blankningChipLabelMobile={blankningChipLabelMobile}
-          nextCalendarEventChip={nextCalendarEventChip}
-          lobbyAthLabel={lobbyAthLabel}
-          handlePanelChange={handlePanelChange}
-          showDonationNudge={showDonationNudge}
-          donationNudgeText={donationNudgeText}
-          donationNudgeClickLabel={donationNudgeClickLabel}
-          handleDismissDonationNudge={handleDismissDonationNudge}
-          supportUrl={supportUrl}
-          donationNudgeUrl={donationNudgeUrl}
-          isAuthenticated={isAuthenticated}
-          userNameLabel={userNameLabel}
-          accountBadge={accountBadge}
-          isUserMenuOpen={isUserMenuOpen}
-          userMenuAnchor={userMenuAnchor}
-          setUserMenuAnchor={setUserMenuAnchor}
-          handleLogout={handleLogout}
-          locale={locale}
-          setLocale={setLocale}
-          showMyPageNewBadge={showMyPageNewBadge}
-        />
-
-        {isLivePanel && !isMobileMenu ? <Stack spacing={{ xs: 1.4, sm: 1.6 }} alignItems="center" textAlign="center">
-          <Typography
-            variant="overline"
-            sx={{
-              letterSpacing: { xs: 5, sm: 7.5 },
-              color: "rgba(148,163,184,0.78)",
-              fontWeight: 700,
-              fontSize: { xs: "0.82rem", sm: "1rem", md: "1.12rem" },
-              textTransform: "uppercase",
-            }}
-          >
-            {translate("Evolution Control Center", "Evolution Control Center")}
-          </Typography>
-          <Typography
-            variant="h3"
-            sx={{
-              fontWeight: 800,
-              fontSize: { xs: "1.9rem", sm: "2.4rem", md: "2.9rem" },
-              color: "#f8fafc",
-            }}
-          >
-            {translate(
-              "Spårning i realtid för kurs, lobby och blankning",
-              "Real-time tracking for price, lobby, and short interest"
-            )}
-          </Typography>
-        </Stack> : null}
-
-        <LiveHeaderOverviewSection
-          translate={translate}
-          isMobileMenu={isMobileMenu}
-          mobileCardsRef={mobileCardsRef}
-          mobileCardIndex={mobileCardIndex}
-          scrollToCard={scrollToCard}
-          playersValue={playersValue}
-          playersUpdatedLabel={playersUpdatedLabel}
-          loadingPlayers={loadingPlayers}
-          hourlyComparisonMeta={hourlyComparisonMeta}
-          maintenanceWarningLabel={maintenanceWarningLabel}
-          stuckLiveGamesCount={stuckLiveGamesCount}
-          buybackSummary={buybackSummary}
-          liveTrackerOffline={liveTrackerOffline}
-          liveTrackerOfflineNote={liveTrackerOfflineNote}
-          priceDisplay={priceDisplay}
-          loadingPrice={loadingPrice}
-          changeColor={changeColor}
-          changeDisplay={changeDisplay}
-          ytdLabel={ytdLabel}
-          gainsLossLabel={gainsLossLabel}
-          stockUpdatedLabel={stockUpdatedLabel}
-          fmtCap={fmtCap}
-          marketCap={marketCap}
-          marketStatusChip={marketStatusChip}
-          top3={top3}
-          formatTime={formatTime}
-          compact={!isLivePanel || isMobileMenu}
-        />
-
-        <Stack spacing={{ xs: 1.6, sm: 1.9 }} alignItems="stretch">
-          <LiveHeaderPanelSwitcher
-            activePanel={activePanel}
-            isMobileMenu={isMobileMenu}
-            panelGroups={panelGroups}
-            handlePanelChange={handlePanelChange}
-            panelContent={panelContent}
-            isLiveMoneyPanel={isLiveMoneyPanel}
-            isLivePanel={isLivePanel}
-          />
-        </Stack>
-      </Stack>
-    </Box>
+    <div className={styles.dashboard} data-theme={theme.name}>
+      <LiveHeaderTopBar model={model} theme={theme} />
+      <LiveHeaderPanelSwitcher model={model} themeName={theme.name}>
+        {activePanel === "overview" ? <LiveHeaderOverviewSection model={model} /> : panelContent}
+      </LiveHeaderPanelSwitcher>
+    </div>
   );
 }

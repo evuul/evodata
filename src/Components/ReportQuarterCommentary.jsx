@@ -6,7 +6,7 @@ export default function ReportQuarterCommentary({ translate, opinion }) {
   return (
     <Box
       sx={{
-        background: "rgba(15,23,42,0.45)",
+        background: "var(--inset, #252d39)",
         borderRadius: "18px",
         border: "1px solid rgba(148,163,184,0.2)",
         p: { xs: 2, md: 2.8 },
@@ -24,14 +24,14 @@ export default function ReportQuarterCommentary({ translate, opinion }) {
                 <Typography
                   component="li"
                   key={`pos-${idx}`}
-                  sx={{ color: "rgba(226,232,240,0.86)", lineHeight: 1.6 }}
+                  sx={{ color: "var(--sub, #cbd5e1)", lineHeight: 1.6 }}
                 >
                   {item}
                 </Typography>
               ))}
             </Stack>
           ) : (
-            <Typography sx={{ color: "rgba(226,232,240,0.65)", mt: 1 }}>
+            <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 1 }}>
               {translate("Ingen text angiven.", "No text provided.")}
             </Typography>
           )}
@@ -47,14 +47,14 @@ export default function ReportQuarterCommentary({ translate, opinion }) {
                 <Typography
                   component="li"
                   key={`neg-${idx}`}
-                  sx={{ color: "rgba(226,232,240,0.86)", lineHeight: 1.6 }}
+                  sx={{ color: "var(--sub, #cbd5e1)", lineHeight: 1.6 }}
                 >
                   {item}
                 </Typography>
               ))}
             </Stack>
           ) : (
-            <Typography sx={{ color: "rgba(226,232,240,0.65)", mt: 1 }}>
+            <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 1 }}>
               {translate("Ingen text angiven.", "No text provided.")}
             </Typography>
           )}
@@ -64,7 +64,7 @@ export default function ReportQuarterCommentary({ translate, opinion }) {
           <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             {translate("Tankar framåt", "Outlook")}
           </Typography>
-          <Typography sx={{ color: "rgba(226,232,240,0.8)", mt: 0.8, lineHeight: 1.7 }}>
+          <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 0.8, lineHeight: 1.7 }}>
             {opinion.outlook}
           </Typography>
         </Box>
@@ -73,7 +73,7 @@ export default function ReportQuarterCommentary({ translate, opinion }) {
           <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             {translate("Aktieåterköp framåt", "Buybacks outlook")}
           </Typography>
-          <Typography sx={{ color: "rgba(226,232,240,0.8)", mt: 0.8, lineHeight: 1.7 }}>
+          <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 0.8, lineHeight: 1.7 }}>
             {opinion.buybacks}
           </Typography>
         </Box>

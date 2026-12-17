@@ -1,4 +1,6 @@
-'use client';
+"use client";
+
+// Short interest and trading activity share the same period controls.
 
 import {
   Box,
@@ -34,28 +36,25 @@ const ShortTooltip = ({ active, payload }) => {
     <Box
       sx={{
         p: 1.5,
-        background: "rgba(15,23,42,0.92)",
+        background: "var(--inset, #252d39)",
         border: "1px solid rgba(96,165,250,0.25)",
         borderRadius: 1.5,
       }}
     >
-      <Typography variant="caption" sx={{ color: "rgba(226,232,240,0.8)" }}>
+      <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
         {fullLabel(datum.date)}
       </Typography>
       <Typography variant="body2" sx={{ color: "#f8fafc", mt: 0.5 }}>
         {translate(
           `${formatPercent(datum.percent, 2)} blankade aktier`,
-          `${formatPercent(datum.percent, 2)} shorted shares`
+          `${formatPercent(datum.percent, 2)} shorted shares`,
         )}
       </Typography>
       {change != null && (
-        <Typography
-          variant="body2"
-          sx={{ color: change >= 0 ? "#f87171" : "#34d399" }}
-        >
+        <Typography variant="body2" sx={{ color: change >= 0 ? "#f87171" : "#34d399" }}>
           {translate(
             `${change >= 0 ? "+" : ""}${change.toFixed(2)} pp mot föregående dag`,
-            `${change >= 0 ? "+" : ""}${change.toFixed(2)} pp vs previous day`
+            `${change >= 0 ? "+" : ""}${change.toFixed(2)} pp vs previous day`,
           )}
         </Typography>
       )}
@@ -71,19 +70,19 @@ const TradingTooltip = ({ active, payload }) => {
     <Box
       sx={{
         p: 1.5,
-        background: "rgba(15,23,42,0.92)",
+        background: "var(--inset, #252d39)",
         border: "1px solid rgba(96,165,250,0.25)",
         borderRadius: 1.5,
       }}
     >
-      <Typography variant="caption" sx={{ color: "rgba(226,232,240,0.8)" }}>
+      <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
         {fullLabel(datum.date)}
       </Typography>
       {Number.isFinite(datum.volumeM) && (
         <Typography variant="body2" sx={{ color: "#34d399", mt: 0.5 }}>
           {translate(
             `Volym: ${formatMillion(datum.volumeM, 1)} M aktier`,
-            `Volume: ${formatMillion(datum.volumeM, 1)} M shares`
+            `Volume: ${formatMillion(datum.volumeM, 1)} M shares`,
           )}
         </Typography>
       )}
@@ -91,26 +90,20 @@ const TradingTooltip = ({ active, payload }) => {
         <Typography variant="body2" sx={{ color: "#facc15" }}>
           {translate(
             `Blankarnas andel: ${formatPercent(datum.shortSharePct)}`,
-            `Short share of volume: ${formatPercent(datum.shortSharePct)}`
+            `Short share of volume: ${formatPercent(datum.shortSharePct)}`,
           )}
         </Typography>
       )}
-      {Number.isFinite(datum.shortChangeShares) &&
-        datum.shortChangeShares !== 0 && (
-          <Typography
-            variant="body2"
-            sx={{ color: datum.shortChangeShares > 0 ? "#f87171" : "#34d399" }}
-          >
-            {translate(
-              `Netto: ${datum.shortChangeShares > 0 ? "+" : "-"}${formatNumber(
-                Math.abs(datum.shortChangeShares)
-              )} aktier`,
-              `Net: ${datum.shortChangeShares > 0 ? "+" : "-"}${formatNumber(
-                Math.abs(datum.shortChangeShares)
-              )} shares`
-            )}
-          </Typography>
-        )}
+      {Number.isFinite(datum.shortChangeShares) && datum.shortChangeShares !== 0 && (
+        <Typography variant="body2" sx={{ color: datum.shortChangeShares > 0 ? "#f87171" : "#34d399" }}>
+          {translate(
+            `Netto: ${datum.shortChangeShares > 0 ? "+" : "-"}${formatNumber(
+              Math.abs(datum.shortChangeShares),
+            )} aktier`,
+            `Net: ${datum.shortChangeShares > 0 ? "+" : "-"}${formatNumber(Math.abs(datum.shortChangeShares))} shares`,
+          )}
+        </Typography>
+      )}
     </Box>
   );
 };
@@ -146,184 +139,127 @@ const ShortIntellegence = () => {
   } = useShortIntelligenceModel({ isMobile, translate });
 
   return (
-    <Box
-      sx={{
-        background: "rgba(15,23,42,0.55)",
-        borderRadius: "18px",
-        border: "1px solid rgba(148,163,184,0.18)",
-        boxShadow: "0 20px 45px rgba(15, 23, 42, 0.45)",
-        color: "#f8fafc",
-        padding: { xs: 3, md: 4 },
-        width: "100%",
-        maxWidth: "1700px",
-        margin: "0 auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: { xs: 2.5, md: 3 },
-      }}
-    >
-      <Stack
-        spacing={1.2}
-        alignItems="center"
-        textAlign="center"
-      >
-        <Box sx={{ maxWidth: 680 }}>
-          <Typography
-            variant="overline"
-            sx={{ letterSpacing: 1, color: "rgba(148,163,184,0.65)" }}
-          >
-            {translate("Short Intelligence", "Short Intelligence")}
-          </Typography>
-          <Typography variant={isMobile ? "h5" : "h4"} sx={{ fontWeight: 700 }}>
-            {translate("Blankning & daglig handel", "Short interest & daily trading")}
-          </Typography>
-          <Typography
-            sx={{ color: "rgba(226,232,240,0.7)", mt: 1, maxWidth: 520 }}
-          >
-            {translate(
-              "Blankningsvyn visar den offentliga positionen över tid. Handelsvyn visar hur blankare har handlat i den valda perioden.",
-              "The short view shows the public short position over time. The trading view shows how shorts have traded in the selected period."
+    <Box sx={{ width: "100%", minWidth: 0, color: "var(--ink)", p: { xs: 1.25, sm: 2 }, display: "grid", gap: 1.25 }}>
+      <Stack direction="row" gap={0.75} flexWrap="wrap" alignItems="center">
+        {blankingUpdatedAt && (
+          <Chip
+            label={translate(
+              `Blankning uppdaterad ${new Date(blankingUpdatedAt).toLocaleTimeString("sv-SE", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}`,
+              `Short data updated ${new Date(blankingUpdatedAt).toLocaleTimeString("sv-SE", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}`,
             )}
-          </Typography>
-        </Box>
-
-        <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center" justifyContent="center">
-          {blankingUpdatedAt && (
-            <Chip
-              label={translate(
-                `Blankning uppdaterad ${new Date(blankingUpdatedAt).toLocaleTimeString("sv-SE", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}`,
-                `Short data updated ${new Date(blankingUpdatedAt).toLocaleTimeString("sv-SE", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}`
-              )}
-              size="small"
-              sx={{
-                backgroundColor: "rgba(59,130,246,0.15)",
-                color: "#93c5fd",
-                fontWeight: 500,
-              }}
-            />
-          )}
-          {shortSnapshot?.observedDate && (
-            <Chip
-              label={translate(
-                `FI live ${shortSnapshot.observedDate}`,
-                `FI live ${shortSnapshot.observedDate}`
-              )}
-              size="small"
-              sx={{
-                backgroundColor: "rgba(45,212,191,0.15)",
-                color: "#5eead4",
-                fontWeight: 500,
-              }}
-            />
-          )}
-          {aggregateShare != null && (
-            <Chip
-              label={translate(
-                `Blankare stod för ${formatPercent(aggregateShare, 1)} av handeln`,
-                `Shorts accounted for ${formatPercent(aggregateShare, 1)} of trading`
-              )}
-              size="small"
-              sx={{
-                backgroundColor: "rgba(250,204,21,0.15)",
-                color: "#facc15",
-                fontWeight: 500,
-              }}
-            />
-          )}
-          <IconButton
-            aria-label={translate("Uppdatera blankningsdata", "Refresh short data")}
-            onClick={refreshBlanking}
             size="small"
             sx={{
-              backgroundColor: "rgba(148,163,184,0.18)",
-              color: "#f8fafc",
-              "&:hover": { backgroundColor: "rgba(148,163,184,0.28)" },
+              backgroundColor: "rgba(59,130,246,0.15)",
+              color: "#93c5fd",
+              fontWeight: 500,
             }}
-          >
-            <RefreshIcon fontSize="small" />
-          </IconButton>
-        </Stack>
-      </Stack>
-
-      <Box
-        sx={{
-          maxWidth: 940,
-          width: "100%",
-          mx: "auto",
-          p: { xs: 1.5, md: 2 },
-          borderRadius: "16px",
-          border: "1px solid rgba(148,163,184,0.18)",
-          background: "rgba(15,23,42,0.48)",
-        }}
-      >
-        <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.78)", letterSpacing: 1.2 }}>
-          {translate("Snabb översikt", "Quick brief")}
-        </Typography>
-        <Typography sx={{ color: "rgba(226,232,240,0.78)", lineHeight: 1.6, mt: 0.5 }}>
-          {translate(
-            "Två siffror räcker ofta: senaste FI-blankningen och senaste rörelsen.",
-            "Two numbers usually tell the story: the latest FI short interest and the latest move."
-          )}
-        </Typography>
-        <Box
+          />
+        )}
+        {shortSnapshot?.observedDate && (
+          <Chip
+            label={translate(`FI live ${shortSnapshot.observedDate}`, `FI live ${shortSnapshot.observedDate}`)}
+            size="small"
+            sx={{
+              backgroundColor: "rgba(45,212,191,0.15)",
+              color: "#5eead4",
+              fontWeight: 500,
+            }}
+          />
+        )}
+        {aggregateShare != null && (
+          <Chip
+            label={translate(
+              `Blankares andel ${tradingRange}D · ${formatPercent(aggregateShare, 1)}`,
+              `Short volume share ${tradingRange}D · ${formatPercent(aggregateShare, 1)}`,
+            )}
+            size="small"
+            sx={{
+              backgroundColor: "rgba(250,204,21,0.15)",
+              color: "#facc15",
+              fontWeight: 500,
+            }}
+          />
+        )}
+        <IconButton
+          aria-label={translate("Uppdatera blankningsdata", "Refresh short data")}
+          onClick={refreshBlanking}
+          size="small"
           sx={{
-            mt: 1.5,
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
-            gap: { xs: 1.2, md: 1.6 },
+            backgroundColor: "rgba(148,163,184,0.18)",
+            color: "#f8fafc",
+            "&:hover": { backgroundColor: "rgba(148,163,184,0.28)" },
           }}
         >
-          <Box
-            sx={{
-              background: "linear-gradient(135deg, rgba(248,113,113,0.14), rgba(15,23,42,0.56))",
-              border: "1px solid rgba(248,113,113,0.24)",
-              borderRadius: "14px",
-              p: 1.6,
-            }}
-          >
-            <Typography variant="caption" sx={{ color: "rgba(226,232,240,0.72)" }}>
-              {translate("Förändring senaste dag", "Change since last day")}
-            </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 800, mt: 0.4 }}>
-              {blankingSummary?.deltaPP != null
-                ? `${blankingSummary.deltaPP >= 0 ? "+" : ""}${blankingSummary.deltaPP.toFixed(2)} pp`
-                : "–"}
-            </Typography>
-            <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.72)", mt: 0.3 }}>
-              {blankingSummary?.deltaShares != null
-                ? translate(
-                    `${formatNumber(Math.abs(blankingSummary.deltaShares))} aktier`,
-                    `${formatNumber(Math.abs(blankingSummary.deltaShares))} shares`
-                  )
-                : "–"}
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              background: "linear-gradient(135deg, rgba(45,212,191,0.14), rgba(15,23,42,0.56))",
-              border: "1px solid rgba(45,212,191,0.24)",
-              borderRadius: "14px",
-              p: 1.6,
-            }}
-          >
-            <Typography variant="caption" sx={{ color: "rgba(226,232,240,0.72)" }}>
-              {translate("Senaste FI-blankning", "Latest FI short interest")}
-            </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 800, mt: 0.4 }}>
-              {blankingSummary?.latestPercent != null
-                ? formatPercent(blankingSummary.latestPercent, 2)
-                : "–"}
-            </Typography>
-            <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.72)", mt: 0.3 }}>
-              {blankingSummary?.latestDate ? fullLabel(blankingSummary.latestDate) : translate("Kräver shortdata", "Needs short data")}
-            </Typography>
-          </Box>
+          <RefreshIcon fontSize="small" />
+        </IconButton>
+      </Stack>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+          gap: { xs: 1.2, md: 1.6 },
+        }}
+      >
+        <Box
+          sx={{
+            background: "var(--inset)",
+            border: "1px solid rgba(248,113,113,0.24)",
+            borderRadius: "14px",
+            p: 1.25,
+            display: "flex",
+            gap: { xs: 0.25, sm: 1.25 },
+            alignItems: { sm: "center" },
+            flexDirection: { xs: "column", sm: "row" },
+            flexWrap: "wrap",
+          }}
+        >
+          <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
+            {translate("Förändring senaste dag", "Change since last day")}
+          </Typography>
+          <Typography variant="h6" sx={{ fontWeight: 800, mt: 0.4 }}>
+            {blankingSummary?.deltaPP != null
+              ? `${blankingSummary.deltaPP >= 0 ? "+" : ""}${blankingSummary.deltaPP.toFixed(2)} pp`
+              : "–"}
+          </Typography>
+          <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", mt: 0.3 }}>
+            {blankingSummary?.deltaShares != null
+              ? translate(
+                  `${formatNumber(Math.abs(blankingSummary.deltaShares))} aktier`,
+                  `${formatNumber(Math.abs(blankingSummary.deltaShares))} shares`,
+                )
+              : "–"}
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            background: "var(--inset)",
+            border: "1px solid rgba(45,212,191,0.24)",
+            borderRadius: "14px",
+            p: 1.25,
+            display: "flex",
+            gap: { xs: 0.25, sm: 1.25 },
+            alignItems: { sm: "center" },
+            flexDirection: { xs: "column", sm: "row" },
+            flexWrap: "wrap",
+          }}
+        >
+          <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
+            {translate("Senaste FI-blankning", "Latest FI short interest")}
+          </Typography>
+          <Typography variant="h6" sx={{ fontWeight: 800, mt: 0.4 }}>
+            {blankingSummary?.latestPercent != null ? formatPercent(blankingSummary.latestPercent, 2) : "–"}
+          </Typography>
+          <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", mt: 0.3 }}>
+            {blankingSummary?.latestDate
+              ? fullLabel(blankingSummary.latestDate)
+              : translate("Kräver shortdata", "Needs short data")}
+          </Typography>
         </Box>
       </Box>
 
@@ -332,12 +268,12 @@ const ShortIntellegence = () => {
         exclusive
         onChange={(_event, next) => next && setView(next)}
         sx={{
-          mt: { xs: 3, md: 4 },
+          mt: 0,
           backgroundColor: "rgba(148,163,184,0.12)",
           borderRadius: "999px",
           p: 0.5,
           flexWrap: "wrap",
-          alignSelf: "center",
+          justifySelf: "start",
         }}
       >
         {VIEW_OPTIONS.map((option) => (
@@ -346,26 +282,24 @@ const ShortIntellegence = () => {
             value={option.value}
             sx={{
               textTransform: "none",
-              color: "rgba(226,232,240,0.75)",
+              color: "var(--sub, #cbd5e1)",
               border: 0,
               borderRadius: "999px!important",
-              px: { xs: 1.75, md: 3 },
+              px: { xs: 1, sm: 2 },
+              fontSize: { xs: 12, sm: 14 },
               py: 0.75,
               "&.Mui-selected": {
                 color: "#f8fafc",
-                backgroundColor:
-                  option.value === "blanking"
-                    ? "rgba(96,165,250,0.3)"
-                    : "rgba(250,204,21,0.28)",
+                backgroundColor: option.value === "blanking" ? "rgba(96,165,250,0.3)" : "rgba(250,204,21,0.28)",
               },
-                }}
-              >
-                {translate(option.labelSv, option.labelEn)}
-              </ToggleButton>
-            ))}
+            }}
+          >
+            {translate(option.labelSv, option.labelEn)}
+          </ToggleButton>
+        ))}
       </ToggleButtonGroup>
 
-      <Box sx={{ position: "relative", mt: { xs: 3, md: 4 } }}>
+      <Box sx={{ position: "relative", mt: 0 }}>
         {activeLoading && (
           <LinearProgress
             sx={{

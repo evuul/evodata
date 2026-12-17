@@ -45,10 +45,10 @@ export default function LivePlayersControlPanelLiveGamesSection({
       : translate("Ingen tidsstämpel", "No timestamp");
 
   const gameCard = (item, index, compact = false) => (
-    <Box sx={{ background: "rgba(15,23,42,0.65)", borderRadius: compact ? "12px" : "14px", border: `1px solid ${item.color}55`, p: compact ? { xs: 1.5, sm: 2 } : 2, display: "flex", flexDirection: "column", gap: 0.75 }}>
+    <Box sx={{ background: "var(--inset, #252d39)", borderRadius: compact ? "12px" : "14px", border: `1px solid ${item.color}55`, p: compact ? { xs: 1.5, sm: 2 } : 2, display: "flex", flexDirection: "column", gap: 0.75 }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="overline" sx={{ color: "rgba(226,232,240,0.8)", fontWeight: 600 }}>#{index + 1}</Typography>
-        <Chip size="small" label={renderPlayersLabel(item)} sx={{ backgroundColor: item.stuck ? "rgba(120,53,15,0.28)" : "rgba(15,23,42,0.55)", color: item.stuck ? "#fbbf24" : item.color, border: `1px solid ${item.stuck ? "rgba(251,191,36,0.4)" : `${item.color}55`}`, borderRadius: "999px", fontWeight: 700 }} />
+        <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 600 }}>#{index + 1}</Typography>
+        <Chip size="small" label={renderPlayersLabel(item)} sx={{ backgroundColor: item.stuck ? "rgba(120,53,15,0.28)" : "var(--inset, #252d39)", color: item.stuck ? "#fbbf24" : item.color, border: `1px solid ${item.stuck ? "rgba(251,191,36,0.4)" : `${item.color}55`}`, borderRadius: "999px", fontWeight: 700 }} />
       </Stack>
       <Typography variant="h6" sx={{ fontWeight: 700, color: "#f8fafc", fontSize: compact ? "1.05rem" : undefined }}>{item.label}</Typography>
       <Typography variant="caption" sx={{ color: item.stuck ? "#fbbf24" : "rgba(148,163,184,0.7)" }}>{renderUpdatedLabel(item)}</Typography>
@@ -59,7 +59,7 @@ export default function LivePlayersControlPanelLiveGamesSection({
     <Box sx={{ width: "100%" }}>
       <Box
         sx={{
-          background: "rgba(15,23,42,0.45)",
+          background: "var(--inset, #252d39)",
           borderRadius: "16px",
           border: "1px solid rgba(148,163,184,0.18)",
           p: { xs: 2, md: 2.5 },
@@ -69,10 +69,10 @@ export default function LivePlayersControlPanelLiveGamesSection({
         }}
       >
         <Stack direction={{ xs: "column", md: "row" }} spacing={1} justifyContent="space-between">
-          <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.85)", letterSpacing: 1.2, fontWeight: 600 }}>
+          <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.2, fontWeight: 600 }}>
             {translate("Liveshower just nu", "Live shows right now")}
           </Typography>
-          <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.6)" }}>
+          <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
             {loadingLive
               ? translate("Uppdaterar…", "Updating…")
               : translate(`Totalt ${liveGamesList.length} spel`, `Total ${liveGamesList.length} games`)}
@@ -82,7 +82,7 @@ export default function LivePlayersControlPanelLiveGamesSection({
           {loadingLive ? (
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, py: 1 }}>
               <CircularProgress size={18} sx={{ color: "#22c55e" }} />
-              <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)" }}>
+              <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
                 {translate("Hämtar live-data…", "Fetching live data…")}
               </Typography>
             </Box>
@@ -100,7 +100,7 @@ export default function LivePlayersControlPanelLiveGamesSection({
                   value={String(selectedGame.id)}
                   label={translate("Välj spel", "Choose game")}
                   onChange={(event) => setSelectedGameId(event.target.value)}
-                  sx={{ color: "#f8fafc", borderRadius: "10px", backgroundColor: "rgba(15,23,42,0.72)", ".MuiOutlinedInput-notchedOutline": { borderColor: "rgba(148,163,184,0.25)" } }}
+                  sx={{ color: "#f8fafc", borderRadius: "10px", backgroundColor: "var(--inset, #252d39)", ".MuiOutlinedInput-notchedOutline": { borderColor: "rgba(148,163,184,0.25)" } }}
                   MenuProps={{
                     PaperProps: {
                       sx: {
@@ -121,7 +121,7 @@ export default function LivePlayersControlPanelLiveGamesSection({
               {gameCard(selectedGame, selectedGameIndex < 0 ? 0 : selectedGameIndex, true)}
             </Stack>
           ) : (
-            <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)", textAlign: "center" }}>
+            <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
               {translate("Ingen live-data tillgänglig just nu.", "No live data available right now.")}
             </Typography>
           )}
@@ -131,7 +131,7 @@ export default function LivePlayersControlPanelLiveGamesSection({
             <Grid item xs={12}>
               <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1 }}>
                 <CircularProgress size={18} sx={{ color: "#22c55e" }} />
-                <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)" }}>
+                <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
                   {translate("Hämtar live-data…", "Fetching live data…")}
                 </Typography>
               </Box>
@@ -142,7 +142,7 @@ export default function LivePlayersControlPanelLiveGamesSection({
               <Grid key={item.id} item xs={12} sm={6} md={4} lg={3}>
                 <Box
                   sx={{
-                    background: `linear-gradient(135deg, ${item.color}22, rgba(15,23,42,0.65))`,
+                    background: "var(--inset)",
                     borderRadius: "14px",
                     border: `1px solid ${item.color}44`,
                     p: 2,
@@ -152,7 +152,7 @@ export default function LivePlayersControlPanelLiveGamesSection({
                   }}
                 >
                   <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Typography variant="overline" sx={{ color: "rgba(226,232,240,0.8)", fontWeight: 600 }}>
+                    <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 600 }}>
                       #{index + 1}
                     </Typography>
                     <Chip
@@ -168,7 +168,7 @@ export default function LivePlayersControlPanelLiveGamesSection({
                           : "—"
                       }
                       sx={{
-                        backgroundColor: item.stuck ? "rgba(120,53,15,0.28)" : "rgba(15,23,42,0.55)",
+                        backgroundColor: item.stuck ? "rgba(120,53,15,0.28)" : "var(--inset, #252d39)",
                         color: item.stuck ? "#fbbf24" : item.color,
                         border: `1px solid ${item.stuck ? "rgba(251,191,36,0.4)" : `${item.color}55`}`,
                         borderRadius: "999px",
@@ -201,12 +201,12 @@ export default function LivePlayersControlPanelLiveGamesSection({
             ))}
           {!loadingLive && !liveGamesList.length && (
             <Grid item xs={12}>
-              <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)", textAlign: "center" }}>
+              <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
                 {translate("Ingen live-data tillgänglig just nu.", "No live data available right now.")}
               </Typography>
             </Grid>
           )}
-          {!loadingLive && liveGamesList.length > visibleLiveGames.length && (
+          {!loadingLive && (showAllLive || liveGamesList.length > visibleLiveGames.length) && (
             <Grid item xs={12} sx={{ display: "flex", justifyContent: "center", mt: 1 }}>
               <Chip
                 label={showAllLive ? translate("Visa mindre", "Show less") : translate("Visa fler", "Show more")}

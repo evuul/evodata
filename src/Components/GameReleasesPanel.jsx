@@ -45,7 +45,7 @@ function ReleaseCard({ release, locale, translate, featured = false }) {
         overflow: "hidden",
         borderRadius: "20px",
         minWidth: 0,
-        background: "rgba(15,23,42,0.62)",
+        background: "var(--inset, #252d39)",
         border: featured ? "1px solid rgba(250,204,21,0.38)" : "1px solid rgba(148,163,184,0.18)",
         boxShadow: featured ? "0 18px 44px rgba(15,23,42,0.28)" : "none",
       }}
@@ -124,7 +124,7 @@ function ReleaseCard({ release, locale, translate, featured = false }) {
         <Typography sx={{ color: "#fcd34d", fontWeight: 800, fontSize: "0.9rem" }}>
           {formatReleaseDate(release, locale, translate)}
         </Typography>
-        <Typography variant="body2" sx={{ color: "rgba(203,213,225,0.8)", lineHeight: 1.65 }}>
+        <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", lineHeight: 1.65 }}>
           {description}
         </Typography>
         <Link
@@ -160,7 +160,7 @@ export default function GameReleasesPanel() {
     <Box
       sx={{
         width: "100%",
-        mx: { xs: 0, sm: -3, md: -4 },
+        mx: 0,
         px: { xs: 2, sm: 3, md: 4 },
         py: { xs: 3, md: 4 },
         color: "#f8fafc",
@@ -174,7 +174,7 @@ export default function GameReleasesPanel() {
           <Typography variant="h3" sx={{ fontWeight: 900, fontSize: { xs: "1.9rem", sm: "2.5rem" } }}>
             {translate("Stora spelsläpp", "Major game releases")}
           </Typography>
-          <Typography sx={{ color: "rgba(203,213,225,0.76)", maxWidth: 720, lineHeight: 1.65 }}>
+          <Typography sx={{ color: "var(--sub, #cbd5e1)", maxWidth: 720, lineHeight: 1.65 }}>
             {translate(
               "Officiellt kommunicerade live- och game show-släpp från Evolution, med datum när bolaget har bekräftat dem.",
               "Officially announced Evolution live and game-show releases, with dates when confirmed by the company."
@@ -215,7 +215,7 @@ export default function GameReleasesPanel() {
               ))}
             </Box>
           ) : (
-            <Typography sx={{ color: "rgba(148,163,184,0.75)" }}>
+            <Typography sx={{ color: "var(--sub, #cbd5e1)" }}>
               {translate("Inga kommande större släpp är offentliggjorda just nu.", "No upcoming major releases are currently announced.")}
             </Typography>
           )}
@@ -234,7 +234,7 @@ export default function GameReleasesPanel() {
           </Stack>
         ) : null}
 
-        <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.66)", textAlign: "center", lineHeight: 1.6 }}>
+        <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center", lineHeight: 1.6 }}>
           {translate(
             "Datum och beskrivningar bygger på Evolutions officiella newsroom och produktroadmap. Poster utan exakt datum uppdateras först när Evolution kommunicerar ett datum.",
             "Dates and descriptions are based on Evolution's official newsroom and product roadmap. Entries without an exact date are updated only when Evolution announces one."

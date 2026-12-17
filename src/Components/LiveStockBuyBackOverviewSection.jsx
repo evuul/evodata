@@ -110,10 +110,10 @@ export default function LiveStockBuyBackOverviewSection({
         <Box
           sx={{
             mt: 2,
-            background: "linear-gradient(135deg, rgba(15,23,42,0.7), rgba(17,24,39,0.7))",
+            background: "var(--inset, #252d39)",
             border: "1px solid rgba(148,163,184,0.22)",
             borderRadius: { xs: "14px", md: "16px" },
-            mx: { xs: -2, sm: -3, md: -4 },
+            mx: 0,
             px: { xs: 2, sm: 3, md: 4 },
             py: { xs: 2, md: 2.5 },
           }}
@@ -125,10 +125,10 @@ export default function LiveStockBuyBackOverviewSection({
             justifyContent="space-between"
             sx={{ mb: { xs: 1.5, md: 1.8 } }}
           >
-            <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.85)", letterSpacing: 1.2 }}>
+            <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.2 }}>
               {translate("Nyckeltal för nya mandatet", "New mandate key metrics")}
             </Typography>
-            <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.72)" }}>
+            <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
               {translate(
                 `Det nya mandatet startade ${FORECAST_CAPITAL_UPDATE_DATE}.`,
                 `The new mandate started on ${FORECAST_CAPITAL_UPDATE_DATE}.`
@@ -146,19 +146,19 @@ export default function LiveStockBuyBackOverviewSection({
           >
             <Box
               sx={{
-                background: "linear-gradient(135deg, rgba(56,189,248,0.16), rgba(15,23,42,0.58))",
+                background: "var(--inset, #252d39)",
                 borderRadius: "14px",
                 border: "1px solid rgba(56,189,248,0.28)",
                 p: { xs: 1.6, md: 2 },
               }}
             >
-              <Typography variant="subtitle2" sx={{ color: "rgba(226,232,240,0.82)", fontWeight: 700 }}>
+              <Typography variant="subtitle2" sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 700 }}>
                 {translate("Använt mandat", "Mandate used")}
               </Typography>
               <Typography sx={{ fontWeight: 800, fontSize: { xs: "1.2rem", md: "1.35rem" }, color: "#f8fafc", mt: 0.4 }}>
                 {fmtCurrency(totalSpent)}
               </Typography>
-              <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.76)", mt: 0.5 }}>
+              <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", mt: 0.5 }}>
                 {translate("Budget:", "Budget:")} {fmtEuroMillions(buybackCash)} (≈ {fmtCurrency(buybackBudgetSek)})
               </Typography>
               {Number.isFinite(cashUsagePercent) && (
@@ -181,35 +181,35 @@ export default function LiveStockBuyBackOverviewSection({
 
             <Box
               sx={{
-                background: "linear-gradient(135deg, rgba(16,185,129,0.16), rgba(15,23,42,0.58))",
+                background: "var(--inset, #252d39)",
                 borderRadius: "14px",
                 border: "1px solid rgba(16,185,129,0.28)",
                 p: { xs: 1.6, md: 2 },
               }}
             >
-              <Typography variant="subtitle2" sx={{ color: "rgba(226,232,240,0.82)", fontWeight: 700 }}>
+              <Typography variant="subtitle2" sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 700 }}>
                 {translate("Veckotakt", "Weekly pace")}
               </Typography>
               <Typography sx={{ fontWeight: 800, fontSize: { xs: "1.2rem", md: "1.35rem" }, color: "#f8fafc", mt: 0.4 }}>
                 {translate(`${fmtNum(weekNow.totalShares)} aktier`, `${fmtNum(weekNow.totalShares)} shares`)}
               </Typography>
-              <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.76)", mt: 0.5 }}>
+              <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", mt: 0.5 }}>
                 {weekDeltaLabel}
               </Typography>
-              <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.76)", mt: 0.8, fontWeight: 600 }}>
+              <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", mt: 0.8, fontWeight: 600 }}>
                 {avgDailyLabel}
               </Typography>
             </Box>
 
             <Box
               sx={{
-                background: "linear-gradient(135deg, rgba(245,158,11,0.16), rgba(15,23,42,0.58))",
+                background: "var(--inset, #252d39)",
                 borderRadius: "14px",
                 border: "1px solid rgba(245,158,11,0.28)",
                 p: { xs: 1.6, md: 2 },
               }}
             >
-              <Typography variant="subtitle2" sx={{ color: "rgba(226,232,240,0.82)", fontWeight: 700 }}>
+              <Typography variant="subtitle2" sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 700 }}>
                 {translate("Kvar att köpa", "Remaining capacity")}
               </Typography>
               <Typography sx={{ fontWeight: 800, fontSize: { xs: "1.2rem", md: "1.35rem" }, color: "#f8fafc", mt: 0.4 }}>
@@ -217,7 +217,7 @@ export default function LiveStockBuyBackOverviewSection({
                   ? translate(`≈ ${fmtNum(sharesAffordable)} aktier`, `≈ ${fmtNum(sharesAffordable)} shares`)
                   : translate("Ingen livekurs", "No live price")}
               </Typography>
-              <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.76)", mt: 0.5 }}>
+              <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", mt: 0.5 }}>
                 {Number.isFinite(remainingCash)
                   ? translate(
                       `${fmtCurrency(remainingCash)} kvar och ${est && Number.isFinite(est.daysToCompletion) ? `${fmtNum(est.daysToCompletion)} handelsdagar kvar` : "ingen färdig prognos"}.`,
@@ -247,17 +247,17 @@ export default function LiveStockBuyBackOverviewSection({
         <Box
           sx={{
             mt: 2,
-            background: "rgba(15,23,42,0.55)",
+            background: "var(--inset, #252d39)",
             border: "1px solid rgba(148,163,184,0.18)",
             borderRadius: { xs: "14px", md: "16px" },
-            mx: { xs: -3, sm: -3, md: -4 },
+            mx: 0,
             px: { xs: 1.3, sm: 3, md: 4 },
             py: { xs: 2, md: 2.5 },
           }}
         >
           <Stack direction="row" spacing={1} alignItems="center">
             <CircularProgress size={18} sx={{ color: "#38bdf8" }} />
-            <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.72)" }}>
+            <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
               {translate("Laddar dagligt återköpsutrymme…", "Loading daily buyback capacity…")}
             </Typography>
           </Stack>
@@ -266,10 +266,10 @@ export default function LiveStockBuyBackOverviewSection({
         <Box
           sx={{
             mt: 2,
-            background: "rgba(15,23,42,0.55)",
+            background: "var(--inset, #252d39)",
             border: "1px solid rgba(248,113,113,0.22)",
             borderRadius: { xs: "14px", md: "16px" },
-            mx: { xs: -3, sm: -3, md: -4 },
+            mx: 0,
             px: { xs: 1.3, sm: 3, md: 4 },
             py: { xs: 2, md: 2.5 },
           }}
@@ -285,10 +285,10 @@ export default function LiveStockBuyBackOverviewSection({
         <Box
           sx={{
             mt: 2,
-            background: "rgba(15,23,42,0.55)",
+            background: "var(--inset, #252d39)",
             border: "1px solid rgba(148,163,184,0.18)",
             borderRadius: { xs: "14px", md: "16px" },
-            mx: { xs: -3, sm: -3, md: -4 },
+            mx: 0,
             px: { xs: 1.3, sm: 3, md: 4 },
             py: { xs: 2, md: 2.5 },
           }}
@@ -301,10 +301,10 @@ export default function LiveStockBuyBackOverviewSection({
             sx={{ mb: 1.5 }}
           >
             <Box>
-              <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.88)", letterSpacing: 1.2 }}>
+              <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.2 }}>
                 {translate("Dagligt återköpsutrymme", "Daily buyback capacity")}
               </Typography>
-              <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.72)", mt: 0.2 }}>
+              <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", mt: 0.2 }}>
                 {translate(
                   "Faktiska återköp jämfört med 25% av rullande snittvolym senaste 20 handelsdagarna (Yahoo Finance).",
                   "Actual repurchases compared with 25% of the rolling 20-trading-day average volume (Yahoo Finance)."
@@ -363,14 +363,14 @@ export default function LiveStockBuyBackOverviewSection({
                 <CartesianGrid stroke="rgba(148,163,184,0.14)" strokeDasharray="4 4" />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: isMobile ? 10 : 11, fill: "rgba(148,163,184,0.78)" }}
+                  tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }}
                   tickLine={false}
                   axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                   interval={complianceXAxisInterval}
                   minTickGap={isMobile ? 18 : 12}
                 />
                 <YAxis
-                  tick={{ fontSize: isMobile ? 10 : 11, fill: "rgba(148,163,184,0.78)" }}
+                  tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }}
                   tickLine={false}
                   axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                   width={isMobile ? 42 : 64}
@@ -382,9 +382,9 @@ export default function LiveStockBuyBackOverviewSection({
                   }}
                 />
                 <RechartsTooltip
-                  cursor={{ fill: "rgba(148,163,184,0.08)" }}
+                  cursor={{ fill: "var(--sub, #cbd5e1)" }}
                   contentStyle={{
-                    background: "rgba(15,23,42,0.96)",
+                    background: "var(--inset, #252d39)",
                     border: "1px solid rgba(96,165,250,0.25)",
                     borderRadius: 12,
                     color: "#f8fafc",
@@ -435,7 +435,7 @@ export default function LiveStockBuyBackOverviewSection({
           </Box>
 
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mt: 1.2 }}>
-            <Typography variant="caption" sx={{ color: "rgba(148,163,184,0.78)" }}>
+            <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
               {translate("Blå stapel = faktiskt återköp.", "Blue bar = actual repurchase.")}
             </Typography>
             <Typography variant="caption" sx={{ color: "rgba(190,242,100,0.9)" }}>
@@ -454,10 +454,10 @@ export default function LiveStockBuyBackOverviewSection({
       <Box
         sx={{
           mt: 2,
-          background: "rgba(15,23,42,0.55)",
+          background: "var(--inset, #252d39)",
           border: "1px solid rgba(148,163,184,0.18)",
           borderRadius: { xs: "14px", md: "16px" },
-          mx: { xs: -3, sm: -3, md: -4 },
+          mx: 0,
           px: { xs: 1, sm: 3, md: 4 },
           py: { xs: 2, md: 2.5 },
           height: isMobile ? 240 : 280,
@@ -467,7 +467,7 @@ export default function LiveStockBuyBackOverviewSection({
         {loading ? (
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", gap: 1 }}>
             <CircularProgress size={20} sx={{ color: "#38bdf8" }} />
-            <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)" }}>
+            <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
               {translate("Laddar tidslinje…", "Loading timeline…")}
             </Typography>
           </Box>
@@ -493,7 +493,7 @@ export default function LiveStockBuyBackOverviewSection({
                 <CartesianGrid stroke="rgba(148,163,184,0.15)" strokeDasharray="4 4" />
                 <XAxis
                   dataKey="x"
-                  tick={{ fontSize: isMobile ? 10 : 11, fill: "rgba(148,163,184,0.75)" }}
+                  tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }}
                   tickLine={false}
                   axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                   height={isMobile ? 36 : viewMode === "daily" ? 42 : 30}
@@ -504,7 +504,7 @@ export default function LiveStockBuyBackOverviewSection({
                   tickFormatter={overviewXAxisTickFormatter}
                 />
                 <YAxis
-                  tick={{ fontSize: isMobile ? 10 : 11, fill: "rgba(148,163,184,0.75)" }}
+                  tick={{ fontSize: isMobile ? 10 : 11, fill: "var(--sub, #cbd5e1)" }}
                   tickLine={false}
                   axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                   width={isMobile ? 40 : 60}
@@ -519,7 +519,7 @@ export default function LiveStockBuyBackOverviewSection({
                   }}
                 />
                 <RechartsTooltip
-                  contentStyle={{ background: "rgba(15,23,42,0.92)", border: "1px solid rgba(96,165,250,0.25)", borderRadius: 12, color: "#f8fafc" }}
+                  contentStyle={{ background: "var(--inset, #252d39)", border: "1px solid rgba(96,165,250,0.25)", borderRadius: 12, color: "#f8fafc" }}
                   formatter={(v) => [
                     translate(`${fmtThousands(v, 1)} k aktier`, `${fmtThousands(v, 1)} k shares`),
                     translate("Återköp", "Buybacks"),
@@ -530,7 +530,7 @@ export default function LiveStockBuyBackOverviewSection({
             </ResponsiveContainer>
           </Box>
         ) : (
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "rgba(148,163,184,0.75)" }}>
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "var(--sub, #cbd5e1)" }}>
             {translate(
               `Inga rader i nya mandatet ännu. Historik finns i övriga flikar från ${FORECAST_CAPITAL_UPDATE_DATE}.`,
               `No rows in the new mandate yet. Historical data is available in the other tabs from ${FORECAST_CAPITAL_UPDATE_DATE}.`

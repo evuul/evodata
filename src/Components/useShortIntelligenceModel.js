@@ -219,7 +219,7 @@ export function useShortIntelligenceModel({ isMobile, translate }) {
   const [publicPositionsError, setPublicPositionsError] = useState("");
 
   const tradingRanges = isMobile ? TRADING_RANGES_MOBILE : TRADING_RANGES_DESKTOP;
-  const [tradingRange, setTradingRange] = useState(tradingRanges[1]);
+  const [tradingRange, setTradingRange] = useState(30);
   const [tradingLoading, setTradingLoading] = useState(false);
   const [tradingError, setTradingError] = useState("");
   const [tradingItems, setTradingItems] = useState([]);
@@ -295,11 +295,13 @@ export function useShortIntelligenceModel({ isMobile, translate }) {
   const refreshBlanking = useCallback(() => loadBlanking(true), [loadBlanking]);
 
   const fetchTrading = useCallback(
-    async (days) => {
+    async (days, signal) => {
       setTradingLoading(true);
+      setAggregateShare(null);
       setTradingError("");
       try {
         const json = await fetchShortActivityShared(days);
+        if (signal.aborted) return;
         if (json?.ok === false) {
           throw new Error(json?.error || "Trading activity is unavailable");
         }
@@ -320,14 +322,14 @@ export function useShortIntelligenceModel({ isMobile, translate }) {
         });
         setAggregateShare(Number.isFinite(json?.aggregateShare) ? json.aggregateShare : null);
       } catch (error) {
-        console.error("Failed to fetch trading activity", error);
+        if (signal.aborted) return;
         setTradingError(
           error instanceof Error
             ? error.message
             : translate("Kunde inte hämta handelsdata", "Could not fetch trading data")
         );
       } finally {
-        setTradingLoading(false);
+        if (!signal.aborted) setTradingLoading(false);
       }
     },
     [translate]
@@ -338,7 +340,9 @@ export function useShortIntelligenceModel({ isMobile, translate }) {
   }, [loadBlanking]);
 
   useEffect(() => {
-    fetchTrading(tradingRange);
+    const controller = new AbortController();
+    fetchTrading(tradingRange, controller.signal);
+    return () => controller.abort();
   }, [fetchTrading, tradingRange]);
 
   const blankingSeries = useMemo(

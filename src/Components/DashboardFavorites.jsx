@@ -31,19 +31,47 @@ export default function DashboardFavorites({ activePanel, panelGroups, onPanelCh
   if (!currentLabel) return null;
 
   return (
-    <Box component="nav" aria-label={translate("Favoritvyer", "Favourite views")} sx={{ display: "flex", justifyContent: "center", alignItems: "center", flexWrap: "wrap", gap: 0.75, mb: 1.5 }}>
+    <Box
+      component="nav"
+      aria-label={translate("Favoritvyer", "Favourite views")}
+      sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: 0.75, mb: 0 }}
+    >
       <Button
         type="button"
         aria-pressed={selected}
-        aria-label={translate(`${selected ? "Ta bort" : "Spara"} ${currentLabel} ${selected ? "från" : "som"} favorit`, `${selected ? "Remove" : "Save"} ${currentLabel} ${selected ? "from" : "as"} favourites`)}
+        aria-label={translate(
+          `${selected ? "Ta bort" : "Spara"} ${currentLabel} ${selected ? "från" : "som"} favorit`,
+          `${selected ? "Remove" : "Save"} ${currentLabel} ${selected ? "from" : "as"} favourites`,
+        )}
         onClick={() => setFavorites((current) => toggleFavoritePanel(current, activePanel, values))}
         startIcon={selected ? <StarRoundedIcon /> : <StarBorderRoundedIcon />}
-        sx={{ color: selected ? "#fde68a" : "#cbd5e1", textTransform: "none", minHeight: 44 }}
+        sx={{
+          minWidth: 44,
+          "& .MuiButton-startIcon": { m: 0 },
+          gap: { sm: 0.75 },
+          color: selected ? "#fde68a" : "#cbd5e1",
+          textTransform: "none",
+          minHeight: 44,
+        }}
       >
-        {selected ? translate("Sparad favorit", "Saved favourite") : translate("Spara favorit", "Save favourite")}
+        <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+          {selected ? translate("Sparad favorit", "Saved favourite") : translate("Spara favorit", "Save favourite")}
+        </Box>
       </Button>
       {favorites.map((value) => (
-        <Button key={value} type="button" aria-current={value === activePanel ? "page" : undefined} onClick={(event) => onPanelChange(event, value)} sx={{ color: "#e2e8f0", border: "1px solid rgba(148,163,184,0.25)", borderRadius: 3, textTransform: "none", minHeight: 44 }}>
+        <Button
+          key={value}
+          type="button"
+          aria-current={value === activePanel ? "page" : undefined}
+          onClick={(event) => onPanelChange(event, value)}
+          sx={{
+            color: "#e2e8f0",
+            border: "1px solid rgba(148,163,184,0.25)",
+            borderRadius: 3,
+            textTransform: "none",
+            minHeight: 44,
+          }}
+        >
           {options.find((option) => option.value === value)?.label}
         </Button>
       ))}

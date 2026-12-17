@@ -84,7 +84,7 @@ export default function CashPositionCard({ financialReports, embedded = false })
   return (
     <Card
       sx={{
-        background: "linear-gradient(135deg, #0f172a, #1f2937)",
+        background: "var(--panel, #202938)",
         borderRadius: embedded ? "12px" : "16px",
         boxShadow: embedded ? "none" : "0 12px 30px rgba(0,0,0,0.35)",
         border: "1px solid rgba(148,163,184,0.16)",
@@ -120,7 +120,7 @@ export default function CashPositionCard({ financialReports, embedded = false })
               p: 1.75,
             }}
           >
-            <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.85)", fontWeight: 600 }}>
+            <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 600 }}>
               {translate("Senaste rapporterad kassa", "Latest reported cash")}
             </Typography>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
@@ -129,7 +129,7 @@ export default function CashPositionCard({ financialReports, embedded = false })
                 {latest ? fmtCash(latest.cash) : "–"}
               </Typography>
             </Stack>
-            <Typography variant="caption" sx={{ color: "rgba(226,232,240,0.7)" }}>
+            <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
               {translate(
                 "Hämtat från senaste kvartalsrapporten (cash end)",
                 "Sourced from the latest quarterly report (cash end)"
@@ -145,7 +145,7 @@ export default function CashPositionCard({ financialReports, embedded = false })
               p: 1.75,
             }}
           >
-            <Typography variant="body2" sx={{ color: "rgba(226,232,240,0.85)", fontWeight: 600 }}>
+            <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 600 }}>
               {translate("Förändring mot föregående kvartal", "Change vs previous quarter")}
             </Typography>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
@@ -154,7 +154,7 @@ export default function CashPositionCard({ financialReports, embedded = false })
                 {changeAbs != null ? `${fmtCash(changeAbs)} (${Number.isFinite(changePct) ? changePct.toFixed(1) + "%" : "–"})` : "–"}
               </Typography>
             </Stack>
-            <Typography variant="caption" sx={{ color: "rgba(226,232,240,0.7)" }}>
+            <Typography variant="caption" sx={{ color: "var(--sub, #cbd5e1)" }}>
               {previous
                 ? translate(`Föregående: ${previous.label}`, `Previous: ${previous.label}`)
                 : translate("Ingen föregående datapunkt", "No previous data point")}
@@ -165,7 +165,7 @@ export default function CashPositionCard({ financialReports, embedded = false })
         <Box
           sx={{
             height: 230,
-            background: "rgba(15,23,42,0.55)",
+            background: "var(--inset, #252d39)",
             border: "1px solid rgba(148,163,184,0.18)",
             borderRadius: "14px",
             p: 1,
@@ -183,14 +183,14 @@ export default function CashPositionCard({ financialReports, embedded = false })
                 ticks={xTicks}
                 interval={0}
                 tickFormatter={formatXAxisLabel}
-                tick={{ fill: "rgba(226,232,240,0.78)", fontSize: isMobile ? 10 : 12 }}
+                tick={{ fill: "var(--sub, #cbd5e1)", fontSize: isMobile ? 10 : 12 }}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 tickLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 minTickGap={isMobile ? 20 : 12}
                 tickMargin={8}
               />
               <YAxis
-                tick={{ fill: "rgba(226,232,240,0.78)", fontSize: isMobile ? 10 : 12 }}
+                tick={{ fill: "var(--sub, #cbd5e1)", fontSize: isMobile ? 10 : 12 }}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 tickLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 tickFormatter={formatYAxisLabel}
@@ -200,7 +200,7 @@ export default function CashPositionCard({ financialReports, embedded = false })
                 formatter={(value) => fmtCash(value)}
                 labelFormatter={(label) => translate(`Kvartal: ${label}`, `Quarter: ${label}`)}
                 contentStyle={{
-                  background: "rgba(15,23,42,0.95)",
+                  background: "var(--inset, #252d39)",
                   border: "1px solid rgba(56,189,248,0.35)",
                   borderRadius: 12,
                   color: "#e2e8f0",

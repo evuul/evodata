@@ -31,13 +31,13 @@ import { useTranslate } from "@/context/LocaleContext";
 import { formatSharesCompact } from "./utils";
 
 const COLORS = {
-  surface: "rgba(15,23,42,0.62)",
+  surface: "var(--inset, #252d39)",
   border: "rgba(148,163,184,0.18)",
   textPrimary: "#f8fafc",
   textSecondary: "rgba(203,213,225,0.78)",
   accent: "#38bdf8",
   grid: "rgba(148,163,184,0.14)",
-  tooltipBg: "rgba(15,23,42,0.92)",
+  tooltipBg: "var(--inset, #252d39)",
 };
 
 const TotalSharesView = ({
@@ -108,7 +108,7 @@ const TotalSharesView = ({
           sx={{
             flex: 1,
             minWidth: { xs: "100%", md: 220 },
-            background: "linear-gradient(135deg, rgba(59,130,246,0.18), rgba(15,118,110,0.2))",
+            background: "var(--inset, #252d39)",
             borderRadius: "16px",
             border: `1px solid rgba(56,189,248,0.35)`,
             px: 2.2,
@@ -132,7 +132,7 @@ const TotalSharesView = ({
           sx={{
             flex: 1,
             minWidth: { xs: "100%", md: 220 },
-            background: "linear-gradient(135deg, rgba(34,197,94,0.18), rgba(16,185,129,0.18))",
+            background: "var(--inset, #252d39)",
             borderRadius: "16px",
             border: `1px solid rgba(34,197,94,0.32)`,
             px: 2.2,
@@ -159,7 +159,7 @@ const TotalSharesView = ({
           sx={{
             flex: 1,
             minWidth: { xs: "100%", md: 220 },
-            background: "linear-gradient(135deg, rgba(244,114,182,0.18), rgba(185,28,28,0.16))",
+            background: "var(--inset, #252d39)",
             borderRadius: "16px",
             border: `1px solid rgba(248,113,113,0.35)`,
             px: 2.2,
@@ -192,7 +192,7 @@ const TotalSharesView = ({
           textColor="inherit"
           TabIndicatorProps={{ style: { display: "none" } }}
           sx={{
-            backgroundColor: "rgba(15,23,42,0.45)",
+            backgroundColor: "var(--inset, #252d39)",
             borderRadius: "999px",
             p: 0.5,
             minHeight: "unset",
@@ -202,7 +202,7 @@ const TotalSharesView = ({
             "& .MuiTab-root": {
               fontSize: { xs: "0.85rem", sm: "0.95rem", md: "1rem" },
               padding: { xs: "6px 12px", sm: "8px 18px" },
-              color: "rgba(203,213,225,0.75)",
+              color: "var(--sub, #cbd5e1)",
               textTransform: "none",
               borderRadius: "999px",
               minHeight: 36,
@@ -414,7 +414,7 @@ const TotalSharesView = ({
       </Typography>
       <TableContainer
         sx={{
-          backgroundColor: "rgba(15,23,42,0.5)",
+          backgroundColor: "var(--inset, #252d39)",
           borderRadius: "16px",
           border: `1px solid ${COLORS.border}`,
           backdropFilter: "blur(12px)",

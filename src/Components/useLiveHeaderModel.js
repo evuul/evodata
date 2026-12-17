@@ -4,8 +4,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTheme } from "@mui/material/styles";
-import useMediaQuery from "@/lib/useMuiMediaQuery";
 import { useStockPriceContext } from "../context/StockPriceContext";
 import { useFxRateContext } from "../context/FxRateContext";
 import { usePlayersLive } from "../context/PlayersLiveContext";
@@ -23,11 +21,7 @@ import { buildSupportUrl } from "@/lib/supportLinks";
 import financialCalendarEvents from "@/app/data/financialCalendar";
 import { formatLobbyAthLabel } from "@/lib/liveHeader";
 
-const SHOW_MY_PAGE_NEW_BADGE = true;
-
 export function useLiveHeaderModel() {
-  const theme = useTheme();
-  const isMobileMenu = useMediaQuery(theme.breakpoints.down("sm"));
   const {
     stockPrice,
     marketCap,
@@ -66,20 +60,8 @@ export function useLiveHeaderModel() {
   const [cashView, setCashView] = useState("cash");
   const [userMenuAnchor, setUserMenuAnchor] = useState(null);
   const { shortPercent, loadingShort } = useLiveHeaderShortInterest();
-  const { showDonationNudge, setShowDonationNudge, handleDismissDonationNudge } = useDonationNudge();
-  const {
-    activePanel,
-    setActivePanel,
-    panelValues,
-    panelGroups,
-    panelOptions,
-    handlePanelChange,
-    isLiveMoneyPanel,
-    isLivePanel,
-    mobileCardsRef,
-    mobileCardIndex,
-    scrollToCard,
-  } = useLiveHeaderNavigation({ isMobileMenu, translate });
+  const { showDonationNudge, handleDismissDonationNudge } = useDonationNudge();
+  const { activePanel, panelGroups, panelOptions, handlePanelChange } = useLiveHeaderNavigation({ translate });
 
   const fmtCap = useCallback(
     (value) => {
@@ -88,15 +70,12 @@ export function useLiveHeaderModel() {
       return `${billions.toLocaleString("sv-SE", {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1,
-      })} B SEK`;
+      })} ${translate("mdkr", "bn SEK")}`;
     },
-    [translate]
+    [translate],
   );
 
-  const timeFormatter = useMemo(
-    () => new Intl.DateTimeFormat("sv-SE", { hour: "2-digit", minute: "2-digit" }),
-    []
-  );
+  const timeFormatter = useMemo(() => new Intl.DateTimeFormat("sv-SE", { hour: "2-digit", minute: "2-digit" }), []);
 
   const formatTime = useCallback(
     (value) => {
@@ -105,7 +84,7 @@ export function useLiveHeaderModel() {
       if (!Number.isFinite(date.getTime())) return null;
       return timeFormatter.format(date);
     },
-    [timeFormatter]
+    [timeFormatter],
   );
 
   const fxRateNumber = useMemo(() => {
@@ -125,48 +104,36 @@ export function useLiveHeaderModel() {
         liveGames,
         gameColors: GAME_COLORS,
       }),
-    [playerGames, liveGames]
+    [playerGames, liveGames],
   );
-  const { top3, playersValue, zeroPlayerGames, stuckLiveGamesCount } = playerMetrics;
+  const { rankedRows, top3, playersValue, zeroPlayerGames, stuckLiveGamesCount } = playerMetrics;
 
   const stockChangeValue = stockPrice?.price?.regularMarketChangePercent?.raw;
   const stockMarketSessionPhase = stockPrice?.marketSessionPhase ?? null;
   const marketIsOpen = stockMarketSessionPhase === "open";
-  const stockSymbol = stockPrice?.price?.symbol ?? "EVO.ST";
-  const exchangeName =
-    stockPrice?.price?.fullExchangeName ?? stockPrice?.price?.exchangeName ?? "Nasdaq Stockholm";
-  const venueChipLabel = `${stockSymbol} · ${exchangeName}`;
-  const venueChipLabelMobile = stockSymbol;
-  const marketDotColor = marketIsOpen ? "#22c55e" : "#f87171";
-
   const priceDisplay = Number.isFinite(stockPriceValue)
     ? `${stockPriceValue.toLocaleString("sv-SE", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       })} SEK`
     : translate("Saknas", "N/A");
-  const changeDisplay = stockMarketSessionPhase === "pre-open"
-    ? translate("0,00% inför öppning", "0.00% before open")
-    : Number.isFinite(stockChangeValue)
-    ? translate(
-        `${stockChangeValue >= 0 ? "+" : ""}${stockChangeValue.toFixed(2)}% idag`,
-        `${stockChangeValue >= 0 ? "+" : ""}${stockChangeValue.toFixed(2)}% today`
-      )
-    : translate("Saknar föregående stängningskurs", "Previous close unavailable");
+  const percent = (value) => value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+  const signedPercent = (value) => (value >= 0 ? "+" : "") + percent(value);
+  const changeDisplay =
+    stockMarketSessionPhase === "pre-open"
+      ? translate("0,00% inför öppning", "0.00% before open")
+      : Number.isFinite(stockChangeValue)
+        ? signedPercent(stockChangeValue) + translate(" idag", " today")
+        : translate("Saknar föregående stängningskurs", "Previous close unavailable");
   const changeColor = Number.isFinite(stockChangeValue)
     ? stockChangeValue > 0
-      ? "#34d399"
+      ? "var(--sea)"
       : stockChangeValue < 0
-      ? "#f87171"
-      : "rgba(148,163,184,0.75)"
-    : "rgba(148,163,184,0.75)";
+        ? "#ffb5af"
+        : "var(--sub)"
+    : "var(--sub)";
 
-  const ytdLabel = Number.isFinite(ytdChangePercent)
-    ? translate(
-        `YTD ${ytdChangePercent >= 0 ? "+" : ""}${ytdChangePercent.toFixed(2)}%`,
-        `YTD ${ytdChangePercent >= 0 ? "+" : ""}${ytdChangePercent.toFixed(2)}%`
-      )
-    : null;
+  const ytdLabel = Number.isFinite(ytdChangePercent) ? "YTD " + signedPercent(ytdChangePercent) : null;
   const gainsLossLabel =
     Number.isFinite(daysWithGains) && Number.isFinite(daysWithLosses)
       ? translate(`${daysWithGains} upp · ${daysWithLosses} ned`, `${daysWithGains} up · ${daysWithLosses} down`)
@@ -175,13 +142,13 @@ export function useLiveHeaderModel() {
     () =>
       translate(
         "Serverkostnaden ökar när fler hittar hit. Jag är student och varje kaffe täcker databas + drift.",
-        "Traffic keeps growing and hosting costs climb. I build this as a student—each coffee keeps the DB and hosting alive."
+        "Traffic keeps growing and hosting costs climb. I build this as a student—each coffee keeps the DB and hosting alive.",
       ),
-    [translate]
+    [translate],
   );
   const donationNudgeClickLabel = useMemo(
     () => translate("Tryck på stötta-badgen →", "Tap the support badge →"),
-    [translate]
+    [translate],
   );
 
   const playersUpdatedLabel = playersLastUpdated ? formatTime(playersLastUpdated) : null;
@@ -210,37 +177,22 @@ export function useLiveHeaderModel() {
     const sign = delta > 0 ? "+" : "";
     const text = translate(
       `${hour}:00 · ${cmp.comparableGames} spel · ${cmp.requestedDays}d snitt: ${sign}${delta.toFixed(1)}% (bas ${Math.round(baseline).toLocaleString("sv-SE")})`,
-      `${hour}:00 · ${cmp.comparableGames} games · ${cmp.requestedDays}d avg: ${sign}${delta.toFixed(1)}% (base ${Math.round(baseline).toLocaleString("sv-SE")})`
+      `${hour}:00 · ${cmp.comparableGames} games · ${cmp.requestedDays}d avg: ${sign}${delta.toFixed(1)}% (base ${Math.round(baseline).toLocaleString("sv-SE")})`,
     );
     const color = delta > 0 ? "#86efac" : delta < 0 ? "#fca5a5" : "rgba(148,163,184,0.72)";
     return { text, color };
   }, [isAdminView, lobbyStats?.hourlyComparison, translate]);
   const stockUpdatedLabel = stockLastUpdated ? formatTime(stockLastUpdated) : null;
 
-  const blankningChipLabel = loadingShort
-    ? translate("Blankning: hämtar…", "Short interest: loading…")
-    : Number.isFinite(shortPercent)
-    ? translate(`Blankning: ${shortPercent.toFixed(2)}%`, `Short interest: ${shortPercent.toFixed(2)}%`)
-    : translate("Blankning: –", "Short interest: –");
-
-  const blankningChipLabelMobile = loadingShort
-    ? translate("Blankning…", "Short interest…")
-    : Number.isFinite(shortPercent)
-    ? translate(`Blankning ${shortPercent.toFixed(2)}%`, `Short interest ${shortPercent.toFixed(2)}%`)
-    : translate("Blankning –", "Short interest –");
-  const marketStatusChip = marketIsOpen
-    ? {
-        label: translate("Marknaden öppen", "Market open"),
-        bg: "rgba(16,185,129,0.18)",
-        color: "#86efac",
-        border: "1px solid rgba(134,239,172,0.35)",
-      }
-    : {
-        label: translate("Marknaden stängd", "Market closed"),
-        bg: "rgba(239,68,68,0.18)",
-        color: "#fecaca",
-        border: "1px solid rgba(252,165,165,0.35)",
-      };
+  const shortLabel =
+    translate("Blankning", "Short interest") +
+    " " +
+    (loadingShort ? "…" : Number.isFinite(shortPercent) ? percent(shortPercent) : "–");
+  const marketStatus = !stockMarketSessionPhase
+    ? null
+    : marketIsOpen
+      ? translate("Marknaden öppen", "Market open")
+      : translate("Marknaden stängd", "Market closed");
 
   const maintenanceWarningLabel = useMemo(() => {
     const parts = buildMaintenanceWarningParts(zeroPlayerGames);
@@ -248,41 +200,21 @@ export function useLiveHeaderModel() {
     const { shown, moreCount } = parts;
     const suffix = moreCount > 0 ? ` +${moreCount}` : "";
     return translate(
-      `Möjlig maintenance (0 spelare): ${shown}${suffix}`,
-      `Possible maintenance (0 players): ${shown}${suffix}`
+      `Möjligt underhåll (0 spelare): ${shown}${suffix}`,
+      `Possible maintenance (0 players): ${shown}${suffix}`,
     );
   }, [zeroPlayerGames, translate]);
 
-  const buybackSummaryDisplay = useMemo(() => {
-    if (!buybackSummary) return null;
-    return {
-      ...buybackSummary,
-      mandateLabel: Number.isFinite(buybackSummary.mandateEur)
-        ? `${(buybackSummary.mandateEur / 1_000_000).toLocaleString("sv-SE", { maximumFractionDigits: 0 })} M€`
-        : "—",
-      usedLabel:
-        Number.isFinite(buybackSummary.usedSek)
-          ? buybackSummary.usedSek >= 1_000_000_000
-            ? `${(buybackSummary.usedSek / 1_000_000_000).toLocaleString("sv-SE", { maximumFractionDigits: 1 })} mdkr`
-            : `${buybackSummary.usedSek.toLocaleString("sv-SE", { maximumFractionDigits: 0 })} kr`
-          : "—",
-      remainingLabel:
-        Number.isFinite(buybackSummary.remainingSek)
-          ? buybackSummary.remainingSek >= 1_000_000_000
-            ? `${(buybackSummary.remainingSek / 1_000_000_000).toLocaleString("sv-SE", { maximumFractionDigits: 1 })} mdkr`
-            : `${buybackSummary.remainingSek.toLocaleString("sv-SE", { maximumFractionDigits: 0 })} kr`
-          : "—",
-    };
-  }, [buybackSummary]);
+  const today = getStockholmTodayYmd();
   const nextCalendarEventChip = useMemo(() => {
-    const chip = buildNextCalendarChip(financialCalendarEvents, getStockholmTodayYmd());
+    const chip = buildNextCalendarChip(financialCalendarEvents, today);
     if (!chip) return null;
     return {
       label: translate(chip.labelSv, chip.labelEn),
       mobileLabel: translate(chip.mobileLabelSv, chip.mobileLabelEn),
       title: translate(chip.titleSv, chip.titleEn),
     };
-  }, [translate]);
+  }, [translate, today]);
 
   const handleLogout = useCallback(() => {
     logout();
@@ -333,46 +265,20 @@ export function useLiveHeaderModel() {
   }, [activePanel, isAuthenticated, locale, token]);
 
   return {
-    isMobileMenu,
-    stockPrice,
     marketCap,
     loadingPrice,
-    ytdChangePercent,
-    daysWithGains,
-    daysWithLosses,
-    stockLastUpdated,
-    liveGames,
     loadingPlayers,
-    playerGames,
-    playersLastUpdated,
-    lobbyStats,
-    isAuthenticated,
-    user,
-    token,
-    logout,
-    router,
     locale,
     setLocale,
     translate,
     cashView,
     setCashView,
     fmtCap,
-    formatTime,
-    shortPercent,
-    loadingShort,
-    lobbyAth,
     showDonationNudge,
-    setShowDonationNudge,
     handleDismissDonationNudge,
-    mobileCardsRef,
-    mobileCardIndex,
-    scrollToCard,
     userMenuAnchor,
     setUserMenuAnchor,
     playersValue,
-    venueChipLabel,
-    venueChipLabelMobile,
-    marketDotColor,
     priceDisplay,
     changeDisplay,
     changeColor,
@@ -383,27 +289,24 @@ export function useLiveHeaderModel() {
     playersUpdatedLabel,
     hourlyComparisonMeta,
     stockUpdatedLabel,
-    blankningChipLabel,
-    blankningChipLabelMobile,
+    shortLabel,
     nextCalendarEventChip,
-    marketStatusChip,
+    today,
+    lobbyAthLabel,
+    marketStatus,
     maintenanceWarningLabel,
     activePanel,
-    setActivePanel,
-    PANEL_VALUES: panelValues,
     panelOptions,
     panelGroups,
     handlePanelChange,
     handleLogout,
     userNameLabel,
     accountBadge,
-    isLiveMoneyPanel,
-    isLivePanel,
+    rankedRows,
     top3,
     supportUrl: buildSupportUrl("header"),
     donationNudgeUrl: buildSupportUrl("header_nudge"),
-    showMyPageNewBadge: SHOW_MY_PAGE_NEW_BADGE,
     stuckLiveGamesCount,
-    buybackSummary: buybackSummaryDisplay,
+    buybackSummary,
   };
 }

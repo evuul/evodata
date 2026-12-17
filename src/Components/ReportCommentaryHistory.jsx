@@ -29,7 +29,7 @@ export default function ReportCommentaryHistory({
             <Box
               key={entry.key}
               sx={{
-                background: "rgba(15,23,42,0.5)",
+                background: "var(--inset, #252d39)",
                 borderRadius: "20px",
                 border: "1px solid rgba(148,163,184,0.2)",
                 p: { xs: 2, md: 3 },
@@ -43,7 +43,7 @@ export default function ReportCommentaryHistory({
                   alignItems="center"
                   justifyContent="space-between"
                 >
-                  <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.7)", letterSpacing: 1.1 }}>
+                  <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.1 }}>
                     {translate("Kommentar", "Commentary")}
                   </Typography>
                   {entryDate ? (
@@ -68,7 +68,7 @@ export default function ReportCommentaryHistory({
 
               <Box
                 sx={{
-                  background: "rgba(15,23,42,0.45)",
+                  background: "var(--inset, #252d39)",
                   borderRadius: "18px",
                   border: "1px solid rgba(148,163,184,0.2)",
                   p: { xs: 2, md: 2.8 },
@@ -87,14 +87,14 @@ export default function ReportCommentaryHistory({
                           <Typography
                             component="li"
                             key={`entry-${entry.key}-pos-${idx}`}
-                            sx={{ color: "rgba(226,232,240,0.86)", lineHeight: 1.6 }}
+                            sx={{ color: "var(--sub, #cbd5e1)", lineHeight: 1.6 }}
                           >
                             {item}
                           </Typography>
                         ))}
                       </Stack>
                     ) : (
-                      <Typography sx={{ color: "rgba(226,232,240,0.65)", mt: 1 }}>
+                      <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 1 }}>
                         {translate("Ingen text angiven.", "No text provided.")}
                       </Typography>
                     )}
@@ -110,14 +110,14 @@ export default function ReportCommentaryHistory({
                           <Typography
                             component="li"
                             key={`entry-${entry.key}-neg-${idx}`}
-                            sx={{ color: "rgba(226,232,240,0.86)", lineHeight: 1.6 }}
+                            sx={{ color: "var(--sub, #cbd5e1)", lineHeight: 1.6 }}
                           >
                             {item}
                           </Typography>
                         ))}
                       </Stack>
                     ) : (
-                      <Typography sx={{ color: "rgba(226,232,240,0.65)", mt: 1 }}>
+                      <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 1 }}>
                         {translate("Ingen text angiven.", "No text provided.")}
                       </Typography>
                     )}
@@ -127,7 +127,7 @@ export default function ReportCommentaryHistory({
                     <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                       {translate("Tankar framåt", "Outlook")}
                     </Typography>
-                    <Typography sx={{ color: "rgba(226,232,240,0.8)", mt: 0.8, lineHeight: 1.7 }}>
+                    <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 0.8, lineHeight: 1.7 }}>
                       {entryOutlook}
                     </Typography>
                   </Box>
@@ -136,7 +136,7 @@ export default function ReportCommentaryHistory({
                     <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                       {translate("Aktieåterköp framåt", "Buybacks outlook")}
                     </Typography>
-                    <Typography sx={{ color: "rgba(226,232,240,0.8)", mt: 0.8, lineHeight: 1.7 }}>
+                    <Typography sx={{ color: "var(--sub, #cbd5e1)", mt: 0.8, lineHeight: 1.7 }}>
                       {entryBuybacks}
                     </Typography>
                   </Box>

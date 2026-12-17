@@ -8,7 +8,7 @@ import { mobileAccentFrameSx } from "@/lib/liveDashboardPresentation";
 
 const overviewCardSx = (frameColor) => ({
   ...mobileAccentFrameSx(frameColor),
-  background: "rgba(15,23,42,0.45)",
+  background: "var(--inset, #252d39)",
   borderRadius: "16px",
   boxSizing: "border-box",
   p: { xs: 2, md: 2.5 },
@@ -63,13 +63,13 @@ export default function LivePlayersControlPanelOverviewSection({
                 textAlign: "center",
               }}
             >
-              <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.85)", letterSpacing: 1.2, fontWeight: 600 }}>
+              <Typography variant="overline" sx={{ color: "var(--sub, #cbd5e1)", letterSpacing: 1.2, fontWeight: 600 }}>
                 {translate("Totalt live", "Total live players")}
               </Typography>
               {loadingLive ? (
                 <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1 }}>
                   <CircularProgress size={18} sx={{ color: "#22c55e" }} />
-                  <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)" }}>
+                  <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
                     {translate("Hämtar live-data…", "Fetching live data…")}
                   </Typography>
                 </Box>
@@ -81,7 +81,7 @@ export default function LivePlayersControlPanelOverviewSection({
                       {totalLiveDisplayValue != null ? numberFormatter.format(totalLiveDisplayValue) : "—"}
                     </Typography>
                   </Stack>
-                  <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)" }}>
+                  <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)" }}>
                     {playersUpdatedText}
                   </Typography>
                   {stuckLiveGamesCount > 0 ? (
@@ -133,12 +133,12 @@ export default function LivePlayersControlPanelOverviewSection({
                       {numberFormatter.format(todayPeakDisplayValue)}
                     </Typography>
                   </Stack>
-                  <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)", textAlign: "center" }}>
+                  <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
                     {todayPeakMetaText}
                   </Typography>
                 </>
               ) : (
-                <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)", textAlign: "center" }}>
+                <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
                   {translate("Inga datapunkter registrerade för idag ännu.", "No datapoints registered yet today.")}
                 </Typography>
               )}
@@ -171,12 +171,12 @@ export default function LivePlayersControlPanelOverviewSection({
                         {numberFormatter.format(yesterdayPeakDisplayValue)}
                       </Typography>
                     </Stack>
-                    <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)", textAlign: "center" }}>
+                    <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
                       {yesterdayPeakMetaText}
                     </Typography>
                   </>
                 ) : (
-                  <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)", textAlign: "center" }}>
+                  <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
                     {translate("Ingen peak registrerad för gårdagen.", "No peak recorded for yesterday.")}
                   </Typography>
                 )}
@@ -209,7 +209,7 @@ export default function LivePlayersControlPanelOverviewSection({
                       {numberFormatter.format(lobbyAthDisplay.value)}
                     </Typography>
                   </Stack>
-                  <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)", textAlign: "center" }}>
+                  <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
                     {lobbyAthDisplay.isToday
                       ? lobbyAthDisplay.dateLabel
                         ? translate(`Ny topp idag (${lobbyAthDisplay.dateLabel})`, `New high today (${lobbyAthDisplay.dateLabel})`)
@@ -220,7 +220,7 @@ export default function LivePlayersControlPanelOverviewSection({
                   </Typography>
                 </>
               ) : (
-                <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)", textAlign: "center" }}>
+                <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
                   {translate("Ingen ATH-data kunde beräknas.", "No ATH data could be calculated.")}
                 </Typography>
               )}
@@ -263,14 +263,14 @@ export default function LivePlayersControlPanelOverviewSection({
                     <Typography variant="h4" sx={{ fontWeight: 700, color: "#86efac", textAlign: "center" }}>
                       {topGrowthDisplay.percentText}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)", textAlign: "center" }}>
+                    <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
                       {translate(`Senaste ${topGrowthDays} dagar`, `Last ${topGrowthDays} days`)}
                       {topGrowthUseMa ? translate(` • glidande snitt ${topGrowthDays}d`, ` • moving avg ${topGrowthDays}d`) : ""}
                       {topGrowthDisplay.rangeText ? ` • ${topGrowthDisplay.rangeText}` : ""}
                     </Typography>
                   </>
                 ) : (
-                  <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)", textAlign: "center" }}>
+                  <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
                     {translate(
                       `Ingen positiv tillväxt senaste ${topGrowthDays} dagarna.`,
                       `No positive growth in the last ${topGrowthDays} days.`
@@ -279,7 +279,7 @@ export default function LivePlayersControlPanelOverviewSection({
                   </Typography>
                 )
               ) : (
-                <Typography variant="body2" sx={{ color: "rgba(148,163,184,0.75)", textAlign: "center" }}>
+                <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
                   {translate("Ingen trenddata tillgänglig.", "No trend data available.")}
                 </Typography>
               )}

@@ -34,38 +34,15 @@ export default function ShortIntellegenceTradingSection({
       : null;
 
   return (
-    <Box
-      sx={{
-        background: "rgba(15,23,42,0.55)",
-        border: "1px solid rgba(148,163,184,0.18)",
-        borderRadius: "16px",
-        mx: 0,
-        px: { xs: 2, sm: 2.5, md: 3 },
-        py: { xs: 2, md: 3 },
-        display: "flex",
-        flexDirection: "column",
-        gap: { xs: 2, md: 3 },
-        overflow: "visible",
-      }}
-      >
-      <Box sx={{ textAlign: "center" }}>
-        <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.78)", letterSpacing: 1.2 }}>
-          {translate("Handelsbrief", "Trading brief")}
-        </Typography>
-        <Typography sx={{ color: "rgba(226,232,240,0.74)", lineHeight: 1.6, mt: 0.4, maxWidth: 820 }}>
-          {translate(
-            "Här ser du blankarandel, volym, nettoposition och days to cover för den valda perioden.",
-            "Here you can see short share, volume, net position, and days to cover for the selected period."
-          )}
-        </Typography>
-      </Box>
-
-      <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center" justifyContent="center">
+    <Box sx={{ display:"grid", minWidth:0, gridTemplateColumns:"minmax(0,1fr)", gap:1.25 }}>
+      <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
+        <Typography sx={{fontSize:13,color:"var(--sub)",mr:"auto"}}>{translate("Blankarandel och handelsvolym", "Short share and trading volume")}</Typography>
         {tradingRanges.map((value) => (
           <Chip
             key={value}
             label={`${value}D`}
             size="small"
+            aria-pressed={tradingRange === value}
             onClick={() => setTradingRange(value)}
             sx={{
               backgroundColor:
@@ -82,7 +59,7 @@ export default function ShortIntellegenceTradingSection({
         ))}
       </Stack>
 
-      <Box sx={{ height: isMobile ? 280 : 320 }}>
+      <Box sx={{ height: isMobile ? 270 : "clamp(300px, 42vh, 500px)" }}>
         {tradingError ? (
           <Box
             sx={{
@@ -98,26 +75,21 @@ export default function ShortIntellegenceTradingSection({
         ) : tradingSeries.length ? (
           <Box
             sx={{
-              width: {
-                xs: "calc(100% + 32px)",
-                sm: "calc(100% + 48px)",
-                md: "100%",
-              },
-              mx: { xs: -2, sm: -3, md: 0 },
+              width: "100%",
               height: "100%",
             }}
           >
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
                 data={tradingSeries}
-                margin={{ top: 10, right: isMobile ? 4 : 0, left: 0, bottom: 8 }}
+                margin={{ top: 10, right: 16, left: 0, bottom: 8 }}
               >
                 <CartesianGrid stroke="rgba(148,163,184,0.15)" strokeDasharray="4 4" />
                 <XAxis
                   dataKey="xLabel"
                   tick={{
                     fontSize: isMobile ? 10 : 12,
-                    fill: "rgba(148,163,184,0.75)",
+                    fill: "var(--sub, #cbd5e1)",
                   }}
                   tickLine={false}
                   axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
@@ -196,7 +168,7 @@ export default function ShortIntellegenceTradingSection({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "rgba(148,163,184,0.65)",
+              color: "var(--sub, #cbd5e1)",
             }}
           >
             <Typography>
@@ -217,7 +189,7 @@ export default function ShortIntellegenceTradingSection({
         <Box>
           <Box
             sx={{
-              background: "rgba(250,204,21,0.12)",
+              background: "var(--inset)",
               borderRadius: "14px",
               border: "1px solid rgba(250,204,21,0.25)",
               p: 2.5,
@@ -235,7 +207,7 @@ export default function ShortIntellegenceTradingSection({
             <Typography variant="h5" sx={{ fontWeight: 700 }}>
               {latestTradingSummary?.currentShortInterestPercent ?? "–"}
             </Typography>
-            <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.85rem" }}>
+            <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.85rem" }}>
               {latestTradingSummary?.currentShortInterestDate ?? "–"}
             </Typography>
           </Box>
@@ -243,7 +215,7 @@ export default function ShortIntellegenceTradingSection({
         <Box>
           <Box
             sx={{
-              background: "rgba(74,222,128,0.12)",
+              background: "var(--inset)",
               borderRadius: "14px",
               border: "1px solid rgba(74,222,128,0.3)",
               p: 2.5,
@@ -263,7 +235,7 @@ export default function ShortIntellegenceTradingSection({
                 ? `${formatMillion(latestTradingSummary.volumeM, 1)} M aktier`
                 : "–"}
             </Typography>
-            <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.85rem" }}>
+            <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.85rem" }}>
               {translate(
                 `Netto blankning: ${latestTradingSummary ? latestTradingSummary.netChange : "–"} aktier`,
                 `Net shorting: ${latestTradingSummary ? latestTradingSummary.netChange : "–"} shares`
@@ -274,7 +246,7 @@ export default function ShortIntellegenceTradingSection({
         <Box>
           <Box
             sx={{
-              background: "rgba(148,163,184,0.12)",
+              background: "var(--inset)",
               borderRadius: "14px",
               border: "1px solid rgba(148,163,184,0.25)",
               p: 2.5,
@@ -282,7 +254,7 @@ export default function ShortIntellegenceTradingSection({
           >
             <Typography
               sx={{
-                color: "rgba(148,163,184,0.75)",
+                color: "var(--sub, #cbd5e1)",
                 fontSize: "0.85rem",
                 fontWeight: 600,
               }}
@@ -292,7 +264,7 @@ export default function ShortIntellegenceTradingSection({
             <Typography variant="h5" sx={{ fontWeight: 700 }}>
               {aggregateShare != null ? formatPercent(aggregateShare, 1) : "–"}
             </Typography>
-            <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.85rem" }}>
+            <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.85rem" }}>
               {translate("Andel av volym för vald period", "Share of volume for selected period")}
             </Typography>
           </Box>
@@ -300,7 +272,7 @@ export default function ShortIntellegenceTradingSection({
         <Box>
           <Box
             sx={{
-              background: "rgba(56,189,248,0.12)",
+              background: "var(--inset)",
               borderRadius: "14px",
               border: "1px solid rgba(56,189,248,0.25)",
               p: 2.5,
@@ -320,7 +292,7 @@ export default function ShortIntellegenceTradingSection({
             </Typography>
             <Typography
               sx={{
-                color: "rgba(148,163,184,0.75)",
+                color: "var(--sub, #cbd5e1)",
                 fontSize: "0.85rem",
                 visibility: "hidden",
               }}

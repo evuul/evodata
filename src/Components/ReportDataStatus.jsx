@@ -13,9 +13,24 @@ export default function ReportDataStatus({ data, model = false }) {
   const status = buildReportDataStatus(data, { model });
   if (!status) return null;
   return (
-    <Box sx={{ px: { xs: 1, sm: 2 }, pb: 2 }}>
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: 1,
+        px: { xs: 1.5, sm: 2 },
+        py: 1,
+        "& [role=note]": { pt: 0, mt: 0 },
+      }}
+    >
       <DataStatusLine status={status} locale={locale} translate={translate} />
-      <Link href="https://www.evolution.com/investors/financial-publications/reports" target="_blank" rel="noopener noreferrer" sx={{ color: "#82c1ff", fontSize: 12, display: "inline-flex", py: 1 }}>
+      <Link
+        href="https://www.evolution.com/investors/financial-publications/reports"
+        target="_blank"
+        rel="noopener noreferrer"
+        sx={{ color: "var(--sky, #82c1ff)", fontSize: 12, display: "inline-flex", py: 0.25 }}
+      >
         {translate("Källa: Evolutions rapporter", "Source: Evolution reports")}
       </Link>
     </Box>

@@ -16,14 +16,14 @@ function AccuracyMetric({ label, value, helper, color }) {
       sx={{
         border: "1px solid rgba(148,163,184,0.16)",
         borderRadius: "12px",
-        background: "rgba(15,23,42,0.4)",
+        background: "var(--inset, #252d39)",
         px: 1.8,
         py: 1.5,
       }}
     >
       <Typography
         sx={{
-          color: "rgba(148,163,184,0.78)",
+          color: "var(--sub, #cbd5e1)",
           fontSize: "0.72rem",
           fontWeight: 750,
           letterSpacing: 0.55,
@@ -35,7 +35,7 @@ function AccuracyMetric({ label, value, helper, color }) {
       <Typography sx={{ color, fontSize: "1.28rem", fontWeight: 800, mt: 0.45 }}>
         {value}
       </Typography>
-      <Typography sx={{ color: "rgba(226,232,240,0.62)", fontSize: "0.76rem", mt: 0.2 }}>
+      <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.76rem", mt: 0.2 }}>
         {helper}
       </Typography>
     </Box>

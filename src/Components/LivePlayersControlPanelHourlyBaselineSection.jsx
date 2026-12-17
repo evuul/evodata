@@ -97,7 +97,7 @@ export default function LivePlayersControlPanelHourlyBaselineSection({
   return (
     <Box sx={{
       ...mobileAccentFrameSx("rgba(56,189,248,0.44)"), width: "100%", minWidth: 0,
-      background: "rgba(15,23,42,0.65)", borderRadius: 2, boxSizing: "border-box",
+      background: "var(--inset, #252d39)", borderRadius: 2, boxSizing: "border-box",
       p: { xs: 1.5, sm: 2.5 }, display: "flex", flexDirection: "column", gap: 2.5,
     }}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" spacing={1.5}>

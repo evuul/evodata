@@ -46,7 +46,7 @@ export default function BuybackNavigation({ isMobile, subView, setSubView, trans
                   border: active ? '1px solid rgba(56,189,248,0.55)' : '1px solid rgba(148,163,184,0.2)',
                   background: active
                     ? 'linear-gradient(135deg, rgba(56,189,248,0.25), rgba(15,23,42,0.55))'
-                    : 'rgba(15,23,42,0.38)',
+                    : 'var(--inset, #252d39)',
                   color: active ? '#f8fafc' : 'rgba(226,232,240,0.78)',
                   fontSize: '0.88rem',
                   fontWeight: active ? 700 : 600,
@@ -79,7 +79,7 @@ export default function BuybackNavigation({ isMobile, subView, setSubView, trans
               value={opt.value}
               sx={{
                 textTransform: 'none',
-                color: 'rgba(226,232,240,0.75)',
+                color: 'var(--sub, #cbd5e1)',
                 border: 0,
                 borderRadius: '999px!important',
                 px: { xs: 1.6, md: 2.2 },

@@ -2,7 +2,8 @@
 
 // Full-width deep-dive view for the financial overview card.
 
-import { Box, FormControl, InputLabel, MenuItem, Select, Stack, Typography, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import FinancialToolbar from "./FinancialToolbar";
+import { Box, Stack, Typography } from "@mui/material";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -16,9 +17,6 @@ import {
 } from "recharts";
 import FinancialOverviewCardRegulatedSection from "./FinancialOverviewCardRegulatedSection";
 import CashPositionCard from "./CashPositionCard";
-
-const BUYBACK_CONTROL = "rgba(148,163,184,0.12)";
-const BUYBACK_ACTIVE_CONTROL = "rgba(56,189,248,0.28)";
 
 export default function FinancialOverviewCardWideSection({
   isMobile,
@@ -103,19 +101,19 @@ export default function FinancialOverviewCardWideSection({
       return (
         <Box sx={{ height: "100%", minHeight: 0, display: "flex", flexDirection: "column" }}>
           <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ px: 0.5, mb: 0.5 }}>
-            <Typography sx={{ color: "rgba(226,232,240,0.82)", fontWeight: 650, fontSize: "0.9rem" }}>
+            <Typography sx={{ color: "var(--sub, #cbd5e1)", fontWeight: 650, fontSize: "0.9rem" }}>
               {config?.label}
             </Typography>
-            <Typography sx={{ color: "rgba(148,163,184,0.78)", fontSize: "0.75rem", letterSpacing: 0.5 }}>
+            <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.75rem", letterSpacing: 0.5 }}>
               {config?.unit === "€M" ? "MEUR" : config?.unit}
             </Typography>
           </Stack>
           <Box sx={{ flex: 1, minHeight: 0 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={wideSelectedSeries} margin={{ top: 12, right: 14, left: 4, bottom: 4 }}>
+              <AreaChart data={wideSelectedSeries} margin={{ top: 12, right: 26, left: 0, bottom: 4 }}>
                 <defs>
                   <linearGradient id={wideGradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={config?.accent || "#60a5fa"} stopOpacity={0.52} />
+                    <stop offset="5%" stopColor={wideMetric === "revenue" ? "var(--sky)" : config?.accent || "var(--sky)"} stopOpacity={0.25} />
                     <stop offset="95%" stopColor="#0f172a" stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -123,19 +121,19 @@ export default function FinancialOverviewCardWideSection({
                 <XAxis
                   dataKey="xLabel"
                   ticks={wideXAxisTicks}
-                  interval={0}
+                  interval="preserveStartEnd"
                   tickFormatter={formatWideXAxisTick}
-                  tick={{ fontSize: isMobile ? 10 : 12, fill: "rgba(203,213,225,0.72)" }}
+                  tick={{ fontSize: isMobile ? 10 : 12, fill: "var(--sub, #cbd5e1)" }}
                   tickLine={false}
                   tickMargin={10}
                   axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                 />
                 <YAxis
                   ticks={wideChartTicks}
-                  tick={{ fontSize: isMobile ? 10 : 12, fill: "rgba(203,213,225,0.72)" }}
+                  tick={{ fontSize: isMobile ? 10 : 12, fill: "var(--sub, #cbd5e1)" }}
                   tickLine={false}
                   tickMargin={8}
-                  width={isMobile ? 42 : 56}
+                  width={isMobile ? 45 : 56}
                   axisLine={false}
                   domain={wideChartDomain}
                   tickFormatter={(value) => {
@@ -149,7 +147,7 @@ export default function FinancialOverviewCardWideSection({
                 <RechartsTooltip
                   cursor={{ stroke: "rgba(148,163,184,0.38)", strokeDasharray: "4 4" }}
                   contentStyle={{
-                    background: "rgba(15,23,42,0.96)",
+                    background: "var(--inset, #252d39)",
                     border: `1px solid ${config?.border || "rgba(96,165,250,0.25)"}`,
                     borderRadius: 12,
                     color: "#f8fafc",
@@ -158,13 +156,14 @@ export default function FinancialOverviewCardWideSection({
                   formatter={(value) => [formatMetricValue(metricConfigs, wideMetric, Number(value)), config?.label]}
                 />
                 <Area
+                  isAnimationActive={false}
                   type="linear"
                   dataKey={config?.valueKey}
-                  stroke={config?.accent || "#60a5fa"}
+                  stroke={wideMetric === "revenue" ? "var(--sky)" : config?.accent || "var(--sky)"}
                   strokeWidth={2.5}
-                  fill={wideRange === "max" && wideMetric === "revenue" ? `url(#${wideGradientId})` : "transparent"}
+                  fill={`url(#${wideGradientId})`}
                   fillOpacity={1}
-                  dot={false}
+                  dot={wideSelectedSeries.length <= 8 ? { r: 3 } : false}
                   activeDot={{ r: 5, strokeWidth: 2, fill: "#0f172a" }}
                 />
                 {latestPoint && Number.isFinite(latestPoint[config?.valueKey]) && (
@@ -172,7 +171,7 @@ export default function FinancialOverviewCardWideSection({
                     x={latestPoint.xLabel}
                     y={latestPoint[config.valueKey]}
                     r={4.5}
-                    fill={config?.accent || "#60a5fa"}
+                    fill={wideMetric === "revenue" ? "var(--sky)" : config?.accent || "var(--sky)"}
                     stroke="#dbeafe"
                     strokeWidth={2}
                   />
@@ -187,24 +186,24 @@ export default function FinancialOverviewCardWideSection({
     if (wideMetric === "geo" && wideGeoSeries.length) {
       return (
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={wideGeoSeries} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+          <AreaChart data={wideGeoSeries} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
             <CartesianGrid stroke="rgba(148,163,184,0.15)" strokeDasharray="4 4" />
             <XAxis
               dataKey="xLabel"
-              tick={{ fontSize: isMobile ? 11 : 12, fill: "rgba(148,163,184,0.75)" }}
+              tick={{ fontSize: isMobile ? 11 : 12, fill: "var(--sub, #cbd5e1)" }}
               tickLine={false}
               axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
               minTickGap={isMobile ? 8 : 16}
             />
             <YAxis
-              tick={{ fontSize: isMobile ? 11 : 12, fill: "rgba(148,163,184,0.75)" }}
+              tick={{ fontSize: isMobile ? 11 : 12, fill: "var(--sub, #cbd5e1)" }}
               tickLine={false}
               axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
               tickFormatter={(value) => formatMillion(value, value >= 100 ? 0 : 1)}
             />
             <RechartsTooltip
               contentStyle={{
-                background: "rgba(15,23,42,0.92)",
+                background: "var(--inset, #252d39)",
                 border: "1px solid rgba(168,85,247,0.25)",
                 borderRadius: 12,
                 color: "#f8fafc",
@@ -214,7 +213,7 @@ export default function FinancialOverviewCardWideSection({
               }
               formatter={(value, name) => [`${formatMillion(Number(value), Number(value) >= 100 ? 0 : 1)} €M`, name]}
             />
-            <Legend verticalAlign="top" height={28} wrapperStyle={{ color: "rgba(226,232,240,0.78)" }} />
+            <Legend verticalAlign="top" height={28} wrapperStyle={{ color: "var(--sub, #cbd5e1)" }} />
             <Area
               type="monotone"
               dataKey="europe"
@@ -273,24 +272,24 @@ export default function FinancialOverviewCardWideSection({
     if (wideMetric === "productMix" && wideProductMixSeries.length) {
       return (
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={wideProductMixSeries} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+          <AreaChart data={wideProductMixSeries} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
             <CartesianGrid stroke="rgba(148,163,184,0.15)" strokeDasharray="4 4" />
             <XAxis
               dataKey="xLabel"
-              tick={{ fontSize: isMobile ? 11 : 12, fill: "rgba(148,163,184,0.75)" }}
+              tick={{ fontSize: isMobile ? 11 : 12, fill: "var(--sub, #cbd5e1)" }}
               tickLine={false}
               axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
               minTickGap={isMobile ? 8 : 16}
             />
             <YAxis
-              tick={{ fontSize: isMobile ? 11 : 12, fill: "rgba(148,163,184,0.75)" }}
+              tick={{ fontSize: isMobile ? 11 : 12, fill: "var(--sub, #cbd5e1)" }}
               tickLine={false}
               axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
               tickFormatter={(value) => formatMillion(value, value >= 100 ? 0 : 1)}
             />
             <RechartsTooltip
               contentStyle={{
-                background: "rgba(15,23,42,0.92)",
+                background: "var(--inset, #252d39)",
                 border: "1px solid rgba(56,189,248,0.25)",
                 borderRadius: 12,
                 color: "#f8fafc",
@@ -300,7 +299,7 @@ export default function FinancialOverviewCardWideSection({
               }
               formatter={(value, name) => [`${formatMillion(Number(value), Number(value) >= 100 ? 0 : 1)} €M`, name]}
             />
-            <Legend verticalAlign="top" height={28} wrapperStyle={{ color: "rgba(226,232,240,0.78)" }} />
+            <Legend verticalAlign="top" height={28} wrapperStyle={{ color: "var(--sub, #cbd5e1)" }} />
             <Area
               type="monotone"
               dataKey="liveCasino"
@@ -333,7 +332,7 @@ export default function FinancialOverviewCardWideSection({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "rgba(148,163,184,0.65)",
+          color: "var(--sub, #cbd5e1)",
         }}
       >
         <Typography>{translate("Ingen data att visualisera för valt läge.", "No data for selected view.")}</Typography>
@@ -341,253 +340,18 @@ export default function FinancialOverviewCardWideSection({
     );
   };
 
+  const embedded = wideMetric === "cash" || wideMetric === "regulated";
+  const profit = Number.isFinite(currentYearProfit)
+    ? [translate("Ack. vinst","YTD profit"), latestReport?.quarter, latestReport?.year, "·", formatMillion(currentYearProfit, 1), "MEUR"].filter(Boolean).join(" ")
+    : null;
   return (
-    <Box
-      sx={{
-        mt: { xs: 3, md: 4 },
-        width: { xs: "100%", sm: "100vw" },
-        mx: { xs: 0, sm: "calc(50% - 50vw)" },
-        px: { xs: 2, sm: 3, md: 4, lg: 6 },
-        py: { xs: 3, md: 4 },
-        boxSizing: "border-box",
-        overflowX: "hidden",
-      }}
-    >
-      <Stack spacing={{ xs: 2, md: 3 }} sx={{ width: "100%", maxWidth: 1700, mx: "auto" }}>
-        <Box sx={{ textAlign: "center" }}>
-            <Typography variant="overline" sx={{ color: "rgba(148,163,184,0.7)", letterSpacing: 1.2 }}>
-            {translate("Finansiell översikt", "Financial overview")}
-          </Typography>
-          <Typography variant={isMobile ? "h5" : "h4"} sx={{ fontWeight: 800, color: "#f8fafc" }}>
-            {translate("Omsättning, marginal & lönsamhet", "Revenue, margin & profitability")}
-          </Typography>
-          <Typography sx={{ color: "rgba(226,232,240,0.7)" }}>
-            {translate(
-              "Följ tillväxt, lönsamhet och intäktsmix från rapport till rapport.",
-              "Track growth, profitability, and revenue mix from report to report."
-            )}
-          </Typography>
-        </Box>
-
-        <Stack
-          direction="column"
-          spacing={{ xs: 1.2, md: 1.5 }}
-          alignItems="stretch"
-        >
-          <FormControl size="small" fullWidth sx={{ display: { xs: "flex", sm: "none" } }}>
-            <InputLabel
-              id="financial-metric-select-label"
-              sx={{ color: "rgba(248,250,252,0.82)", "&.Mui-focused": { color: "#f8fafc" } }}
-            >
-              {translate("Välj mätvärde", "Choose metric")}
-            </InputLabel>
-            <Select
-              labelId="financial-metric-select-label"
-              value={wideMetric}
-              label={translate("Välj mätvärde", "Choose metric")}
-              onChange={(event) => setWideMetric(event.target.value)}
-              sx={{
-                color: "#f8fafc",
-                fontWeight: 700,
-                borderRadius: "12px",
-                backgroundColor: "rgba(15,23,42,0.72)",
-                "& .MuiSelect-icon": { color: "rgba(226,232,240,0.75)" },
-                "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(148,163,184,0.25)" },
-              }}
-              MenuProps={{
-                PaperProps: {
-                  sx: { color: "#f8fafc", backgroundColor: "#111c2f" },
-                },
-              }}
-            >
-              {metricToggleOptions.map((option) => (
-                <MenuItem key={`mobile-metric-${option.value}`} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          <ToggleButtonGroup
-            value={wideMetric}
-            exclusive
-            onChange={(_e, v) => v && setWideMetric(v)}
-            size="small"
-            sx={{
-              display: { xs: "none", sm: "inline-flex" },
-              backgroundColor: BUYBACK_CONTROL,
-              borderRadius: "999px",
-              p: 0.5,
-              flexWrap: { xs: "wrap", sm: "nowrap" },
-              alignSelf: "center",
-              width: { xs: "100%", sm: "auto" },
-              maxWidth: "100%",
-              overflowX: { xs: "visible", sm: "auto" },
-              scrollbarWidth: "none",
-              "&::-webkit-scrollbar": { display: "none" },
-            }}
-          >
-            {metricToggleOptions.map((option) => (
-              <ToggleButton
-                key={`wide-${option.value}`}
-                value={option.value}
-                sx={{
-                  textTransform: "none",
-                  color: "rgba(226,232,240,0.75)",
-                  border: 0,
-                  borderRadius: "999px!important",
-                  px: { xs: 1.5, md: 2.2 },
-                  "&.Mui-selected": {
-                    color: "#f8fafc",
-                    backgroundColor: BUYBACK_ACTIVE_CONTROL,
-                  },
-                }}
-              >
-                {option.label}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-
-          <Stack
-            direction="row"
-            spacing={1}
-            alignItems="center"
-            justifyContent="center"
-            useFlexGap
-            flexWrap="wrap"
-          >
-            {Number.isFinite(currentYearProfit) && (
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1.1,
-                  minWidth: { xs: 190, md: 230 },
-                  mr: 0,
-                  background: "linear-gradient(135deg, rgba(34,197,94,0.2), rgba(34,197,94,0.08))",
-                  borderRadius: "12px",
-                  border: "1px solid rgba(34,197,94,0.35)",
-                  px: { xs: 1.4, md: 2 },
-                  py: { xs: 0.7, md: 0.85 },
-                }}
-              >
-                <Box
-                  sx={{
-                    width: 8,
-                    height: 30,
-                    borderRadius: "999px",
-                    background: "linear-gradient(180deg, #22c55e, #16a34a)",
-                    boxShadow: "0 0 10px rgba(34,197,94,0.45)",
-                  }}
-                />
-                <Box>
-                  <Typography
-                    sx={{
-                      color: "rgba(148,163,184,0.75)",
-                      fontSize: "0.7rem",
-                      letterSpacing: 0.5,
-                      textTransform: "uppercase",
-                    }}
-                  >
-                    {translate(
-                      `Ack. vinst ${latestReport?.year || ""}`,
-                      `YTD profit ${latestReport?.year || ""}`
-                    )}
-                  </Typography>
-                  <Typography sx={{ fontWeight: 700, color: "#f8fafc", fontSize: "1rem" }}>
-                    {`${formatMillion(currentYearProfit, 1)} €M`}
-                  </Typography>
-                  {latestReport?.quarter && (
-                    <Typography sx={{ color: "rgba(148,163,184,0.72)", fontSize: "0.68rem" }}>
-                      {translate(`T.o.m. ${latestReport.quarter}`, `Through ${latestReport.quarter}`)}
-                    </Typography>
-                  )}
-                </Box>
-              </Box>
-            )}
-
-            <ToggleButtonGroup
-              value={wideRange}
-              exclusive
-              onChange={(_e, v) => v && setWideRange(v)}
-              size="small"
-              aria-label={translate("Tidsperiod", "Time range")}
-              sx={{ backgroundColor: BUYBACK_CONTROL, borderRadius: "999px", p: 0.5 }}
-            >
-              {chartRangeOptions.map((option) => (
-                <ToggleButton
-                  key={`wide-range-${option.value}`}
-                  value={option.value}
-                  sx={{
-                    textTransform: "none",
-                    color: "rgba(226,232,240,0.75)",
-                    border: 0,
-                    borderRadius: "999px!important",
-                    px: { xs: 1.25, md: 1.6 },
-                    "&.Mui-selected": {
-                      color: "#f8fafc",
-                      backgroundColor: BUYBACK_ACTIVE_CONTROL,
-                    },
-                  }}
-                >
-                  {option.label}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-
-            <ToggleButtonGroup
-              value={wideViewMode}
-              exclusive
-              onChange={(_e, v) => v && setWideViewMode(v)}
-              size="small"
-              sx={{ backgroundColor: BUYBACK_CONTROL, borderRadius: "999px", p: 0.5 }}
-            >
-              {viewToggleOptions.map((option) => (
-                <ToggleButton
-                  key={`wide-${option.value}`}
-                  value={option.value}
-                  disabled={wideMetric === "dividend" && option.value === "quarterly"}
-                  sx={{
-                    textTransform: "none",
-                    color: "rgba(226,232,240,0.75)",
-                    border: 0,
-                    borderRadius: "999px!important",
-                    px: { xs: 1.5, md: 2 },
-                    "&.Mui-selected": {
-                      color: "#f8fafc",
-                      backgroundColor: BUYBACK_ACTIVE_CONTROL,
-                    },
-                  }}
-                >
-                  {option.label}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </Stack>
-        </Stack>
-
-        <Box
-          sx={{
-            width: "100%",
-          }}
-        >
-          <Box
-            sx={{
-              background: "rgba(15,23,42,0.55)",
-              borderRadius: "16px",
-              border: "1px solid rgba(148,163,184,0.18)",
-              p: { xs: 2, md: 2.5 },
-              height: { xs: "auto", lg: "100%" },
-              width: "100%",
-              minHeight: { xs: 390, lg: 590 },
-              position: "relative",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <Box sx={{ height: { xs: 280, md: 370 }, minHeight: { xs: 280, md: 370 } }}>
-              {renderMetricChart()}
-            </Box>
+    <Box sx={{ width: "100%", minWidth: 0, px: {xs:1.25,sm:2}, pb:2 }}>
+      <FinancialToolbar metrics={metricToggleOptions} metric={[wideMetric,setWideMetric]}
+        ranges={chartRangeOptions} range={[wideRange,setWideRange]}
+        modes={viewToggleOptions} mode={[wideViewMode,setWideViewMode]} profit={profit} />
+      <Box sx={{ minWidth:0, height: embedded ? "auto" : {xs:265, sm:"clamp(290px, 43vh, 500px)"} }}>
+        {renderMetricChart()}
+      </Box>
 
             {wideMetric === "geo" && wideGeoSnapshot?.regions?.length ? (
               <Box sx={{ mt: { xs: 1.5, md: 2 } }}>
@@ -605,12 +369,12 @@ export default function FinancialOverviewCardWideSection({
                         background: "rgba(59,130,246,0.08)",
                         borderRadius: "14px",
                         border: "1px solid rgba(96,165,250,0.25)",
-                        p: 1.6,
+                        p: {xs:1.1,sm:1.6},
                       }}
                     >
                       <Typography
                         sx={{
-                          color: "rgba(226,232,240,0.7)",
+                          color: "var(--sub, #cbd5e1)",
                           fontSize: "0.75rem",
                           letterSpacing: 0.6,
                           textTransform: "uppercase",
@@ -621,7 +385,7 @@ export default function FinancialOverviewCardWideSection({
                       <Typography variant="h6" sx={{ fontWeight: 700 }}>
                         {`${formatMillion(region.value, region.value >= 100 ? 0 : 1)} €M`}
                       </Typography>
-                      <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.8rem" }}>
+                      <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.8rem" }}>
                         {formatShare(region.share)}
                       </Typography>
                     </Box>
@@ -642,12 +406,12 @@ export default function FinancialOverviewCardWideSection({
                       background: "rgba(56,189,248,0.12)",
                       borderRadius: "14px",
                       border: "1px solid rgba(56,189,248,0.25)",
-                      p: 1.6,
+                      p: {xs:1.1,sm:1.6},
                     }}
                   >
                     <Typography
                       sx={{
-                        color: "rgba(226,232,240,0.7)",
+                        color: "var(--sub, #cbd5e1)",
                         fontSize: "0.75rem",
                         letterSpacing: 0.6,
                         textTransform: "uppercase",
@@ -658,7 +422,7 @@ export default function FinancialOverviewCardWideSection({
                     <Typography variant="h6" sx={{ fontWeight: 700 }}>
                       {`${formatMillion(wideProductMixSnapshot.live, wideProductMixSnapshot.live >= 100 ? 0 : 1)} €M`}
                     </Typography>
-                    <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.8rem" }}>
+                    <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.8rem" }}>
                       {formatShare(wideProductMixSnapshot.liveShare)}
                     </Typography>
                   </Box>
@@ -667,12 +431,12 @@ export default function FinancialOverviewCardWideSection({
                       background: "rgba(248,113,113,0.12)",
                       borderRadius: "14px",
                       border: "1px solid rgba(248,113,113,0.25)",
-                      p: 1.6,
+                      p: {xs:1.1,sm:1.6},
                     }}
                   >
                     <Typography
                       sx={{
-                        color: "rgba(226,232,240,0.7)",
+                        color: "var(--sub, #cbd5e1)",
                         fontSize: "0.75rem",
                         letterSpacing: 0.6,
                         textTransform: "uppercase",
@@ -683,7 +447,7 @@ export default function FinancialOverviewCardWideSection({
                     <Typography variant="h6" sx={{ fontWeight: 700 }}>
                       {`${formatMillion(wideProductMixSnapshot.rng, wideProductMixSnapshot.rng >= 100 ? 0 : 1)} €M`}
                     </Typography>
-                    <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.8rem" }}>
+                    <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.8rem" }}>
                       {formatShare(wideProductMixSnapshot.rngShare)}
                     </Typography>
                   </Box>
@@ -694,19 +458,19 @@ export default function FinancialOverviewCardWideSection({
                 <Box
                   sx={{
                     display: "grid",
-                    gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(4, minmax(0, 1fr))" },
+                    gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" },
                     gap: { xs: 1, md: 1.5 },
                   }}
                 >
                   <Box
                     sx={{
-                      background: "rgba(15,23,42,0.72)",
+                      background: "var(--inset, #252d39)",
                       borderRadius: "14px",
                       border: "1px solid rgba(96,165,250,0.25)",
-                      p: 1.6,
+                      p: {xs:1.1,sm:1.6},
                     }}
                   >
-                    <Typography sx={{ color: "rgba(226,232,240,0.7)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: 0.6 }}>
+                    <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: 0.6 }}>
                       {translate("Senaste", "Latest")}
                     </Typography>
                     <Typography variant="h6" sx={{ fontWeight: 700 }}>
@@ -715,20 +479,20 @@ export default function FinancialOverviewCardWideSection({
                         : "—"}
                     </Typography>
                     {wideSummary.latestLabel && (
-                      <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.8rem" }}>
+                      <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.8rem" }}>
                         {wideSummary.latestLabel}
                       </Typography>
                     )}
                   </Box>
                   <Box
                     sx={{
-                      background: "rgba(15,23,42,0.72)",
+                      background: "var(--inset, #252d39)",
                       borderRadius: "14px",
                       border: `1px solid ${formatChangeColor(wideSummary.qoq)}55`,
-                      p: 1.6,
+                      p: {xs:1.1,sm:1.6},
                     }}
                   >
-                    <Typography sx={{ color: "rgba(226,232,240,0.7)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: 0.6 }}>
+                    <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: 0.6 }}>
                       {wideViewMode === "quarterly" && wideMetric !== "dividend"
                         ? "QoQ"
                         : translate("Förändring", "Change")}
@@ -742,20 +506,20 @@ export default function FinancialOverviewCardWideSection({
                         : "—"}
                     </Typography>
                     {wideSummary.previousLabel && (
-                      <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.8rem" }}>
+                      <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.8rem" }}>
                         {translate("Mot", "vs")}: {wideSummary.previousLabel}
                       </Typography>
                     )}
                   </Box>
                   <Box
                     sx={{
-                      background: "rgba(15,23,42,0.72)",
+                      background: "var(--inset, #252d39)",
                       borderRadius: "14px",
                       border: `1px solid ${formatChangeColor(wideSummary.yoy)}55`,
-                      p: 1.6,
+                      p: {xs:1.1,sm:1.6},
                     }}
                   >
-                    <Typography sx={{ color: "rgba(226,232,240,0.7)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: 0.6 }}>
+                    <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: 0.6 }}>
                       {wideViewMode === "quarterly" && wideMetric !== "dividend"
                         ? "YoY"
                         : metricConfigs[wideMetric]?.changeMode === "points"
@@ -771,20 +535,20 @@ export default function FinancialOverviewCardWideSection({
                         : "—"}
                     </Typography>
                     {wideSummary.yoyLabel && (
-                      <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.8rem" }}>
+                      <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.8rem" }}>
                         {translate("Mot", "vs")}: {wideSummary.yoyLabel}
                       </Typography>
                     )}
                   </Box>
                   <Box
                     sx={{
-                      background: "rgba(15,23,42,0.72)",
+                      background: "var(--inset, #252d39)",
                       borderRadius: "14px",
                       border: "1px solid rgba(96,165,250,0.25)",
-                      p: 1.6,
+                      p: {xs:1.1,sm:1.6},
                     }}
                   >
-                    <Typography sx={{ color: "rgba(226,232,240,0.7)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: 0.6 }}>
+                    <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: 0.6 }}>
                       {translate("Högsta", "High")}
                     </Typography>
                     <Typography variant="h6" sx={{ fontWeight: 700 }}>
@@ -792,7 +556,7 @@ export default function FinancialOverviewCardWideSection({
                         ? formatMetricValue(metricConfigs, wideMetric, widePeak.value)
                         : "—"}
                     </Typography>
-                    <Typography sx={{ color: "rgba(148,163,184,0.75)", fontSize: "0.8rem" }}>
+                    <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.8rem" }}>
                       {widePeak?.period
                         ? `${widePeak.period}${
                             widePeak.distance != null
@@ -806,15 +570,11 @@ export default function FinancialOverviewCardWideSection({
                     </Typography>
                   </Box>
                 </Box>
-                <Typography sx={{ color: "rgba(226,232,240,0.75)", fontSize: "0.9rem", mt: { xs: 1, md: 1.5 } }}>
+                <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.9rem", mt: { xs: 1, md: 1.5 } }}>
                   {wideTrendText}
                 </Typography>
               </Box>
             ) : null}
-          </Box>
-
-        </Box>
-      </Stack>
     </Box>
   );
 }
