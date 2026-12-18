@@ -1,8 +1,8 @@
-// Verify the audited archive and ensure estimates cannot change measured data or forecasts.
+// Verify the audited archive and ensure estimates cannot change measured series.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { recoverLobbyTrends } from "./lobbyHistoryRecovery.js";
-import { recoverLobbyDay } from "./recoverLobbyDay.js";
+import { recoverLobbyDay, estimateClosedLobbyDay } from "./recoverLobbyDay.js";
 import { recoveredLobbyDays } from "../app/data/recoveredLobbyDays.js";
 import { regularLobbyCatalogForDate } from "./regularLobbyDaily.js";
 import { normalizeDailySeries } from "./livePlayersControlPanel.js";
@@ -109,4 +109,32 @@ test("older gaps require the same games on both surrounding weekdays and never c
   assert.deepEqual(result.dailyQuality["2026-04-25"].sourceDates, dates);
   const sparse = { ...input, estimatedDates: [dates[0]] };
   assert.equal(recoverLobbyTrends(sparse, 365, today), sparse);
+});
+
+test("the daily job uses earlier complete weekdays only and skips short or partial days", async () => {
+  const record = { date: day, complete: false, coverage: { expectedSlots: 144 } };
+  const history = [...sourceDates, "2026-12-23", "2026-11-11", "2026-12-12"].map(date =>
+    ({ date, complete: true, coverage: { expectedSlots: 144 } }));
+  const reads = [];
+  const read = async date => { reads.push(date); return archive[date]; };
+  const result = await estimateClosedLobbyDay(record, history, read, options);
+  assert.deepEqual(reads, [day, ...sourceDates.toReversed()]);
+  assert.deepEqual(result.rows.demo, { avg: 35, slots: 24, imputed: 120 });
+  for (const extra of [{ partial: true }, { complete: true }, { coverage: { expectedSlots: 138 } }, { date: today }]) {
+    assert.equal(await estimateClosedLobbyDay({ ...record, ...extra }, history, assert.fail, options), null);
+  }
+  assert.equal(await estimateClosedLobbyDay(record, history, async () => [], options), null);
+});
+
+test("automatic estimates fill gaps without touching raw history or accepting an incomplete catalog", () => {
+  const date = "2026-12-11";
+  const rows = Object.fromEntries(regularLobbyCatalogForDate(date).map(game => [game.id, { avg: 10, slots: 140, imputed: 0 }]));
+  const input = { dailyQuality: { [date]: target }, dailyTotals: [], slugDaily: {}, forecastDailyTotals: [] };
+  const records = [{ date, estimate: { date, rows, sourceDates } }];
+  const output = recoverLobbyTrends(input, 30, today, records);
+  assert.equal(output.forecastEstimates[0].avgPlayers, 390);
+  assert.equal(output.dailyTotals[0].avgPlayers, 390);
+  assert.deepEqual(output.forecastDailyTotals, []);
+  delete rows["game-night"];
+  assert.equal(recoverLobbyTrends(input, 30, today, records), input);
 });

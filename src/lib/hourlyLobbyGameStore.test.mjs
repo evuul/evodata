@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createClient } from "redis";
-import { saveHourlyGameObservations, getHourlyGameObservations, selectHourlyPrimaryCandidates, selectHourlyUnibetCandidates } from "./hourlyLobbyGameStore.js";
+import { readHourlyGameDay, saveHourlyGameObservations, getHourlyGameObservations, selectHourlyPrimaryCandidates, selectHourlyUnibetCandidates } from "./hourlyLobbyGameStore.js";
 
 const now = Date.parse("2026-09-05T12:00:00Z");
 const tomorrow = now + 86400000;
@@ -93,6 +93,7 @@ test("Redis serializes concurrent per-game writes and keeps the newest source ti
   await client.connect();
   const id = `candidate-test-${Date.now()}`;
   const adapter = {
+    hgetall: key => client.hGetAll(key),
     createScript: (script) => ({ eval: (keys, args) => client.eval(script, { keys, arguments: args }) }),
     pipeline: () => { const multi = client.multi(); return { hgetall: (key) => multi.hGetAll(key), exec: () => multi.exec() }; },
   };
@@ -104,6 +105,8 @@ test("Redis serializes concurrent per-game writes and keeps the newest source ti
     assert.equal(points.length, 1);
     assert.equal(points[0].value, 9);
     assert.equal(points[0].ts, now + 9000);
+    const day = await readHourlyGameDay("2026-09-05", async () => adapter);
+    assert.deepEqual(day.find(row => row[0] === id), [id, now + 9000, 9, "unibet", true]);
     assert.ok(await client.ttl("cs:hourly:candidates:v1:day:2026-09-05") > 89 * 86400);
   } finally {
     await client.hDel("cs:hourly:candidates:v1:day:2026-09-05", `unibet:${id}:${Math.floor(now / 600000)}`);

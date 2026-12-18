@@ -69,3 +69,22 @@ export function recoverLobbyDay(date, archive, quality, { catalog, today = stock
   }
   return { date, sourceDates, rows };
 }
+
+// Only earlier complete weekdays may supply missing slots for an automatic estimate.
+export async function estimateClosedLobbyDay(record, history, readDay, { today = stockholmParts().day, catalog } = {}) {
+  const { date, coverage } = record;
+  if (record.complete || record.partial || coverage?.expectedSlots !== 144 || date >= today) return null;
+  const references = history.filter((day) => {
+    const age = (Date.parse(date) - Date.parse(day.date)) / 86400000;
+    return day.complete === true && day.coverage?.expectedSlots === 144 && age > 0 && age <= 28 && age % 7 === 0;
+  }).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+
+  const quality = Object.fromEntries([record, ...references].map((day) => [
+    day.date, { complete: day.complete, expectedSlots: day.coverage.expectedSlots },
+  ]));
+  const points = await readDay(date);
+  if (!points.length) return null;
+  const archive = { [date]: points };
+  for (const reference of references) archive[reference.date] = await readDay(reference.date);
+  return recoverLobbyDay(date, archive, quality, { catalog, today });
+}

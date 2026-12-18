@@ -63,10 +63,7 @@ async function rebuildOverview(context) {
   return { ...result, meta: { ...result.meta, fetchMs: sources.fetchMs, aggMs } };
 }
 
-async function loadOverview(targetDays, todayYmd) {
-  const [gameAthSnapshot, corrections] = await Promise.all([
-    getGameAthSnapshot().catch(() => null), getRegularLobbyDailyHistory(),
-  ]);
+async function loadOverview(targetDays, todayYmd, gameAthSnapshot, corrections) {
   const context = {
     todayYmd, targetDays, gameAthSnapshot, corrections,
     effectiveHistoryDays: limitHistoryReadDays(targetDays, todayYmd),
@@ -84,7 +81,10 @@ async function loadOverview(targetDays, todayYmd) {
 
 export async function getLobbyOverview(targetDays) {
   const today = stockholmTodayYMD();
-  const result = await loadOverview(targetDays, today);
-  const data = recoverLobbyTrends(result.data, targetDays, today);
+  const [gameAthSnapshot, records] = await Promise.all([
+    getGameAthSnapshot().catch(() => null), getRegularLobbyDailyHistory(),
+  ]);
+  const result = await loadOverview(targetDays, today, gameAthSnapshot, records);
+  const data = recoverLobbyTrends(result.data, targetDays, today, records);
   return data === result.data ? result : { ...result, data, etag: makeEtag(data) };
 }

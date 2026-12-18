@@ -1,4 +1,5 @@
-// Overlay reviewed gaps on the chart response only. Forecasts, exports and raw observations stay measured.
+// Keep recovered game averages separate from measured history and exported observations.
+import { FORECAST_GAME_IDS } from "../config/games.js";
 import { recoveredLobbyDays } from "../app/data/recoveredLobbyDays.js";
 import { regularLobbyCatalogForDate } from "./regularLobbyDaily.js";
 import { composeLobbyOverviewSnapshots } from "./lobbyOverviewSnapshot.js";
@@ -45,7 +46,12 @@ function weekdaySources(date, totals, overview) {
   return usable ? sources : null;
 }
 
-export function recoverLobbyTrends(overview, days, today) {
+export function recoverLobbyTrends(overview, days, today, records = []) {
+  const estimates = new Map(recoveredLobbyDays.map((day) => [day.date, day]));
+  for (const { date, estimate } of records) {
+    if (estimate?.date === date && !estimates.has(date)) estimates.set(date, estimate);
+  }
+  const forecastEstimates = [];
   const quality = { ...overview.dailyQuality };
   const totals = new Map(overview.dailyTotals?.map((row) => [row.date, row]));
   const dailyTotals = [];
@@ -57,16 +63,23 @@ export function recoverLobbyTrends(overview, days, today) {
     if (
       !weekdayGaps.has(date) &&
       info.estimateMethod !== "adjacent-day-average" &&
-      !recoveredLobbyDays.some((day) => day.date === date)
+      !estimates.has(date)
     )
       continue;
     const existing = totals.get(date);
     if (existing && !(existing.estimated || overview.estimatedDates?.includes(date))) continue;
-    const archive = recoveredLobbyDays.find((day) => day.date === date);
+    const archive = estimates.get(date);
     const weekly = weekdayGaps.has(date);
     const sourceDates = weekly ? weekdaySources(date, totals, overview) : info.sourceDates;
     const rows = archive?.rows ?? comparableGames(overview, date, sourceDates);
-    if (!rows) continue;
+    if (!rows || (archive && !archive.rows)) continue;
+    if (archive) {
+      const games = regularLobbyCatalogForDate(date);
+      if (games.length !== info.games || info.expectedSlots !== 144 || Object.keys(rows).length !== games.length ||
+          !games.every(({ id }) => Number.isFinite(rows[id]?.avg) && rows[id].avg >= 0 && rows[id].avg <= 5_000_000)) continue;
+      const total = games.reduce((sum, { id }) => sum + (FORECAST_GAME_IDS.has(id) ? rows[id].avg : 0), 0);
+      forecastEstimates.push({ date, avgPlayers: Math.round(total * 100) / 100, estimated: true });
+    }
     if (!existing) {
       const entries = Object.values(rows);
       if (entries.length !== (weekdayGaps.get(date) ?? info.games) || (archive && info.expectedSlots !== 144)) continue;
@@ -85,7 +98,9 @@ export function recoverLobbyTrends(overview, days, today) {
       (slugDaily[id] ??= []).push({ date, ...row, estimated });
     }
   }
-  if (!dailyTotals.length && !Object.keys(slugDaily).length) return overview;
+  if (!dailyTotals.length && !Object.keys(slugDaily).length) {
+    return forecastEstimates.length ? { ...overview, forecastEstimates } : overview;
+  }
   const merged = composeLobbyOverviewSnapshots(
     overview,
     {
@@ -100,6 +115,7 @@ export function recoverLobbyTrends(overview, days, today) {
   return {
     ...overview,
     dailyTotals: merged.dailyTotals,
+    forecastEstimates,
     dailyQuality: quality,
     estimatedDates: merged.estimatedDates,
     trendDelta: merged.trendDelta,

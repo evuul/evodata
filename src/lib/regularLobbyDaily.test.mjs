@@ -298,3 +298,19 @@ test("batch corrections replace duplicate dates and remove gaps before limiting 
   assert.equal(result.slugAverages.find(game => game.slug === "one").avgPlayers, 10);
   assert.equal(result.trendDelta.absolute, 14);
 });
+
+test("the archive can recover an incomplete day without fabricating a measured average", async () => {
+  const options = {
+    now, readDays: async () => [], readHistory: async () => [], readSeries: async () => new Map(),
+    saveDays: async ([day]) => assert.ok(isRegularLobbyDailyRecord(day)),
+  };
+  const points = GAMES.flatMap(({ id }) => Array.from({ length: 144 }, (_, i) =>
+    [id, start + i * 600000, 10, "primary", true]));
+  const day = await materializeRegularLobbyDay(date, { ...options, readArchive: async () => points });
+  assert.equal(day.complete, false);
+  assert.equal(day.avgPlayers, undefined);
+  assert.equal(day.estimate.rows["crazy-time"].avg, 10);
+  const failed = await materializeRegularLobbyDay(date, { ...options, readArchive: async () => { throw new Error("offline"); } });
+  assert.equal(failed.estimate, undefined);
+  assert.equal(failed.complete, false);
+});
