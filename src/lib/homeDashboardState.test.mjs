@@ -56,3 +56,16 @@ test("selects the completed dashboard variant", () => {
     "authenticated"
   );
 });
+
+test("a session cookie hides public content while pending but never grants access", () => {
+  const hint = { hasSessionCookie: true, dashboardState: { status: "success", variant: "authenticated", value: {} } };
+  assert.equal(resolveHomeDashboardView({ ...hint, initialized: false }), "loading");
+  assert.equal(resolveHomeDashboardView({ ...hint, initialized: true, isAuthenticated: false }), "public");
+  assert.equal(resolveHomeDashboardView({ ...hint, initialized: true, isAuthenticated: true }), "authenticated");
+});
+
+test("only a failed check with a session cookie needs a retry screen", () => {
+  const failure = { initialized: true, isAuthenticated: false, restoreFailed: true };
+  assert.equal(resolveHomeDashboardView({ ...failure, hasSessionCookie: true }), "error");
+  assert.equal(resolveHomeDashboardView({ ...failure, hasSessionCookie: false }), "public");
+});

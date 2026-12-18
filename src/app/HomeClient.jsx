@@ -7,14 +7,14 @@ import { useEffect, useState } from "react";
 import { Box, Button, CircularProgress, Typography } from "@mui/material";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslate } from "@/context/LocaleContext";
-import { dashboardVariantForAuth, resolveHomeDashboardView } from "@/lib/homeDashboardState";
+import { dashboardVariantForAuth, resolveHomeDashboardView, resolveHomeSessionView } from "@/lib/homeDashboardState";
 import OnboardingGuide from "@/Components/OnboardingGuide";
 import LiveLoggedOutPreview from "@/Components/LiveLoggedOutPreview";
 import { readStoredString, writeStoredString } from "@/lib/clientStorage";
 
 const LiveHeader = dynamic(() => import("@/Components/LiveHeader"), {
   ssr: false,
-  loading: () => <LoadingState label="Laddar kontrollcenter ..." />,
+  loading: () => <LoadingState />,
 });
 
 const emptyDataState = {
@@ -29,28 +29,31 @@ async function loadLiveHeaderData() {
   return {};
 }
 
-function LoadingState({ label = "Laddar dashboards ..." }) {
+function LoadingState() {
+  const t = useTranslate();
   return (
-    <main>
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          minHeight: "60vh",
-          color: "rgba(255,255,255,0.7)",
-          gap: 1.5,
-        }}
-      >
-        <CircularProgress size={28} sx={{ color: "#82c1ff" }} />
-        <Typography variant="body2">{label}</Typography>
-      </Box>
-    </main>
+    <Box
+      component="div"
+      role="status"
+      data-theme="graphite"
+      sx={{
+        display: "grid",
+        placeContent: "center",
+        justifyItems: "center",
+        minHeight: "100dvh",
+        bgcolor: "var(--bg)",
+        color: "var(--sub)",
+        gap: 1.5,
+      }}
+    >
+      <CircularProgress aria-hidden="true" size={28} sx={{ color: "var(--sky)" }} />
+      <Typography variant="body2">{t("Laddar EvoTracker…", "Loading EvoTracker…")}</Typography>
+    </Box>
   );
 }
 
-function ErrorState({ onRetry }) {
+function ErrorState({ onRetry, session = false }) {
+  const t = useTranslate();
   return (
     <main>
       <Box
@@ -66,18 +69,25 @@ function ErrorState({ onRetry }) {
           gap: 1.5,
         }}
       >
-        <Typography variant="body2">Kunde inte ladda dashboarddata. Försök igen om en stund.</Typography>
+        <Typography role="alert" variant="body2">
+          {session
+            ? t("Kunde inte kontrollera din inloggning.", "Could not check your session.")
+            : t("Kunde inte ladda dashboarddata.", "Could not load the dashboard.")}
+        </Typography>
         <Button variant="outlined" color="inherit" onClick={onRetry}>
-          Försök igen
+          {t("Försök igen", "Try again")}
         </Button>
       </Box>
     </main>
   );
 }
 
-export default function HomeClient() {
-  const { isAuthenticated, initialized, user } = useAuth();
-  if (!initialized || !isAuthenticated) return <main><LiveLoggedOutPreview /></main>;
+export default function HomeClient({ hasSessionCookie }) {
+  const { isAuthenticated, initialized, restoreFailed, user } = useAuth();
+  const view = resolveHomeSessionView({ initialized, isAuthenticated, restoreFailed, hasSessionCookie });
+  if (view === "loading") return <LoadingState />;
+  if (view === "error") return <ErrorState session onRetry={() => window.location.reload()} />;
+  if (view === "public") return <main><LiveLoggedOutPreview /></main>;
   return <AuthenticatedHome key={user?.email} />;
 }
 

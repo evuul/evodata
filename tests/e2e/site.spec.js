@@ -799,3 +799,91 @@ test("overview orders players, price and market cap and keeps each shortcut", as
     await expect(metrics.first()).toBeVisible();
   }
 });
+
+async function addSessionHint(context, baseURL) {
+  await context.addCookies([{ name: "evodata_session", value: "placeholder-session", url: baseURL, httpOnly: true }]);
+}
+
+test("session cookie selects a private loading response without leaking the cookie or caching it", async ({ request }) => {
+  const response = await request.get("/", { headers: { Cookie: "evodata_session=placeholder-session" } });
+  expect(response.ok()).toBeTruthy();
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  const html = await response.text();
+  expect(html).toContain("Laddar EvoTracker");
+  expect(html).not.toContain("placeholder-session");
+  expect(html).not.toContain("Från live-lobby till");
+  const guest = await request.get("/", { headers: { Cookie: "other=unrelated" } });
+  expect(await guest.text()).toContain("Från live-lobby till");
+});
+
+test("session reload never renders the landing page while verification is delayed", async ({ page, context, baseURL }) => {
+  await addSessionHint(context, baseURL);
+  await mockApis(page, { signedIn: true });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.addInitScript(() => {
+    window.landingSeen = false;
+    const observer = new MutationObserver(() => {
+      if (/Från live-lobby till|From live lobby to/.test(document.querySelector("h1")?.textContent ?? "")) {
+        window.landingSeen = true;
+        observer.disconnect();
+      }
+    });
+    observer.observe(document, { subtree: true, childList: true, characterData: true });
+  });
+  const overview = page.getByRole("heading", { name: "Översikt", exact: true });
+  await page.goto("/");
+  await expect(overview).toBeVisible();
+  expect(await page.evaluate(() => window.landingSeen)).toBe(false);
+
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const privateRequests = [];
+  page.on("request", req => {
+    if (new URL(req.url()).pathname.startsWith("/api/casinoscores/")) privateRequests.push(req.url());
+  });
+  await page.route("**/api/auth/session", async route => {
+    await gate;
+    await route.fulfill({ json: { authenticated: true, user: testUser } });
+  });
+  const checking = page.waitForRequest("**/api/auth/session");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await checking;
+  try {
+    const loading = page.getByRole("status").filter({ hasText: "Laddar EvoTracker" });
+    await expect(loading).toBeVisible();
+    await expect(loading).toHaveCSS("background-color", "rgb(16, 16, 17)");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0);
+    expect(privateRequests).toEqual([]);
+  } finally {
+    release();
+  }
+  await expect(overview).toBeVisible();
+  expect(await page.evaluate(() => window.landingSeen)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test("session rejection shows the public page without loading private data", async ({ page, context, baseURL }) => {
+  await addSessionHint(context, baseURL);
+  const privateRequests = [];
+  await page.route("**/api/casinoscores/**", route => {
+    privateRequests.push(route.request().url());
+    return route.abort();
+  });
+  await page.route("**/api/auth/session", route =>
+    route.fulfill({ status: 401, json: { authenticated: false } }));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Från live-lobby till");
+  expect(privateRequests).toEqual([]);
+});
+
+test("session service failure offers retry without flashing public content", async ({ page, context, baseURL }) => {
+  await addSessionHint(context, baseURL);
+  await mockApis(page, { signedIn: true });
+  await page.route("**/api/auth/session", route => route.fulfill({ status: 503, json: {} }), { times: 1 });
+  await page.goto("/");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Kunde inte kontrollera din inloggning");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0);
+  await page.getByRole("button", { name: "Försök igen" }).click();
+  await expect(page.getByRole("heading", { name: "Översikt", exact: true })).toBeVisible();
+});

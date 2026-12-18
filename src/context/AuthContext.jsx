@@ -56,12 +56,14 @@ export function AuthProvider({ children, restoreSession = true }) {
         legacyToken = null;
       }
 
+      let restoreFailed = false;
       try {
         const headers = legacyToken ? { Authorization: `Bearer ${legacyToken}` } : undefined;
         const response = await fetch(`${API_BASE_URL}/api/auth/session`, {
           headers,
           credentials: "include",
           cache: "no-store",
+          signal: AbortSignal.timeout(15000),
         });
         const payload = response.ok ? await response.json() : null;
         if (!active) return;
@@ -74,10 +76,11 @@ export function AuthProvider({ children, restoreSession = true }) {
           });
           return;
         }
+        restoreFailed = response.status !== 401 && payload?.authenticated !== false;
       } catch {
-        // A failed restore leaves the visitor signed out.
+        restoreFailed = true;
       }
-      if (active) setAuthState({ token: null, user: null, accessExpiresAt: null, initialized: true });
+      if (active) setAuthState({ ...GUEST_AUTH_STATE, initialized: true, restoreFailed });
     };
 
     restoreSessionFromServer();
@@ -303,6 +306,7 @@ export function AuthProvider({ children, restoreSession = true }) {
       accessExpiresAt: authState.accessExpiresAt,
       isAuthenticated: AUTH_DISABLED ? true : Boolean(authState.user && authState.token),
       initialized: authState.initialized,
+      restoreFailed: Boolean(authState.restoreFailed),
       login,
       register,
       logout,
