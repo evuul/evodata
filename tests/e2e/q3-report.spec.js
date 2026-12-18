@@ -88,3 +88,36 @@ test("forecast counts recovered dates once and uses them in the revenue estimate
   await expect(panel.getByRole("region", { name: "Live-spelare över tid" }).locator("circle")).toHaveCount(2);
   expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
+
+test("quarterly player dates stay separated from October through December", async ({ page }, testInfo) => {
+  await page.clock.install({ time: new Date("2026-12-18T08:00:00Z") });
+  await mockApis(page, { signedIn: true });
+  await page.route("**/api/auth/session", (route) =>
+    route.fulfill({ json: { authenticated: true, user: { ...testUser, isSubscriber: true } } }));
+  const forecastDailyTotals = Array.from({ length: 78 }, (_, index) => ({
+    date: new Date(Date.UTC(2026, 9, index + 1)).toISOString().slice(0, 10),
+    avgPlayers: Math.round(76000 + 3200 * Math.cos(index * 0.53) + 1800 * Math.sin(index * 1.7)),
+  }));
+  await page.route("**/api/casinoscores/lobby/overview**", (route) =>
+    route.fulfill({ json: { forecastDailyTotals } }));
+  await page.goto("/?panel=gameshow");
+  const chart = page.getByRole("region", { name: "Live-spelare över tid" });
+  await expect(chart).toContainText("78 uppdateringar");
+  const dates = chart.locator(".recharts-xAxis .recharts-cartesian-axis-tick-value");
+  await expect(dates.first()).toHaveText("1 okt");
+  await expect(dates.last()).toHaveText("17 dec");
+  await page.evaluate(() => document.fonts.ready);
+  const labels = await dates.evaluateAll((elements) =>
+    elements.map((el) => {
+      const { left, right } = el.getBoundingClientRect();
+      return { left, right };
+    }));
+  expect(labels.length).toBeGreaterThanOrEqual(3);
+  for (let i = 1; i < labels.length; i++) {
+    expect(labels[i].left - labels[i - 1].right).toBeGreaterThanOrEqual(14);
+  }
+  await chart.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await chart.screenshot({ path: testInfo.outputPath("quarter-dates.png"), scale: "css" });
+  await chart.locator(".recharts-area-curve").hover({ force: true });
+  await expect(chart.locator(".recharts-tooltip-label")).toHaveText(/\d+ november 2026/);
+});

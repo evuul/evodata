@@ -1,4 +1,4 @@
-// Plots quarterly player totals and the forecast accuracy breakdown.
+// Shows daily player totals with compact axis labels and full dates on hover.
 
 import ChartBlock from "./ui/ChartBlock";
 import { Box, Typography } from "@mui/material";
@@ -12,7 +12,20 @@ import {
   Tooltip as RechartsTooltip,
   Area,
 } from "recharts";
+
+function dateLabel(locale, options) {
+  const formatter = new Intl.DateTimeFormat(locale, { timeZone: "UTC", day: "numeric", ...options });
+  return (value) => {
+    const timestamp = Date.parse(value);
+    return Number.isFinite(timestamp) ? formatter.format(timestamp).replace(/\.$/, "") : value;
+  };
+}
+
 export default function ForecastPlayerChart({ translate, forecastPeriod, qData, isMobile, chartYAxisMax }) {
+  const locale = translate("sv-SE", "en-GB");
+  const shortDate = dateLabel(locale, { month: "short" });
+  const fullDate = dateLabel(locale, { month: "long", year: "numeric" });
+  const players = new Intl.NumberFormat(locale);
   const title = translate("Live-spelare över tid", "Live players over time");
   return (
     <ChartBlock
@@ -51,11 +64,17 @@ export default function ForecastPlayerChart({ translate, forecastPeriod, qData, 
               <CartesianGrid stroke="rgba(148,163,184,0.15)" strokeDasharray="4 4" />
               <XAxis
                 dataKey="date"
+                tickFormatter={shortDate}
+                interval="preserveStartEnd"
+                minTickGap={isMobile ? 28 : 56}
+                tickMargin={10}
+                height={36}
                 tick={{ fontSize: isMobile ? 11 : 12, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
               />
               <YAxis
+                tickFormatter={players.format}
                 tick={{ fontSize: isMobile ? 11 : 12, fill: "var(--sub, #cbd5e1)" }}
                 tickLine={false}
                 axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
@@ -63,6 +82,7 @@ export default function ForecastPlayerChart({ translate, forecastPeriod, qData, 
                 width={isMobile ? 49 : 62}
               />
               <RechartsTooltip
+                labelFormatter={fullDate}
                 contentStyle={{
                   background: "var(--inset, #252d39)",
                   border: "1px solid rgba(96,165,250,0.25)",
@@ -70,7 +90,7 @@ export default function ForecastPlayerChart({ translate, forecastPeriod, qData, 
                   color: "#f8fafc",
                 }}
                 formatter={(value, _name, { payload }) => {
-                  const base = Number(value).toLocaleString("sv-SE");
+                  const base = players.format(value);
                   return [
                     translate(`${base} spelare`, `${base} players`),
                     payload.estimated
