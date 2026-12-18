@@ -14,58 +14,58 @@ import {
   buildInsiderOwnershipTrend,
 } from "./buybackFreeFloat.js";
 
-test("keeps Candle Lake's flagged holding in the ownership list", () => {
-  const candleLake = FREE_FLOAT_OWNER_ASSUMPTIONS.find((owner) => owner.id === "dart");
-
-  assert.deepEqual(
-    { shares: candleLake?.shares, holdingDate: candleLake?.holdingDate },
-    { shares: 59_910_335, holdingDate: "2026-09-15" }
-  );
-});
-
 test("compares the latest owner list with the preceding snapshot", () => {
   const rows = buildShareholderRows({
-    totalShares: 199_226_613,
+    totalShares: 183_058_121,
     previousOwners: FREE_FLOAT_PREVIOUS_OWNERS,
     previousTotalShares: FREE_FLOAT_PREVIOUS_TOTAL_SHARES,
   });
   const changes = new Map(rows.map((row) => [row.id, row.changeShares]));
 
-  assert.equal(changes.get("capital-group"), -1_797_678);
-  assert.equal(changes.get("blackrock"), -26_468);
-  assert.equal(changes.get("vanguard"), 26_508);
-  assert.equal(changes.get("dart"), 111_716);
-  assert.equal(changes.get("richard-livingstone"), -246_000);
+  assert.equal(changes.get("capital-group"), -1_018_546);
+  assert.equal(changes.get("blackrock"), -967_974);
+  assert.equal(changes.get("vanguard"), -820_134);
+  assert.equal(changes.get("dart"), 0);
+  assert.equal(changes.get("richard-livingstone"), 0);
+  assert.equal(changes.get("liontrust"), null);
 });
 
-test("uses the latest shareholder snapshot for institutional and pension owners", () => {
-  const current = new Map(FREE_FLOAT_OWNER_ASSUMPTIONS.map((owner) => [owner.id, owner]));
-
-  assert.deepEqual(
-    [
-      current.get("capital-group"),
-      current.get("blackrock"),
-      current.get("vanguard"),
-      current.get("avanza-pension"),
-      current.get("futur-pension"),
-      current.get("henric-wiman"),
-      current.get("avanza-fonder"),
-    ].map((owner) => ({ id: owner?.id, shares: owner?.shares, holdingDate: owner?.holdingDate })),
-    [
-      { id: "capital-group", shares: 6_751_664, holdingDate: "2026-09-10" },
-      { id: "blackrock", shares: 6_177_575, holdingDate: "2026-09-10" },
-      { id: "vanguard", shares: 5_483_100, holdingDate: "2026-09-10" },
-      { id: "avanza-pension", shares: 1_896_986, holdingDate: "2026-08-27" },
-      { id: "futur-pension", shares: 1_640_825, holdingDate: "2026-08-27" },
-      { id: "henric-wiman", shares: 1_698_776, holdingDate: "2026-09-10" },
-      { id: "avanza-fonder", shares: 1_662_505, holdingDate: "2026-09-10" },
+test("reconciles the December owner list with Evolution's reported capital and votes", () => {
+  const treasury = { id: "evolution-treasury", shares: 5_056_732, holdingDate: "2026-12-11" };
+  const { rows, otherShares, otherOwnershipPct, otherVotingPct, freeFloat } = calculateShareholderOverview({
+    totalShares: 183_058_121,
+    companyTreasuryShares: treasury.shares,
+    owners: [
+      ...FREE_FLOAT_OWNER_ASSUMPTIONS,
+      treasury,
+      { id: "martin-carlesund", shares: 784_710, includedInOtherShares: true },
     ],
-  );
+  });
+  const listed = rows.filter((row) => row.id !== treasury.id && !row.includedInOtherShares);
+  assert.deepEqual(listed.map((row) => [
+    row.id, row.shares, row.holdingDate, row.ownershipPct.toFixed(2), row.votingPct.toFixed(2),
+  ]), [
+    ["dart", 59_910_335, "2026-09-15", "32.73", "33.66"],
+    ["osterbahr", 21_763_850, "2026-09-10", "11.89", "12.23"],
+    ["capital-group", 5_733_118, "2026-11-30", "3.13", "3.22"],
+    ["blackrock", 5_209_601, "2026-11-30", "2.85", "2.93"],
+    ["vanguard", 4_662_966, "2026-11-30", "2.55", "2.62"],
+    ["richard-livingstone", 3_548_978, "2026-11-26", "1.94", "1.99"],
+    ["henric-wiman", 1_937_231, "2026-11-26", "1.06", "1.09"],
+    ["avanza-pension", 1_903_039, "2026-11-26", "1.04", "1.07"],
+    ["futur-pension", 1_556_808, "2026-11-26", "0.85", "0.87"],
+    ["liontrust", 1_524_214, "2026-11-30", "0.83", "0.86"],
+  ]);
+  assert.equal(listed.reduce((sum, owner) => sum + owner.shares, 0), 107_750_140);
+  assert.equal(otherShares, 70_251_249);
+  assert.equal(otherOwnershipPct.toFixed(2), "38.38");
+  assert.equal(otherVotingPct.toFixed(2), "39.47");
+  assert.equal(freeFloat.freeFloatShares, 96_327_204);
 });
 
-test("uses the latest holding date as the owner-list snapshot date", () => {
-  assert.equal(FREE_FLOAT_PREVIOUS_SNAPSHOT_DATE, "2026-08-31");
-  assert.equal(FREE_FLOAT_SNAPSHOT_DATE, "2026-09-15");
+test("uses the date of the published owner list as the current snapshot date", () => {
+  assert.equal(FREE_FLOAT_PREVIOUS_SNAPSHOT_DATE, "2026-09-15");
+  assert.equal(FREE_FLOAT_SNAPSHOT_DATE, "2026-12-18");
 });
 
 test("calculates free float after treasury shares and excluded strategic owners", () => {
@@ -114,7 +114,7 @@ test("keeps non-strategic named owners in the adjusted share base", () => {
   assert.equal(result.otherShares, 25);
 });
 
-test("tracks company treasury as a named owner without double-counting free float", () => {
+test("shows the treasury row with no votes and subtracts it once from other shares", () => {
   const result = calculateShareholderOverview({
     totalShares: 100,
     companyTreasuryShares: 15,
@@ -125,8 +125,11 @@ test("tracks company treasury as a named owner without double-counting free floa
 
   assert.equal(result.rows[0].shares, 15);
   assert.equal(result.rows[0].changeShares, 5);
+  assert.equal(result.rows[0].ownershipPct, 15);
+  assert.equal(result.rows[0].votingPct, 0);
   assert.equal(result.freeFloat.freeFloatShares, 85);
-  assert.equal(result.otherShares, 70);
+  assert.equal(result.otherShares, 85);
+  assert.equal(result.otherVotingPct, 100);
 });
 
 test("sorts named owners by current share count", () => {

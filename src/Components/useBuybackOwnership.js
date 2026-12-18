@@ -13,6 +13,7 @@ import {
   calculateShareholderOverview,
   FREE_FLOAT_PREVIOUS_OWNERS,
   FREE_FLOAT_PREVIOUS_TOTAL_SHARES,
+  TREASURY_OWNER_ID,
 } from "@/lib/buybackFreeFloat";
 import insiderTransactionsDefault from "../app/data/insiderTransactions.json";
 
@@ -55,7 +56,7 @@ export default function useBuybackOwnership({ combinedBuybacks, latestTotalShare
       const owners = [
         ...FREE_FLOAT_OWNER_ASSUMPTIONS,
         {
-          id: 'evolution-treasury',
+          id: TREASURY_OWNER_ID,
           name: 'Evolution AB (egna aktier)',
           shares: treasuryShares,
           holdingDate: latestEvolutionSnapshotDate || FREE_FLOAT_SNAPSHOT_DATE,
@@ -68,6 +69,7 @@ export default function useBuybackOwnership({ combinedBuybacks, latestTotalShare
           shares: 784_710,
           holdingDate: '2026-06-26',
           category: 'VD / insider',
+          includedInOtherShares: true,
           excludeFromStrategicFloat: false,
           trendDirection: martinTrend.direction,
           trendShares: martinTrend.netShares,

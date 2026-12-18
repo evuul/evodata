@@ -13,7 +13,9 @@ const COLORS = {
 };
 
 const formatShares = (value) => (Number.isFinite(value) ? value.toLocaleString("sv-SE") : "–");
-const formatPct = (value) => (Number.isFinite(value) ? `${value.toLocaleString("sv-SE", { maximumFractionDigits: 1 })}%` : "–");
+const formatPct = (value, fractionDigits = 1) => (
+  Number.isFinite(value) ? `${value.toLocaleString("sv-SE", { maximumFractionDigits: fractionDigits })}%` : "–"
+);
 const formatChange = (value, suffix = "") => {
   if (!Number.isFinite(value)) return "–";
   return `${value > 0 ? "+" : ""}${value.toLocaleString("sv-SE", { maximumFractionDigits: 1 })}${suffix}`;
@@ -48,6 +50,17 @@ export default function FreeFloatView({
   const currentBuybackPct = calculateBuybackPctOfFreeFloat(currentMandateShares, summary.freeFloatShares);
   const totalBuybackPct = calculateBuybackPctOfFreeFloat(totalBuybackShares, summary.freeFloatShares);
   const hasComparison = overview.rows.some((row) => Number.isFinite(row.changeShares));
+  const displayRows = [
+    ...overview.rows.filter((row) => !row.includedInOtherShares),
+    {
+      id: "other-registered-owners",
+      name: translate("Övriga registrerade ägare", "Other registered owners"),
+      shares: overview.otherShares,
+      ownershipPct: overview.otherOwnershipPct,
+      votingPct: overview.otherVotingPct,
+    },
+    ...overview.rows.filter((row) => row.includedInOtherShares),
+  ];
 
   const cards = [
     [translate("Strategiskt justerat aktieunderlag", "Strategically adjusted share base"), formatShares(summary.freeFloatShares), formatPct(summary.freeFloatPct)],
@@ -95,35 +108,40 @@ export default function FreeFloatView({
         <Table size="small">
           <TableHead>
             <TableRow>
-              {[translate("Ägare", "Owner"), translate("Kategori", "Category"), translate("Aktier", "Shares"), translate("Andel", "Share"), translate("Förändring", "Change"), translate("Trend", "Trend")].map((heading) => (
+              {[
+                translate("Ägare", "Owner"),
+                translate("Kategori", "Category"),
+                translate("Aktier", "Shares"),
+                translate("Kapital", "Capital"),
+                translate("Röster", "Votes"),
+                translate("Innehavsdatum", "Holding date"),
+                translate("Förändring", "Change"),
+                translate("Trend", "Trend"),
+              ].map((heading) => (
                 <TableCell key={heading} sx={{ color: COLORS.secondary, borderColor: "rgba(148,163,184,0.14)", fontWeight: 700 }}>{heading}</TableCell>
               ))}
             </TableRow>
           </TableHead>
           <TableBody>
-            {overview.rows.map((row) => (
+            {displayRows.map((row) => (
               <TableRow key={row.id}>
-                <TableCell sx={{ color: COLORS.primary, borderColor: "rgba(148,163,184,0.1)", fontWeight: 600 }}>{row.name}</TableCell>
+                <TableCell sx={{ color: COLORS.primary, borderColor: "rgba(148,163,184,0.1)", fontWeight: 600 }}>
+                  {row.includedInOtherShares ? translate("Varav ", "Of which ") : ""}{row.name}
+                </TableCell>
                 <TableCell sx={{ color: COLORS.secondary, borderColor: "rgba(148,163,184,0.1)" }}>{translateCategory(translate, row.category)}</TableCell>
                 <TableCell sx={{ color: COLORS.primary, borderColor: "rgba(148,163,184,0.1)", whiteSpace: "nowrap" }}>{formatShares(row.shares)}</TableCell>
-                <TableCell sx={{ color: COLORS.primary, borderColor: "rgba(148,163,184,0.1)", whiteSpace: "nowrap" }}>{formatPct(row.ownershipPct)}</TableCell>
+                <TableCell sx={{ color: COLORS.primary, borderColor: "rgba(148,163,184,0.1)", whiteSpace: "nowrap" }}>{formatPct(row.ownershipPct, 2)}</TableCell>
+                <TableCell sx={{ color: COLORS.primary, borderColor: "rgba(148,163,184,0.1)", whiteSpace: "nowrap" }}>{formatPct(row.votingPct, 2)}</TableCell>
+                <TableCell sx={{ color: COLORS.secondary, borderColor: "rgba(148,163,184,0.1)", whiteSpace: "nowrap" }}>{row.holdingDate || "–"}</TableCell>
                 <TableCell sx={{ color: changeColor(row.changeShares), borderColor: "rgba(148,163,184,0.1)", whiteSpace: "nowrap" }}>
                   {Number.isFinite(row.changeShares) ? `${formatChange(row.changeShares)} (${formatChange(row.changePctPoints, " pp")})` : "–"}
                 </TableCell>
                 <TableCell sx={{ color: changeColor(row.trendShares ?? row.changeShares), borderColor: "rgba(148,163,184,0.1)", whiteSpace: "nowrap", fontWeight: 700 }}>
                   {trendSymbol(row.trendDirection || (row.changeShares > 0 ? "up" : row.changeShares < 0 ? "down" : Number.isFinite(row.changeShares) ? "flat" : null))}
-                  {Number.isFinite(row.trendShares) ? ` ${formatChange(row.trendShares)} aktier` : ""}
+                  {Number.isFinite(row.trendShares) ? ` ${formatChange(row.trendShares)} ${translate("aktier", "shares")}` : ""}
                 </TableCell>
               </TableRow>
             ))}
-            <TableRow>
-              <TableCell sx={{ color: COLORS.secondary, borderColor: "rgba(148,163,184,0.1)", fontWeight: 600 }}>{translate("Övriga registrerade ägare", "Other registered owners")}</TableCell>
-              <TableCell sx={{ color: COLORS.secondary, borderColor: "rgba(148,163,184,0.1)" }}>–</TableCell>
-              <TableCell sx={{ color: COLORS.primary, borderColor: "rgba(148,163,184,0.1)" }}>{formatShares(overview.otherShares)}</TableCell>
-              <TableCell sx={{ color: COLORS.primary, borderColor: "rgba(148,163,184,0.1)" }}>{formatPct(overview.otherOwnershipPct)}</TableCell>
-              <TableCell sx={{ color: COLORS.secondary, borderColor: "rgba(148,163,184,0.1)" }}>–</TableCell>
-              <TableCell sx={{ color: COLORS.secondary, borderColor: "rgba(148,163,184,0.1)" }}>–</TableCell>
-            </TableRow>
           </TableBody>
         </Table>
       </TableContainer>
