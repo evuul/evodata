@@ -2,7 +2,8 @@
 
 // Data and derived state for the short intelligence dashboard.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { fetchShortHistory, fetchShortSnapshotDetails } from "@/lib/shortSnapshotClient";
 import { fetchShortActivityShared } from "@/lib/marketDataClient";
 import { totalSharesData } from "@/lib/registeredShares";
@@ -193,147 +194,75 @@ const buildLatestTradingSummary = (latestTrading, meta = null) => {
   };
 };
 
+const emptyRows = [];
+
+async function loadHistory(options) {
+  const history = await fetchShortHistory(options);
+  const rows = history.items.map((item, idx, arr) => {
+    const prev = idx > 0 ? arr[idx - 1] : null;
+    const prevPercent = prev != null ? prev.percent : null;
+    const delta =
+      prevPercent != null && Number.isFinite(prevPercent) && Number.isFinite(item.percent)
+        ? Number(item.percent - prevPercent).toFixed(2)
+        : null;
+    return {
+      date: item.date,
+      percent: item.percent,
+      delta: delta != null ? Number(delta) : null,
+    };
+  });
+  return { rows, updatedAt: history.updatedAt };
+}
+
+async function loadTrading(days) {
+  const json = await fetchShortActivityShared(days);
+  if (json?.ok === false) throw new Error(json.error || "Trading activity is unavailable");
+  return {
+    items: Array.isArray(json?.items) ? json.items : [],
+    latest: json?.latest ?? null,
+    aggregateShare: Number.isFinite(json?.aggregateShare) ? json.aggregateShare : null,
+    meta: {
+      daysToCoverEstimate: Number.isFinite(json?.daysToCoverEstimate) ? json.daysToCoverEstimate : null,
+      currentShortInterestPercent: Number.isFinite(json?.currentShortInterestPercent)
+        ? json.currentShortInterestPercent
+        : null,
+      currentShortInterestShares: Number.isFinite(json?.currentShortInterestShares)
+        ? json.currentShortInterestShares
+        : null,
+      currentShortInterestDate: json?.currentShortInterestDate ?? null,
+      averageDailyVolumeShares: Number.isFinite(json?.averageDailyVolumeShares)
+        ? json.averageDailyVolumeShares
+        : null,
+    },
+  };
+}
 export function useShortIntelligenceModel({ isMobile, translate }) {
   const { stockPrice } = useStockPriceContext();
   const [view, setView] = useState("blanking");
   const [blankingRange, setBlankingRange] = useState(30);
-  const [blankingLoading, setBlankingLoading] = useState(false);
-  const [blankingData, setBlankingData] = useState([]);
-  const [blankingUpdatedAt, setBlankingUpdatedAt] = useState(null);
-  const [shortSnapshotLoading, setShortSnapshotLoading] = useState(false);
-  const [shortSnapshot, setShortSnapshot] = useState(null);
-  const [publicPositions, setPublicPositions] = useState([]);
-  const [publicPositionsError, setPublicPositionsError] = useState("");
+  const history = useAsyncResource(loadHistory);
+  const snapshot = useAsyncResource(fetchShortSnapshotDetails);
+  const blankingLoading = history.loading;
+  const blankingData = history.data?.rows ?? emptyRows;
+  const blankingUpdatedAt = history.data?.updatedAt ?? null;
+  const shortSnapshotLoading = snapshot.loading;
+  const shortSnapshot = snapshot.data?.snapshot ?? null;
+  const publicPositions = snapshot.data?.publicPositions ?? emptyRows;
+  const publicPositionsError = snapshot.error
+    ? translate("Kunde inte hämta publika blankare", "Could not fetch public short positions")
+    : (snapshot.data?.publicPositionsError ?? "");
+  const refreshBlanking = () => Promise.all([history.refresh(), snapshot.refresh()]);
 
   const tradingRanges = isMobile ? TRADING_RANGES_MOBILE : TRADING_RANGES_DESKTOP;
-  const [tradingRange, setTradingRange] = useState(30);
-  const [tradingLoading, setTradingLoading] = useState(false);
-  const [tradingError, setTradingError] = useState("");
-  const [tradingItems, setTradingItems] = useState([]);
-  const [aggregateShare, setAggregateShare] = useState(null);
-  const [latestTrading, setLatestTrading] = useState(null);
-  const [latestTradingMeta, setLatestTradingMeta] = useState(null);
-
-  useEffect(() => {
-    if (!tradingRanges.includes(tradingRange)) {
-      setTradingRange(tradingRanges[tradingRanges.length - 1]);
-    }
-  }, [tradingRanges, tradingRange]);
-
-  const fetchBlanking = useCallback(async (force = false) => {
-    setBlankingLoading(true);
-    try {
-      const history = await fetchShortHistory({ force });
-      const rows = history.items.map((item, idx, arr) => {
-        const prev = idx > 0 ? arr[idx - 1] : null;
-        const prevPercent = prev != null ? prev.percent : null;
-        const delta =
-          prevPercent != null && Number.isFinite(prevPercent) && Number.isFinite(item.percent)
-            ? Number(item.percent - prevPercent).toFixed(2)
-            : null;
-        return {
-          date: item.date,
-          percent: item.percent,
-          delta: delta != null ? Number(delta) : null,
-        };
-      });
-      setBlankingData(rows);
-      setBlankingUpdatedAt(history.updatedAt);
-    } catch (error) {
-      console.error("Failed to fetch blanking history", error);
-    } finally {
-      setBlankingLoading(false);
-    }
-  }, []);
-
-  const fetchShortSnapshot = useCallback(
-    async (force = false) => {
-      setShortSnapshotLoading(true);
-      try {
-        const details = await fetchShortSnapshotDetails({ force });
-        setShortSnapshot(details.snapshot);
-        setPublicPositions(details.publicPositions);
-        setPublicPositionsError(details.publicPositionsError);
-      } catch (error) {
-        console.error("Failed to fetch live short snapshot", error);
-        setShortSnapshot(null);
-        setPublicPositions([]);
-        setPublicPositionsError(
-          error instanceof Error
-            ? error.message
-            : translate("Kunde inte hämta publika blankare", "Could not fetch public short positions"),
-        );
-      } finally {
-        setShortSnapshotLoading(false);
-      }
-    },
-    [translate],
-  );
-
-  const loadBlanking = useCallback(
-    async (force = false) => {
-      setBlankingLoading(true);
-      try {
-        await Promise.all([fetchBlanking(force), fetchShortSnapshot(force)]);
-      } finally {
-        setBlankingLoading(false);
-      }
-    },
-    [fetchBlanking, fetchShortSnapshot],
-  );
-
-  const refreshBlanking = useCallback(() => loadBlanking(true), [loadBlanking]);
-
-  const fetchTrading = useCallback(
-    async (days, signal) => {
-      setTradingLoading(true);
-      setAggregateShare(null);
-      setTradingError("");
-      try {
-        const json = await fetchShortActivityShared(days);
-        if (signal.aborted) return;
-        if (json?.ok === false) {
-          throw new Error(json?.error || "Trading activity is unavailable");
-        }
-        setTradingItems(Array.isArray(json?.items) ? json.items : []);
-        setLatestTrading(json?.latest ?? null);
-        setLatestTradingMeta({
-          daysToCoverEstimate: Number.isFinite(json?.daysToCoverEstimate) ? json.daysToCoverEstimate : null,
-          currentShortInterestPercent: Number.isFinite(json?.currentShortInterestPercent)
-            ? json.currentShortInterestPercent
-            : null,
-          currentShortInterestShares: Number.isFinite(json?.currentShortInterestShares)
-            ? json.currentShortInterestShares
-            : null,
-          currentShortInterestDate: json?.currentShortInterestDate ?? null,
-          averageDailyVolumeShares: Number.isFinite(json?.averageDailyVolumeShares)
-            ? json.averageDailyVolumeShares
-            : null,
-        });
-        setAggregateShare(Number.isFinite(json?.aggregateShare) ? json.aggregateShare : null);
-      } catch (error) {
-        if (signal.aborted) return;
-        setTradingError(
-          error instanceof Error
-            ? error.message
-            : translate("Kunde inte hämta handelsdata", "Could not fetch trading data"),
-        );
-      } finally {
-        if (!signal.aborted) setTradingLoading(false);
-      }
-    },
-    [translate],
-  );
-
-  useEffect(() => {
-    loadBlanking(false);
-  }, [loadBlanking]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchTrading(tradingRange, controller.signal);
-    return () => controller.abort();
-  }, [fetchTrading, tradingRange]);
+  const [selectedRange, setTradingRange] = useState(30);
+  const tradingRange = tradingRanges.includes(selectedRange) ? selectedRange : tradingRanges.at(-1);
+  const loadRange = useCallback(() => loadTrading(tradingRange), [tradingRange]);
+  const { data: trading, loading: tradingLoading, error } = useAsyncResource(loadRange);
+  const tradingItems = trading?.items ?? emptyRows;
+  const latestTrading = trading?.latest ?? null;
+  const latestTradingMeta = trading?.meta ?? null;
+  const aggregateShare = trading?.aggregateShare ?? null;
+  const tradingError = error ? translate("Kunde inte hämta handelsdata", "Could not fetch trading data") : "";
 
   const blankingSeries = useMemo(
     () => buildBlankingSeries(mergeLiveSnapshotIntoHistory(blankingData, shortSnapshot), blankingRange),

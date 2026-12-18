@@ -694,3 +694,91 @@ test("hourly comparison fetches once on demand and is hidden after membership ex
   await expect(hourly).toHaveCount(0);
   expect(calls).toBe(1);
 });
+
+test("the onboarding link opens once and keeps the selected panel", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  await page.goto("/?onboarding=1&panel=short");
+  const guide = page.getByRole("dialog", { name: "Välkommen till EvoTracker" });
+  await expect(guide).toBeVisible();
+  await expect(page).not.toHaveURL(/onboarding/);
+  await guide.getByRole("button", { name: "Börja utforska" }).click();
+  await expect(page.locator('[data-panel="short"]')).toBeVisible();
+  await page.goto("/?onboarding=1&panel=short");
+  await expect(page.locator('[data-panel="short"]')).toBeVisible();
+  await expect(guide).toHaveCount(0);
+});
+
+test("support link opens once, retains tickets on a failed refresh and stays closed", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  let calls = 0;
+  await page.route("**/api/support/tickets", (route) => {
+    calls += 1;
+    if (calls === 2) return route.fulfill({ status: 503, json: { error: "Internal error" } });
+    return route.fulfill({ json: {
+      ok: true, viewerEmail: testUser.email,
+      tickets: [{ id: "ticket", status: "open", subject: "Testfråga " + calls }],
+    } });
+  });
+  await page.goto("/mina-sidor?support=1");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Testfråga 1")).toBeVisible();
+  const refresh = dialog.getByRole("button", { name: "Ladda om" });
+  await refresh.click();
+  await expect(dialog.getByText("Kunde inte ladda tickets.")).toBeVisible();
+  await expect(dialog.getByText("Testfråga 1")).toBeVisible();
+  await refresh.click();
+  await expect(dialog.getByText("Testfråga 3")).toBeVisible();
+  await expect(dialog.getByText("Kunde inte ladda tickets.")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  expect(calls).toBe(3);
+  await page.reload();
+  await expect(dialog.getByText("Testfråga 4")).toBeVisible();
+  await dialog.getByRole("button", { name: "Stäng", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
+test("a delayed short activity response cannot replace a newer interval", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  let release;
+  const delayed = new Promise((resolve) => { release = resolve; });
+  await page.route("**/api/short/activity?days=*", async (route) => {
+    const days = Number(new URL(route.request().url()).searchParams.get("days"));
+    if (days === 30) await delayed;
+    await route.fulfill({ json: { ok: true, items: [], aggregateShare: days } });
+  });
+  const slowRequest = page.waitForRequest("**/api/short/activity?days=30");
+  await page.goto("/?panel=short");
+  await slowRequest;
+  const panel = page.locator('[data-panel="short"]');
+  await panel.getByRole("button", { name: "Handel & andelar" }).click();
+  await panel.getByRole("region", { name: "Handel och andelar" }).getByRole("button", { name: "14D" }).click();
+  const share = panel.getByText(/Blankares andel 14D · 14/);
+  await expect(share).toBeVisible();
+  const finished = page.waitForResponse("**/api/short/activity?days=30");
+  release();
+  await (await finished).finished();
+  await panel.getByRole("button", { name: "Blankningstrend" }).click();
+  await expect(share).toBeVisible();
+});
+
+test("reopening settings restores the profile and clears unsaved password fields", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  await page.goto("/mina-sidor");
+  const open = page.getByRole("button", { name: "Öppna inställningar" });
+  const dialog = page.getByRole("dialog");
+  await open.click();
+  const firstName = dialog.getByLabel("Förnamn");
+  await expect(firstName).toHaveValue(testUser.firstName);
+  await firstName.fill("Utkast");
+  const tab = dialog.getByRole("tab", { name: "Lösenord" });
+  await tab.click();
+  const current = dialog.getByLabel("Nuvarande lösenord");
+  await current.fill("unsaved");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await open.click();
+  await expect(firstName).toHaveValue(testUser.firstName);
+  await tab.click();
+  await expect(current).toHaveValue("");
+});

@@ -1,7 +1,7 @@
 // Guards dividend eligibility, transaction order and manual overrides.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dividendsFromLots, dividendsFromTransactions, resolveDividendTotal } from "./portfolioDividends.js";
+import { dividendsFromLots, dividendsFromTransactions, resolveDividendMode, resolveDividendTotal } from "./portfolioDividends.js";
 
 const history = [
   { exDate: "2025-03-10", dividendPerShare: 4 },
@@ -35,4 +35,16 @@ test("explicit zero takes precedence over estimates but missing values do not", 
   assert.equal(resolveDividendTotal({ ...values, imported: 0 }), 0);
   assert.equal(resolveDividendTotal({ ...values, manual: "0", imported: 25 }), 0);
   assert.equal(resolveDividendTotal({ ...values, mode: "acquisition", manual: "0", imported: 25 }), 25);
+});
+
+test("imported trades use date-based dividends unless a valid manual amount was saved", () => {
+  const trades = [{ type: "buy" }];
+  assert.equal(resolveDividendMode("manual", "0", trades), "manual");
+  assert.equal(resolveDividendMode("manual", "12.5", trades), "manual");
+  for (const value of ["", "  ", "oops", "Infinity", null]) {
+    assert.equal(resolveDividendMode("manual", value, trades), "acquisition");
+  }
+  assert.equal(resolveDividendMode("unknown", "5", trades), "acquisition");
+  assert.equal(resolveDividendMode("acquisition", "", []), "acquisition");
+  assert.equal(resolveDividendMode(null, "", undefined), "manual");
 });

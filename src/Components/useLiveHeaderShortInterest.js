@@ -2,32 +2,22 @@
 
 // Current short-interest value and refresh cadence for the live header.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
+import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { fetchLatestShortPercent } from "@/lib/shortSnapshotClient";
 import { subscribeLiveDataSource } from "@/lib/liveDataCoordinator";
 
 const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
 
+async function loadShortPercent(options) {
+  const latest = await fetchLatestShortPercent(options);
+  if (!latest) throw new Error("Missing short interest");
+  return latest.percent;
+}
+
 export function useLiveHeaderShortInterest() {
-  const [shortPercent, setShortPercent] = useState(null);
-  const [loadingShort, setLoadingShort] = useState(false);
-
-  const refreshShortInterest = useCallback(async (force = false) => {
-    try {
-      setLoadingShort(true);
-      const latest = await fetchLatestShortPercent({ force: force === true });
-      if (!latest) return;
-      setShortPercent(latest.percent);
-    } catch {
-      /* keep the previous header value if the short APIs are unavailable */
-    } finally {
-      setLoadingShort(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    refreshShortInterest();
-  }, [refreshShortInterest]);
+  const { data: shortPercent, loading: loadingShort, refresh } = useAsyncResource(loadShortPercent);
+  const refreshShortInterest = useCallback((force = false) => refresh({ force: force === true }), [refresh]);
 
   useEffect(() => {
     const handleFocus = () => refreshShortInterest();

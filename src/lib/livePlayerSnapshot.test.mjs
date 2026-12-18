@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   finiteNumberOrNull,
+  mergePlayerCounts,
   isPlayerSampleFresh,
   normalizeLatestPlayerSnapshotItem,
 } from "./livePlayerSnapshot.js";
@@ -65,4 +66,23 @@ test("accepts only non-future samples within the configured freshness window", (
   assert.equal(isPlayerSampleFresh("2026-08-15T19:39:59.999Z", { now, maxAgeMs }), false);
   assert.equal(isPlayerSampleFresh("2026-08-15T20:00:01.000Z", { now, maxAgeMs }), false);
   assert.equal(isPlayerSampleFresh(null, { now, maxAgeMs }), false);
+});
+
+test("partial player updates preserve missing counts and accept a real zero", () => {
+  const games = ["a", "b", "c", "d"].map((id) => ({ id }));
+  const previous = { a: { players: 2 }, b: { players: 8 }, c: { players: 12 } };
+  const next = mergePlayerCounts(games, previous, [
+    { id: "a", players: "0", stuck: true, stuckDays: "3" },
+    { id: "b", players: null },
+    { id: "unknown", players: 11 },
+    null,
+  ]);
+  assert.equal(next.a.players, 0);
+  assert.equal(next.a.stuckDays, 3);
+  assert.equal(next.a.stuckValue, null);
+  assert.deepEqual(next.b, { players: 8, stale: true });
+  assert.deepEqual(next.c, { players: 12, stale: true });
+  assert.equal(next.d.players, null);
+  assert.equal(next.unknown, undefined);
+  assert.equal(previous.b.stale, undefined);
 });

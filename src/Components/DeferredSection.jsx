@@ -2,21 +2,18 @@
 
 // Mounts heavy below-the-fold content shortly before it enters the viewport.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { Box } from "@mui/material";
 import { shouldShowDeferredContent } from "@/lib/deferredLoading";
 
 export default function DeferredSection({ children, minHeight = 240, rootMargin = "400px 0px" }) {
-  const anchorRef = useRef(null);
   const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const observerSupported = typeof window !== "undefined" && "IntersectionObserver" in window;
-    if (shouldShowDeferredContent({ observerSupported, isIntersecting: false })) {
+  const observe = useCallback((anchor) => {
+    if (!anchor) return;
+    if (typeof IntersectionObserver !== "function") {
       setVisible(true);
-      return undefined;
+      return;
     }
-
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!shouldShowDeferredContent({ observerSupported: true, isIntersecting: entry?.isIntersecting })) return;
@@ -25,8 +22,7 @@ export default function DeferredSection({ children, minHeight = 240, rootMargin 
       },
       { rootMargin }
     );
-    const anchor = anchorRef.current;
-    if (anchor) observer.observe(anchor);
+    observer.observe(anchor);
     return () => observer.disconnect();
   }, [rootMargin]);
 
@@ -34,7 +30,7 @@ export default function DeferredSection({ children, minHeight = 240, rootMargin 
 
   return (
     <Box
-      ref={anchorRef}
+      ref={observe}
       aria-hidden="true"
       sx={{
         minHeight,

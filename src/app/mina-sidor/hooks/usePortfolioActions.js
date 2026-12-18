@@ -1,32 +1,22 @@
 // Persists portfolio actions and keeps the local profile synchronized.
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { readStoredJson, writeStoredJson } from "@/lib/clientStorage";
 import { fetchAuthJson } from "@/lib/clientApi";
 import { normalizePortfolioProfile } from "@/lib/portfolioProfile";
 
 export function usePortfolioActions({ token, user, profile, setProfile, setLoading, setError, translate }) {
-    const [activity, setActivity] = useState([]);
-
-    useEffect(() => {
-        if (!user?.email) return;
-        try {
-            const stored = window.localStorage.getItem(`evodata.holdings.history:${user.email}`);
-            if (stored) {
-                const parsed = JSON.parse(stored);
-                if (Array.isArray(parsed)) setActivity(parsed);
-            }
-        } catch { }
-    }, [user?.email]);
+    const historyKey = user?.email ? `evodata.holdings.history:${user.email}` : null;
+    const [activity, setActivity] = useState(() => {
+        const stored = readStoredJson(historyKey, []);
+        return Array.isArray(stored) ? stored : [];
+    });
 
     const pushActivity = (entry) => {
-        if (!user?.email) return;
-        setActivity((prev) => {
-            const next = [entry, ...prev].slice(0, 10);
-            try {
-                window.localStorage.setItem(`evodata.holdings.history:${user.email}`, JSON.stringify(next));
-            } catch { }
-            return next;
-        });
+        if (!historyKey) return;
+        const next = [entry, ...activity].slice(0, 10);
+        writeStoredJson(historyKey, next);
+        setActivity(next);
     };
 
     const recordTrade = async (action, shares, price, date) => {

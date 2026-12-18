@@ -286,9 +286,9 @@ export function useLiveTop3Model({ locale }) {
   const [status, setStatus] = useState("loading");
   const [meta, setMeta] = useState({ fetchedAt: null, source: null });
   const [historyBuckets, setHistoryBuckets] = useState([]);
-  const [activeTab, setActiveTab] = useState("today");
+  const [activeTab, selectTab] = useState("today");
   const [showAllTodayEntries, setShowAllTodayEntries] = useState(false);
-  const [selectedGame, setSelectedGame] = useState(null);
+  const [requestedGame, setSelectedGame] = useState(null);
   const [expandedDays, setExpandedDays] = useState(() => new Set());
 
   useEffect(() => {
@@ -491,26 +491,12 @@ export function useLiveTop3Model({ locale }) {
     });
   }, []);
 
-  useEffect(() => {
-    if (activeTab !== "today" && showAllTodayEntries) {
-      setShowAllTodayEntries(false);
-    }
-  }, [activeTab, showAllTodayEntries]);
+  const setActiveTab = useCallback((tab) => {
+    selectTab(tab);
+    if (tab !== "today") setShowAllTodayEntries(false);
+  }, []);
 
-  useEffect(() => {
-    if (!gameOptions.length) {
-      if (selectedGame !== null) {
-        setSelectedGame(null);
-      }
-      return;
-    }
-    if (!selectedGame || !entriesByGame.has(selectedGame)) {
-      const next = gameOptions[0]?.gameShow ?? null;
-      if (next !== selectedGame) {
-        setSelectedGame(next);
-      }
-    }
-  }, [gameOptions, entriesByGame, selectedGame]);
+  const selectedGame = entriesByGame.has(requestedGame) ? requestedGame : gameOptions[0]?.gameShow ?? null;
 
   return {
     numberLocale,

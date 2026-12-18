@@ -2,7 +2,7 @@
 
 // Lets users review, edit and delete portfolio transactions with a recalculation preview.
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Box,
   Button,
@@ -66,16 +66,16 @@ export default function TransactionManagerDialog({
     [filter, transactions]
   );
 
-  useEffect(() => {
-    if (!editingTransaction) return;
+  function startEditing(transaction) {
+    setEditingId(transaction.id);
     setForm({
-      date: editingTransaction.date,
-      shares: String(editingTransaction.shares),
-      price: editingTransaction.price == null ? "" : String(editingTransaction.price),
-      fee: String(editingTransaction.fee || 0),
+      date: transaction.date,
+      shares: String(transaction.shares),
+      price: transaction.price == null ? "" : String(transaction.price),
+      fee: String(transaction.fee || 0),
     });
     setOperationError("");
-  }, [editingTransaction]);
+  }
 
   const changes = {
     date: form.date,
@@ -306,7 +306,7 @@ export default function TransactionManagerDialog({
                   </Box>
                   <Stack direction="row" spacing={0.3}>
                     <Tooltip title={translate("Redigera", "Edit")}>
-                      <IconButton onClick={() => setEditingId(transaction.id)} sx={{ color: "#7dd3fc" }}>
+                      <IconButton onClick={() => startEditing(transaction)} sx={{ color: "#7dd3fc" }}>
                         <EditRounded fontSize="small" />
                       </IconButton>
                     </Tooltip>

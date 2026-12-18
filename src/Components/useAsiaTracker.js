@@ -2,7 +2,7 @@
 
 // Prepares regional aggregates, game series and the regional leaderboard.
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { applyMovingAverage, computeTrendDiff } from "@/lib/livePlayersControlPanel";
 import { SLUG_TO_GAME } from "./liveGameIndex";
 import { COLORS as GAME_COLORS } from "@/config/games";
@@ -23,9 +23,9 @@ export default function useAsiaTracker({
   gameTrendOptions, slugDailyMap, asiaTrackerDays, liveGamesList, totalLivePlayers,
   rankingRows,
 }) {
-  const [asiaTrackerSlug, setAsiaTrackerSlug] = useState(null);
+  const [requestedSlug, setAsiaTrackerSlug] = useState(null);
 
-  const [asiaViewMode, setAsiaViewMode] = useState("trend");
+  const [requestedView, setAsiaViewMode] = useState("trend");
   const [asiaTrendMaOn, setAsiaTrendMaOn] = useState(false);
 
   const [asiaTrendMaWindowDays, setAsiaTrendMaWindowDays] = useState(30);
@@ -69,22 +69,10 @@ export default function useAsiaTracker({
 
   const asiaTrendSummary = useMemo(() => computeTrendDiff(asiaTrendChartDataForView), [asiaTrendChartDataForView]);
 
-  useEffect(() => {
-    if (!asiaTrendOptions.length) {
-      setAsiaTrackerSlug((prev) => (prev !== null ? null : prev));
-      return;
-    }
-    setAsiaTrackerSlug((prev) => {
-      if (prev && asiaTrendOptions.some((opt) => opt.slug === prev)) return prev;
-      return asiaTrendOptions[0].slug;
-    });
-  }, [asiaTrendOptions]);
-
-  useEffect(() => {
-    if (asiaViewMode === "trend" && !asiaCombinedSeries.length && asiaTrendOptions.length > 0) {
-      setAsiaViewMode("games");
-    }
-  }, [asiaViewMode, asiaCombinedSeries.length, asiaTrendOptions.length]);
+  const asiaTrackerSlug = asiaTrendOptions.find((option) => option.slug === requestedSlug)?.slug
+    ?? asiaTrendOptions[0]?.slug ?? null;
+  const asiaViewMode = requestedView === "trend" && !asiaCombinedSeries.length && asiaTrendOptions.length
+    ? "games" : requestedView;
 
   const selectedAsiaOption = useMemo(
     () => asiaTrendOptions.find((opt) => opt.slug === asiaTrackerSlug) || null,

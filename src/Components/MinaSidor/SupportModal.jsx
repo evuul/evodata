@@ -2,7 +2,8 @@
 
 // Displays support tickets and keeps the shared support cache synchronized.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { Box, Button, Chip, Dialog, Divider, Stack, TextField, Typography } from "@mui/material";
 import { actionCard, buttonStyles, statusColors, text } from "./styles";
 import { fetchAuthJson } from "@/lib/clientApi";
@@ -10,44 +11,28 @@ import { readStoredJson, writeStoredJson } from "@/lib/clientStorage";
 import { inboxResourceClient } from "@/lib/inboxResourceClient";
 
 export default function SupportModal({ open, onClose, translate, token, identity }) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [tickets, setTickets] = useState([]);
+  const [busy, setLoading] = useState(false);
+  const [actionError, setError] = useState("");
   const [selected, setSelected] = useState(null);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [reopenMessage, setReopenMessage] = useState("");
-  const [viewerEmail, setViewerEmail] = useState("");
-  const [replySeenByTicket, setReplySeenByTicket] = useState({});
-
+  const loadSupport = useCallback(({ force = false } = {}) =>
+    inboxResourceClient.loadSupport({ identity, token, force }), [identity, token]);
+  const inbox = useAsyncResource(loadSupport, Boolean(open && token && identity));
+  const tickets = useMemo(() => Array.isArray(inbox.data?.tickets) ? inbox.data.tickets : [], [inbox.data]);
   const hasTickets = tickets.length > 0;
-  const seenStorageKey = useMemo(
-    () =>
-      viewerEmail
-        ? `evodata.support.seenReplyByTicket:${String(viewerEmail).trim().toLowerCase()}`
-        : "",
-    [viewerEmail]
-  );
-
-  const loadTickets = useCallback(async ({ force = false } = {}) => {
-    const resourceIdentity = identity || viewerEmail;
-    if (!token || !resourceIdentity) return;
-    try {
-      setLoading(true);
-      setError("");
-      const data = await inboxResourceClient.loadSupport({
-        identity: resourceIdentity,
-        token,
-        force,
-      });
-      setTickets(Array.isArray(data?.tickets) ? data.tickets : []);
-      setViewerEmail(String(data?.viewerEmail || "").trim().toLowerCase());
-    } catch (e) {
-      setError(e?.message || translate("Kunde inte ladda tickets.", "Could not load tickets."));
-    } finally {
-      setLoading(false);
-    }
-  }, [identity, token, translate, viewerEmail]);
+  const loading = busy || inbox.loading;
+  const error = actionError || (inbox.error ? translate("Kunde inte ladda tickets.", "Could not load tickets.") : "");
+  const loadTickets = () => {
+    setError("");
+    return inbox.refresh();
+  };
+  const seenStorageKey = `evodata.support.seenReplyByTicket:${String(identity).trim().toLowerCase()}`;
+  const [replySeenByTicket, setReplySeenByTicket] = useState(() => {
+    const seen = readStoredJson(seenStorageKey, {});
+    return seen && typeof seen === "object" ? seen : {};
+  });
 
   const loadTicketDetail = async (id) => {
     if (!token || !id) return;
@@ -61,7 +46,9 @@ export default function SupportModal({ open, onClose, translate, token, identity
       setSelected(nextTicket);
       const repliedAt = String(nextTicket?.adminReply?.repliedAt || "").trim();
       if (repliedAt && id) {
-        setReplySeenByTicket((prev) => ({ ...prev, [id]: repliedAt }));
+        const next = { ...replySeenByTicket, [id]: repliedAt };
+        writeStoredJson(seenStorageKey, next);
+        setReplySeenByTicket(next);
       }
     } catch (e) {
       setError(e?.message || translate("Kunde inte ladda ticket.", "Could not load ticket."));
@@ -87,32 +74,14 @@ export default function SupportModal({ open, onClose, translate, token, identity
       });
       setSelected(data?.ticket || null);
       setReopenMessage("");
-      inboxResourceClient.invalidateSupport({ identity: identity || viewerEmail });
-      await loadTickets({ force: true });
+      inboxResourceClient.invalidateSupport({ identity });
+      await loadTickets();
     } catch (e) {
       setError(e?.message || translate("Kunde inte öppna ticket igen.", "Could not reopen ticket."));
     } finally {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    if (!open) return;
-    setSelected(null);
-    setReopenMessage("");
-    loadTickets();
-  }, [loadTickets, open]);
-
-  useEffect(() => {
-    if (!seenStorageKey) return;
-    const parsed = readStoredJson(seenStorageKey, null);
-    setReplySeenByTicket(parsed && typeof parsed === "object" ? parsed : {});
-  }, [seenStorageKey]);
-
-  useEffect(() => {
-    if (!seenStorageKey) return;
-    writeStoredJson(seenStorageKey, replySeenByTicket || {});
-  }, [replySeenByTicket, seenStorageKey]);
 
   const createTicket = async () => {
     if (!token) return;
@@ -125,15 +94,15 @@ export default function SupportModal({ open, onClose, translate, token, identity
     try {
       setLoading(true);
       setError("");
-      const data = await fetchAuthJson(token, "/api/support/tickets", {
+      await fetchAuthJson(token, "/api/support/tickets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ subject: s, message: m }),
       });
       setSubject("");
       setMessage("");
-      inboxResourceClient.invalidateSupport({ identity: identity || viewerEmail });
-      await loadTickets({ force: true });
+      inboxResourceClient.invalidateSupport({ identity });
+      await loadTickets();
     } catch (e) {
       setError(e?.message || translate("Kunde inte skapa ticket.", "Could not create ticket."));
     } finally {
@@ -197,9 +166,10 @@ export default function SupportModal({ open, onClose, translate, token, identity
             </Typography>
             <Button
               variant="outlined"
-              onClick={() => loadTickets({ force: true })}
-              disabled={loading}
+              onClick={() => { if (!loading) loadTickets(); }}
+              aria-disabled={loading}
               sx={{
+                opacity: loading ? 0.6 : 1,
                 textTransform: "none",
                 borderColor: "rgba(148,163,184,0.35)",
                 color: "#e2e8f0",
@@ -207,6 +177,9 @@ export default function SupportModal({ open, onClose, translate, token, identity
               }}
             >
               {translate("Ladda om", "Refresh")}
+            </Button>
+            <Button onClick={onClose} sx={{ color: text.heading, textTransform: "none" }}>
+              {translate("Stäng", "Close")}
             </Button>
           </Stack>
 

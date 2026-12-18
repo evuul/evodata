@@ -70,11 +70,12 @@ export default function useLivePlayersControlPanelModel() {
     [locale]
   );
 
-  const [detailView, setDetailView] = useState("trend");
+  const [requestedView, setDetailView] = useState("trend");
+  const detailView = requestedView === "hourly" && !hasExtendedAccess ? "trend" : requestedView;
   const [trendDays, setTrendDays] = useState(STANDARD_TREND_DAY_OPTIONS[0]);
   const [athDays, setAthDays] = useState(STANDARD_ATH_DAY_OPTIONS[1]);
 
-  const [gameTrendSlug, setGameTrendSlug] = useState(null);
+  const [requestedSlug, setGameTrendSlug] = useState(null);
   const [gameTrendDays, setGameTrendDays] = useState(STANDARD_TREND_DAY_OPTIONS[0]);
 
   const [asiaTrackerDays, setAsiaTrackerDays] = useState(STANDARD_TREND_DAY_OPTIONS[0]);
@@ -100,24 +101,10 @@ export default function useLivePlayersControlPanelModel() {
 
   useEffect(() => {
     if (detailView !== "hourly") return;
-    if (!hasExtendedAccess) {
-      setDetailView("trend");
-      return;
-    }
     refreshHourlyStats();
   }, [detailView, hasExtendedAccess, refreshHourlyStats]);
 
-  useEffect(() => {
-    if (!slugDailyMap.size) {
-      setGameTrendSlug((prev) => (prev !== null ? null : prev));
-      return;
-    }
-    setGameTrendSlug((prev) => {
-      if (prev && slugDailyMap.has(prev)) return prev;
-      const first = slugDailyMap.keys().next();
-      return first.done ? prev : first.value;
-    });
-  }, [slugDailyMap]);
+  const gameTrendSlug = slugDailyMap.has(requestedSlug) ? requestedSlug : slugDailyMap.keys().next().value ?? null;
 
   const playersUpdatedText = useMemo(() => {
     if (!lastUpdated) return translate("Uppdatering saknas", "No update available");

@@ -3,8 +3,8 @@
 // Loads the selected lobby history and manages refresh intervals.
 
 import { PersistentCache } from "@/lib/persistentCache";
-import { useState, useCallback, useEffect } from "react";
-import { normalizeDailySeries } from "@/lib/livePlayersControlPanel";
+import { useMemo, useCallback } from "react";
+import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { fetchOverviewSharedWithOptions } from "@/lib/csOverviewClient";
 import { normalizeLiveOverviewPayload } from "@/lib/liveOverviewPayload";
 
@@ -39,19 +39,6 @@ const markAthForceRefreshNow = () => {
 export default function useLobbyHistory({
   trendDays, athDays, gameTrendDays, asiaTrackerDays, hasExtendedAccess, detailView,
 }) {
-  const [overviewLoading, setOverviewLoading] = useState(false);
-  const [overviewError, setOverviewError] = useState("");
-  const [dailyTotals, setDailyTotals] = useState([]);
-  const [slugAverages, setSlugAverages] = useState([]);
-  const [slugDetails, setSlugDetails] = useState([]);
-  const [slugDailyMap, setSlugDailyMap] = useState(new Map());
-  const [trendDelta, setTrendDelta] = useState(null);
-  const [todayPeak, setTodayPeak] = useState(null);
-  const [yesterdayPeak, setYesterdayPeak] = useState(null);
-  const [lobbyAth, setLobbyAth] = useState(null);
-
-  const [overviewGeneratedAt, setOverviewGeneratedAt] = useState(null);
-
   const requiredOverviewDays = Math.max(
     DEFAULT_OVERVIEW_HISTORY_DAYS,
     trendDays,
@@ -60,68 +47,30 @@ export default function useLobbyHistory({
     asiaTrackerDays
   );
 
-  const applyOverviewPayload = useCallback((payload) => {
-    setDailyTotals(payload.dailyTotals);
-    setSlugAverages(payload.slugAverages);
-    setSlugDetails(payload.slugDetails);
-    const entries = Array.isArray(payload.slugDailyEntries) ? payload.slugDailyEntries : [];
-    const map = new Map(entries.map(([slug, series]) => [slug, normalizeDailySeries(series)]));
-    setSlugDailyMap(map);
-    setTrendDelta(payload.trendDelta);
-    setTodayPeak(payload.todayPeak);
-    setYesterdayPeak(payload.yesterdayPeak);
-    setLobbyAth(payload.lobbyAth);
-
-    setOverviewGeneratedAt(payload.generatedAt);
-  }, []);
-
-  const fetchOverview = useCallback(async (range, options = {}) => {
-    const force = Boolean(options?.force);
-    const usesExtendedHistory = hasExtendedAccess && Number(range) > 180;
-    const cacheKey = `days_${range}_${usesExtendedHistory ? "extended" : "standard"}${force ? "_force" : ""}`;
+  const athView = detailView === "ath";
+  const loadOverview = useCallback(async () => {
+    const force = athView && shouldRunAthForceRefresh();
+    const range = requiredOverviewDays;
+    const extendedAccess = hasExtendedAccess && range > 180;
+    const cacheKey = `days_${range}_${extendedAccess ? "extended" : "standard"}`;
     const cached = force ? null : overviewCache.get(cacheKey);
-    if (cached) {
-      setOverviewError("");
-      applyOverviewPayload(cached);
-      return;
-    }
+    if (cached) return cached;
 
-    setOverviewLoading(true);
-    setOverviewError("");
-    try {
-      const json = await fetchOverviewSharedWithOptions(range, {
-        force,
-        extendedAccess: usesExtendedHistory,
-      });
+    const json = await fetchOverviewSharedWithOptions(range, { force, extendedAccess });
+    const payload = normalizeLiveOverviewPayload(json);
+    overviewCache.set(cacheKey, payload, OVERVIEW_TTL);
+    overviewCache.cleanup();
+    if (force) markAthForceRefreshNow();
+    return payload;
+  }, [athView, hasExtendedAccess, requiredOverviewDays]);
 
-      const payload = normalizeLiveOverviewPayload(json);
-      if (!force) {
-        overviewCache.set(cacheKey, payload, OVERVIEW_TTL);
-      }
-
-      applyOverviewPayload(payload);
-    } catch (error) {
-      setOverviewError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setOverviewLoading(false);
-      overviewCache.cleanup();
-    }
-  }, [applyOverviewPayload, hasExtendedAccess]);
-
-  useEffect(() => {
-    fetchOverview(requiredOverviewDays);
-  }, [requiredOverviewDays, fetchOverview]);
-
-  useEffect(() => {
-    if (detailView !== "ath") return;
-    if (!shouldRunAthForceRefresh()) return;
-    const range = Math.max(trendDays, athDays, gameTrendDays, asiaTrackerDays);
-    fetchOverview(range, { force: true }).then(() => {
-      markAthForceRefreshNow();
-    });
-  }, [detailView, trendDays, athDays, gameTrendDays, asiaTrackerDays, fetchOverview]);
-
-
+  const { data, loading: overviewLoading, error } = useAsyncResource(loadOverview);
+  const overviewError = error?.message ?? "";
+  const {
+    dailyTotals = [], slugAverages = [], slugDetails = [], trendDelta = null,
+    todayPeak = null, yesterdayPeak = null, lobbyAth = null, generatedAt: overviewGeneratedAt = null,
+  } = data ?? {};
+  const slugDailyMap = useMemo(() => new Map(data?.slugDailyEntries ?? []), [data]);
   return {
     overviewLoading, overviewError, dailyTotals, slugAverages, slugDetails,
     slugDailyMap, trendDelta, todayPeak, yesterdayPeak, lobbyAth, overviewGeneratedAt,

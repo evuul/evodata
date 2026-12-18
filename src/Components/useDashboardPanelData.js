@@ -52,14 +52,7 @@ export default function useDashboardPanelData({ activePanel, cashView }) {
 
   useEffect(() => {
     let cancelled = false;
-    if (!requiredKeys.length) {
-      setState((current) => ({ ...current, status: "success", error: null, requestKey: requirementKey }));
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    setState((current) => ({ ...current, status: "loading", error: null, requestKey: requirementKey }));
+    if (!requiredKeys.length) return;
     Promise.all(requiredKeys.map(async (key) => [key, await loadDataKey(key)]))
       .then((entries) => {
         if (cancelled) return;
@@ -78,7 +71,7 @@ export default function useDashboardPanelData({ activePanel, cashView }) {
 
   const retry = useCallback(() => {
     requiredKeys.forEach((key) => loaderPromises.delete(key));
-    setState((current) => ({ ...current, retryKey: current.retryKey + 1 }));
+    setState((current) => ({ status: "loading", error: null, requestKey: "", retryKey: current.retryKey + 1 }));
   }, [requiredKeys]);
 
   const hasRequiredData = requiredKeys.every((key) => Object.hasOwn(data, key));

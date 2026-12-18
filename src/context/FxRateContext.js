@@ -2,7 +2,9 @@
 
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { useAsyncResource } from "@/hooks/useAsyncResource";
+import { readStoredJson, writeStoredJson } from "@/lib/clientStorage";
 import { fetchFxRateShared, shouldPersistFxPayload } from "@/lib/quoteFxClient";
 import { subscribeLiveDataSource } from "@/lib/liveDataCoordinator";
 
@@ -19,141 +21,66 @@ const FxRateContext = createContext({
   dataStatus: "idle",
 });
 
+function readCachedRate(refreshInterval) {
+  const cached = readStoredJson(STORAGE_KEY, null);
+  const rate = Number(cached?.rate);
+  const timestamp = Number(cached?.timestamp);
+  if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(timestamp)) return null;
+  if (refreshInterval > 0 && Date.now() - timestamp >= refreshInterval) return null;
+  return { rate, timestamp, meta: cached.meta ?? DEFAULT_META, status: "cache" };
+}
 export const FxRateProvider = ({
   children,
   fallbackRate = 11.02,
   refreshInterval = 60 * 60 * 1000, // varje timme
   enabled = true,
 } = {}) => {
-  const [rate, setRate] = useState(fallbackRate);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [lastUpdated, setLastUpdated] = useState(null);
-  const [meta, setMeta] = useState(DEFAULT_META);
-  const [dataStatus, setDataStatus] = useState("idle");
-  const lastGoodRateRef = useRef(null);
-
-  const persistToStorage = useCallback((payload) => {
-    if (typeof window === "undefined") return;
-    try {
-      if (!shouldPersistFxPayload(payload)) return;
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          rate: payload.rate,
-          meta: payload.meta,
-          timestamp: payload.timestamp,
-        })
-      );
-    } catch {
-      /* storage kanske är full eller blockad – ignoreras */
+  const lastGoodRate = useRef(null);
+  const loadRate = useCallback(async ({ force = false } = {}) => {
+    const cached = !force && readCachedRate(refreshInterval);
+    if (cached) {
+      lastGoodRate.current = cached;
+      return cached;
     }
-  }, []);
 
-  const fetchRate = useCallback(
-    async ({ silent = false, force = false } = {}) => {
-      if (!enabled) {
-        setLoading(false);
-        return;
-      }
-      if (!silent) setLoading(true);
-      setError(null);
-      try {
-        const result = await fetchFxRateShared({ force });
-        const payload = result.data;
-        const fx = payload.rate;
-        const metaPayload = {
-          base: payload?.base ?? DEFAULT_META.base,
-          quote: payload?.quote ?? DEFAULT_META.quote,
-          source: payload?.source ?? "unknown",
-          freshness: result.status,
-        };
-        const parsedTimestamp = payload?.updatedAt ? new Date(payload.updatedAt).getTime() : NaN;
-        const timestamp = Number.isFinite(parsedTimestamp) ? parsedTimestamp : result.updatedAt || Date.now();
+    const result = await fetchFxRateShared({ force });
+    if (result.status === "fallback" && lastGoodRate.current) {
+      return { ...lastGoodRate.current, status: "stale", warning: true };
+    }
+    const payload = result.data;
+    const parsed = Date.parse(payload.updatedAt);
+    const observation = {
+      rate: payload.rate,
+      timestamp: Number.isFinite(parsed) ? parsed : result.updatedAt || Date.now(),
+      meta: {
+        base: payload.base ?? DEFAULT_META.base,
+        quote: payload.quote ?? DEFAULT_META.quote,
+        source: payload.source ?? "unknown",
+        freshness: result.status,
+      },
+    };
+    if (shouldPersistFxPayload(observation)) {
+      lastGoodRate.current = observation;
+      writeStoredJson(STORAGE_KEY, observation);
+    }
+    return { ...observation, status: result.status, warning: Boolean(result.error) };
+  }, [refreshInterval]);
 
-        if (result.status === "fallback" && lastGoodRateRef.current) {
-          setError("Visar senast giltiga växelkurs");
-          setDataStatus("stale");
-          return;
-        }
-
-        setRate(fx);
-        setMeta(metaPayload);
-        setLastUpdated(new Date(timestamp));
-        setDataStatus(result.status);
-        if (result.status !== "fallback") lastGoodRateRef.current = fx;
-        if (result.error) setError("Visar senast giltiga växelkurs");
-
-        persistToStorage({ rate: fx, meta: metaPayload, timestamp });
-      } catch {
-        setError("Kunde inte hämta växelkurs");
-        setDataStatus(lastGoodRateRef.current ? "stale" : "fallback");
-        if (!lastGoodRateRef.current) {
-          setRate(fallbackRate);
-          setMeta({ ...DEFAULT_META, source: "fallback", freshness: "fallback" });
-        }
-      } finally {
-        if (!silent) setLoading(false);
-      }
-    },
-    [enabled, fallbackRate, persistToStorage]
-  );
-
+  const { data, error, loading, refresh } = useAsyncResource(loadRate, enabled);
   useEffect(() => {
-    if (!enabled) {
-      setLoading(false);
-      return () => {};
-    }
+    if (!enabled) return;
+    return subscribeLiveDataSource("fx:eursek", () => refresh({ silent: true }), refreshInterval);
+  }, [enabled, refresh, refreshInterval]);
 
-    let shouldFetch = true;
-    if (typeof window !== "undefined") {
-      try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const cached = JSON.parse(raw);
-          const cachedRate = Number(cached?.rate);
-          const cachedTimestamp = Number(cached?.timestamp);
-          if (Number.isFinite(cachedRate) && cachedRate > 0 && Number.isFinite(cachedTimestamp)) {
-            const age = Date.now() - cachedTimestamp;
-            if (refreshInterval <= 0 || age < refreshInterval) {
-              setRate(cachedRate);
-              setMeta(cached?.meta ?? DEFAULT_META);
-              setLastUpdated(new Date(cachedTimestamp));
-              setDataStatus("cache");
-              lastGoodRateRef.current = cachedRate;
-              setLoading(false);
-              shouldFetch = false;
-            }
-          }
-        }
-      } catch {
-        /* ogiltig storage – ignoreras */
-      }
-    }
-
-    if (shouldFetch) {
-      fetchRate();
-    }
-
-    return subscribeLiveDataSource(
-      "fx:eursek",
-      () => fetchRate({ silent: true, force: true }),
-      refreshInterval
-    );
-  }, [enabled, fetchRate, refreshInterval]);
-
-  const value = useMemo(
-    () => ({
-      rate,
-      loading,
-      error,
-      lastUpdated,
-      refresh: () => fetchRate({ force: true }),
-      meta,
-      dataStatus,
-    }),
-    [rate, loading, error, lastUpdated, fetchRate, meta, dataStatus]
-  );
+  const value = useMemo(() => ({
+    rate: data?.rate ?? fallbackRate,
+    loading,
+    error: error ? "Kunde inte hämta växelkurs" : data?.warning ? "Visar senast giltiga växelkurs" : null,
+    lastUpdated: data ? new Date(data.timestamp) : null,
+    refresh: () => refresh(),
+    meta: data?.meta ?? DEFAULT_META,
+    dataStatus: error ? (data ? "stale" : "fallback") : data?.status ?? "idle",
+  }), [data, error, fallbackRate, loading, refresh]);
 
   return <FxRateContext.Provider value={value}>{children}</FxRateContext.Provider>;
 };

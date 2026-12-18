@@ -92,6 +92,12 @@ export default function MinaSidorPage() {
 }
 
 function MinaSidorContent() {
+  const { initialized, user } = useAuth();
+  if (!initialized) return <PageFallback />;
+  return <AccountDashboard key={user?.email || "guest"} />;
+}
+
+function AccountDashboard() {
   const theme = useDashboardTheme();
   const translate = useTranslate();
   const { locale } = useLocale();
@@ -99,7 +105,7 @@ function MinaSidorContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const shouldLoadBuybacks = searchParams.get("vy") === "agande";
-  const { token, isAuthenticated, initialized, user, changePassword, logout } = useAuth();
+  const { token, isAuthenticated, user, changePassword, logout } = useAuth();
   const { stockPrice } = useStockPriceContext();
   const { rate: fxRate } = useFxRateContext();
   const {
@@ -149,8 +155,6 @@ function MinaSidorContent() {
     livePlayersMeta,
   } = usePortfolioData({
     user,
-    isAuthenticated,
-    initialized,
     stockPrice,
     playersLive,
     playerGames,
@@ -177,8 +181,9 @@ function MinaSidorContent() {
   const [ownershipView, setOwnershipView] = useState("after");
   const [transactionsOpen, setTransactionsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [supportOpen, setSupportOpen] = useState(false);
-  const [adminSupportInboxOpen, setAdminSupportInboxOpen] = useState(false);
+  const supportRequested = isAuthenticated && searchParams.get("support") === "1";
+  const [supportOpen, setSupportOpen] = useState(supportRequested && !effectiveIsAdmin);
+  const [adminSupportInboxOpen, setAdminSupportInboxOpen] = useState(supportRequested && effectiveIsAdmin);
 
   const holdings = useHoldingsForm({
     profile, email: user?.email, handleBuy, handleSell, handleSet, handleImportTransactions,
@@ -220,18 +225,15 @@ function MinaSidorContent() {
     );
   }, []);
 
-  const handleOpenSupport = useCallback(async () => {
-    if (effectiveIsAdmin) {
-      setAdminSupportInboxOpen(true);
-      try {
-        await adminTools.loadAdminSupport?.();
-      } catch {
-        // ignore
-      }
-      return;
-    }
-    setSupportOpen(true);
-  }, [adminTools, effectiveIsAdmin]);
+  const handleOpenSupport = useCallback(() => {
+    if (effectiveIsAdmin) setAdminSupportInboxOpen(true);
+    else setSupportOpen(true);
+  }, [effectiveIsAdmin]);
+
+  const { loadAdminSupport } = adminTools;
+  useEffect(() => {
+    if (adminSupportInboxOpen && effectiveIsAdmin) loadAdminSupport();
+  }, [adminSupportInboxOpen, effectiveIsAdmin, loadAdminSupport]);
 
   const handleOpenPrivateMessages = useCallback(async () => {
     await markPrivateMessagesRead();
@@ -240,13 +242,6 @@ function MinaSidorContent() {
   const handleDeletePrivateMessages = useCallback(async () => {
     await dismissPrivateMessages();
   }, [dismissPrivateMessages]);
-
-  useEffect(() => {
-    if (!isAuthenticated || typeof window === "undefined") return;
-    const shouldOpenSupport = new URLSearchParams(window.location.search).get("support") === "1";
-    if (!shouldOpenSupport) return;
-    handleOpenSupport();
-  }, [handleOpenSupport, isAuthenticated]);
 
   const hasExtendedLobbyAccess = canViewExtendedLobby(user);
   const activeView = normalizeMinaSidorView(searchParams.get("vy"), {
@@ -340,7 +335,6 @@ function MinaSidorContent() {
               onChange={handleViewChange}
               translate={translate}
             />
-
 
           {error ? <Typography sx={{ color: statusColors.warning, fontWeight: 600 }}>{error}</Typography> : null}
 
@@ -525,7 +519,7 @@ function MinaSidorContent() {
         identity={inboxIdentity}
       /> : null}
 
-      {adminSupportInboxOpen ? <AdminSupportInboxDialog
+      {effectiveIsAdmin && adminSupportInboxOpen ? <AdminSupportInboxDialog
         open={adminSupportInboxOpen}
         onClose={() => setAdminSupportInboxOpen(false)}
         translate={translate}

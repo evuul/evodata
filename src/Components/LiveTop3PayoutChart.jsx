@@ -2,7 +2,7 @@
 
 // Shows daily game payouts with a selectable chart and localized labels.
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Box,
   Card,
@@ -68,16 +68,6 @@ const ChartTooltip = ({ active, payload, label, locale, translate }) => {
 const LiveTop3PayoutChart = ({ dayOptions = [], translate, locale, isLoading }) => {
   const [selectedDay, setSelectedDay] = useState(dayOptions[0]?.id ?? null);
 
-  useEffect(() => {
-    if (!dayOptions.length) {
-      setSelectedDay(null);
-      return;
-    }
-    if (!selectedDay || !dayOptions.find((day) => day.id === selectedDay)) {
-      setSelectedDay(dayOptions[0].id);
-    }
-  }, [dayOptions, selectedDay]);
-
   const activeDay = useMemo(() => {
     if (!dayOptions.length) return null;
     return dayOptions.find((day) => day.id === selectedDay) ?? dayOptions[0];
@@ -129,7 +119,6 @@ const LiveTop3PayoutChart = ({ dayOptions = [], translate, locale, isLoading }) 
     [colorByDisplayName]
   );
 
-
   if (isLoading && !dayOptions.length) {
     return <Skeleton variant="rounded" height={320} sx={{ backgroundColor: "rgba(15,23,42,0.55)" }} />;
   }
@@ -151,7 +140,6 @@ const LiveTop3PayoutChart = ({ dayOptions = [], translate, locale, isLoading }) 
       </Card>
     );
   }
-
 
   return (
     <Card

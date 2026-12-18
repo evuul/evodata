@@ -38,15 +38,13 @@ const createAuthError = (message, { status, code } = {}) => {
 };
 
 export function AuthProvider({ children, restoreSession = true }) {
-  const [authState, setAuthState] = useState(() => ({ ...GUEST_AUTH_STATE }));
+  const [authState, setAuthState] = useState(() => ({
+    ...GUEST_AUTH_STATE,
+    initialized: AUTH_DISABLED || !restoreSession,
+  }));
 
   useEffect(() => {
-    if (AUTH_DISABLED) return;
-    if (typeof window === "undefined") return;
-    if (!restoreSession) {
-      setAuthState((current) => ({ ...current, initialized: true }));
-      return;
-    }
+    if (AUTH_DISABLED || !restoreSession) return;
     let active = true;
     const restoreSessionFromServer = async () => {
       let legacyToken = null;

@@ -1,4 +1,4 @@
-// Enforce React rules for new code. Existing effect violations are tracked by ESLint's suppression file.
+// Apply Next.js and React rules to all source files without per-file suppressions.
 import nextVitals from "eslint-config-next/core-web-vitals";
 
 const config = [

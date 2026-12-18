@@ -366,9 +366,10 @@ export default function LiveAiFairValue({ reports = [], buybackData = [], shares
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const translate = useTranslate();
   const [liveReports, setLiveReports] = useState(reports);
-  const [scenarioId, setScenarioId] = useState("fair");
-  const [customScenario, setCustomScenario] = useState(null);
-  const [customScenarioLoaded, setCustomScenarioLoaded] = useState(false);
+  const [requestedScenario, setScenarioId] = useState("fair");
+  const [customScenario, setCustomScenario] = useState(() =>
+    readStoredJson(CUSTOM_SCENARIO_STORAGE_KEY, null),
+  );
   const { data: buybackMeta } = useBuybackData();
   const {
     rate: fxRate,
@@ -408,36 +409,26 @@ export default function LiveAiFairValue({ reports = [], buybackData = [], shares
     [currentPriceSEK, customScenario, effectiveBuybacks, effectiveReports, fx, sharesData],
   );
 
-  useEffect(() => {
-    if (!fairValue.scenarios.some((scenario) => scenario.id === scenarioId))
-      setScenarioId(fairValue.scenarios[0]?.id ?? "fair");
-  }, [fairValue.scenarios, scenarioId]);
   const handleScenarioChange = useCallback((_, value) => {
     if (value) setScenarioId(value);
   }, []);
   const activeScenario =
-    fairValue.scenarios.find((scenario) => scenario.id === scenarioId) ?? fairValue.scenarios[0] ?? null;
+    fairValue.scenarios.find((scenario) => scenario.id === requestedScenario) ??
+    fairValue.scenarios[0] ??
+    null;
+  const scenarioId = activeScenario?.id ?? "fair";
   const activeStyle = SCENARIO_STYLE[activeScenario?.id] ?? SCENARIO_STYLE.fair;
   const buyback = fairValue.buybackInfo;
   const dataUnavailable = fairValue.scenarios.length === 0;
 
   useEffect(() => {
-    setCustomScenario(readStoredJson(CUSTOM_SCENARIO_STORAGE_KEY, null));
-    setCustomScenarioLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!customScenarioLoaded || customScenario == null || !fairValue.customScenarioAssumptions) return;
     const normalized = fairValue.customScenarioAssumptions;
-    if (JSON.stringify(normalized) !== JSON.stringify(customScenario)) {
-      setCustomScenario(normalized);
-      return;
-    }
+    if (customScenario == null || !normalized) return;
     const persistenceTimer = window.setTimeout(() => {
       writeStoredJson(CUSTOM_SCENARIO_STORAGE_KEY, normalized);
     }, 250);
     return () => window.clearTimeout(persistenceTimer);
-  }, [customScenario, customScenarioLoaded, fairValue.customScenarioAssumptions]);
+  }, [customScenario, fairValue.customScenarioAssumptions]);
 
   const handleCustomAssumptionChange = useCallback(
     (key, value) => {

@@ -10,7 +10,7 @@ import { useTranslate } from "@/context/LocaleContext";
 import { dashboardVariantForAuth, resolveHomeDashboardView } from "@/lib/homeDashboardState";
 import OnboardingGuide from "@/Components/OnboardingGuide";
 import LiveLoggedOutPreview from "@/Components/LiveLoggedOutPreview";
-import { readStoredString } from "@/lib/clientStorage";
+import { readStoredString, writeStoredString } from "@/lib/clientStorage";
 
 const LiveHeader = dynamic(() => import("@/Components/LiveHeader"), {
   ssr: false,
@@ -76,38 +76,36 @@ function ErrorState({ onRetry }) {
 }
 
 export default function HomeClient() {
-  const { isAuthenticated, initialized } = useAuth();
+  const { isAuthenticated, initialized, user } = useAuth();
+  if (!initialized || !isAuthenticated) return <main><LiveLoggedOutPreview /></main>;
+  return <AuthenticatedHome key={user?.email} />;
+}
+
+function AuthenticatedHome() {
   const translate = useTranslate();
   const [dashboardData, setDashboardData] = useState(emptyDataState);
   const [retryKey, setRetryKey] = useState(0);
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("onboarding") === "1" &&
+    readStoredString("evotracker_onboarding_seen") !== "1"
+  );
 
   useEffect(() => {
-    if (!initialized || !isAuthenticated || typeof window === "undefined") return;
+    if (!onboardingOpen) return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("onboarding") !== "1") return;
-    if (readStoredString("evotracker_onboarding_seen") === "1") return;
-    setOnboardingOpen(true);
     params.delete("onboarding");
     const nextUrl = `${window.location.pathname}${params.toString() ? `?${params}` : ""}${window.location.hash}`;
     window.history.replaceState(null, "", nextUrl);
-  }, [initialized, isAuthenticated]);
+  }, [onboardingOpen]);
 
   const closeOnboarding = () => {
-    try {
-      window.localStorage.setItem("evotracker_onboarding_seen", "1");
-    } catch {
-      // The guide still closes when storage is unavailable.
-    }
+    writeStoredString("evotracker_onboarding_seen", "1");
     setOnboardingOpen(false);
   };
 
   useEffect(() => {
-    if (!initialized || !isAuthenticated) return undefined;
-
     let cancelled = false;
-    const variant = dashboardVariantForAuth(isAuthenticated);
-    setDashboardData({ status: "loading", variant, error: null, value: null });
+    const variant = dashboardVariantForAuth(true);
 
     loadLiveHeaderData()
       .then((value) => {
@@ -120,11 +118,11 @@ export default function HomeClient() {
     return () => {
       cancelled = true;
     };
-  }, [initialized, isAuthenticated, retryKey]);
+  }, [retryKey]);
 
   const dashboardView = resolveHomeDashboardView({
-    initialized,
-    isAuthenticated,
+    initialized: true,
+    isAuthenticated: true,
     dashboardState: dashboardData,
   });
 
@@ -133,15 +131,10 @@ export default function HomeClient() {
   }
 
   if (dashboardView === "error") {
-    return <ErrorState onRetry={() => setRetryKey((value) => value + 1)} />;
-  }
-
-  if (dashboardView === "public") {
-    return (
-      <main>
-        <LiveLoggedOutPreview />
-      </main>
-    );
+    return <ErrorState onRetry={() => {
+      setDashboardData(emptyDataState);
+      setRetryKey((value) => value + 1);
+    }} />;
   }
 
   return (

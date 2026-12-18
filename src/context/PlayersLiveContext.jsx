@@ -14,7 +14,8 @@ import {
 } from "@/lib/casinoScoresClient";
 import { fetchHourlyLobbyBaseline, shouldReuseHourlyRequest } from "@/lib/hourlyLobbyClient";
 import { subscribeLiveDataSource } from "@/lib/liveDataCoordinator";
-import { finiteNumberOrNull } from "@/lib/livePlayerSnapshot";
+import { mergePlayerCounts } from "@/lib/livePlayerSnapshot";
+import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { HOURLY_BASELINE_DAYS } from "@/lib/hourlyLobbyPolicy";
 
 export const GAMES = GAME_CONFIG;
@@ -24,53 +25,59 @@ export const PLAYERS_POLL_INTERVAL_MS = 20 * 60 * 1000; // 20 minuter
 const MIN_COOLDOWN_MS = PLAYERS_POLL_INTERVAL_MS;
 
 const PlayersLiveContext = createContext(undefined);
+const emptyPlayers = {};
+const emptyStats = { todayPeak: null, yesterdayPeak: null, lobbyAth: null, updatedAt: null };
+
+async function loadPlayers(options) {
+  try {
+    const json = await fetchAllPlayersShared(options);
+    if (!json?.ok) throw new Error("Live player data is unavailable");
+    return json;
+  } catch (error) {
+    if (options) throw error;
+    const cached = await fetchLatestPlayersShared();
+    if (!cached?.ok || !Array.isArray(cached.items)) throw error;
+    return { ...cached, cached: true };
+  }
+}
+
+function mergeSnapshot(previous, snapshot) {
+  const timestamp = Date.parse(snapshot.fetchedAt ?? snapshot.updatedAt);
+  return {
+    data: mergePlayerCounts(GAMES, previous?.data, snapshot.items),
+    lastUpdated: Number.isFinite(timestamp) ? new Date(timestamp) : previous?.lastUpdated ?? null,
+    cached: snapshot.cached,
+  };
+}
+
+async function loadStats({ force = true } = {}) {
+  const json = await fetchLobbyStatsShared({ force });
+  if (!json?.ok) throw new Error("Lobby statistics unavailable");
+  return {
+    todayPeak: json.todayPeak ?? null,
+    yesterdayPeak: json.yesterdayPeak ?? null,
+    lobbyAth: json.lobbyAth ?? null,
+    updatedAt: json.updatedAt ?? null,
+  };
+}
 
 export function PlayersLiveProvider({ children, enabled = true }) {
   const { token, user } = useAuth();
   const hasHourlyAccess = hasPremiumAccess(user);
-  const hourlyAccessKey = hasHourlyAccess ? String(user?.email || "").trim().toLowerCase() : null;
-  const [data, setData] = useState({}); // { [id]: { players, updated, error? } }
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [lastUpdated, setLastUpdated] = useState(null);
-  const [lobbyStats, setLobbyStats] = useState({
-    todayPeak: null,
-    yesterdayPeak: null,
-    lobbyAth: null,
-    updatedAt: null,
-  });
+  const hourlyAccessKey = enabled && hasHourlyAccess ? String(user?.email || "").trim().toLowerCase() : null;
+  const { data: snapshot, loading, error: playerError, refresh: refreshPlayers } =
+    useAsyncResource(loadPlayers, enabled, mergeSnapshot);
+  const { data: stats, refresh: refreshStats } = useAsyncResource(loadStats, enabled);
+  const data = snapshot?.data ?? emptyPlayers;
+  const lastUpdated = snapshot?.lastUpdated ?? null;
+  const error = playerError || snapshot?.cached ? "Live player data is unavailable" : "";
+  const lobbyStats = stats ?? emptyStats;
   const [hourlyRequest, setHourlyRequest] = useState(null);
   const [hourlyLoading, setHourlyLoading] = useState(false);
   const [hourlyError, setHourlyError] = useState("");
   const lastFetchRef = useRef(0);
-  const lastLobbyStatsFetchRef = useRef(0);
   const lastHourlyStatsFetchRef = useRef({ accessKey: null, at: 0 });
   const activeHourlyAccessKeyRef = useRef(null);
-
-  const fetchLobbyStats = useCallback(
-    async (force = false) => {
-      if (!enabled) return;
-      const now = Date.now();
-      if (!force && now - lastLobbyStatsFetchRef.current < MIN_COOLDOWN_MS) {
-        return;
-      }
-      lastLobbyStatsFetchRef.current = now;
-      try {
-        const json = await fetchLobbyStatsShared({ force });
-        if (!json?.ok) return;
-        setLobbyStats((current) => ({
-          ...current,
-          todayPeak: json.todayPeak ?? null,
-          yesterdayPeak: json.yesterdayPeak ?? null,
-          lobbyAth: json.lobbyAth ?? null,
-          updatedAt: json.updatedAt ?? null,
-        }));
-      } catch {
-        lastLobbyStatsFetchRef.current = 0;
-      }
-    },
-    [enabled]
-  );
 
   const fetchHourlyStats = useCallback(async (force = false) => {
     if (!enabled || !hourlyAccessKey) return null;
@@ -107,148 +114,30 @@ export function PlayersLiveProvider({ children, enabled = true }) {
     if (activeHourlyAccessKeyRef.current === hourlyAccessKey) return;
     activeHourlyAccessKeyRef.current = hourlyAccessKey;
     lastHourlyStatsFetchRef.current = { accessKey: null, at: 0 };
-    setHourlyLoading(false);
-    setHourlyError("");
-    setHourlyRequest(null);
   }, [hourlyAccessKey]);
 
   const fetchAll = useCallback(async (force = false) => {
-    if (!enabled) return null;
-    const now = Date.now();
-    const visible = typeof document === "undefined" ? true : document.visibilityState === "visible";
-
-    if (!force && (!visible || now - lastFetchRef.current < MIN_COOLDOWN_MS)) {
-      return null; // respektera cooldown + endast när flik är synlig
-    }
-    lastFetchRef.current = now;
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const json = await fetchAllPlayersShared({ force });
-
-      if (!json?.ok) {
-        throw new Error(json?.error || "Live player data is unavailable");
-      }
-
-      const map = {};
-      if (Array.isArray(json.items)) {
-          json.items.forEach((item) => {
-            const id = item?.id;
-            if (!id) return;
-            const players = finiteNumberOrNull(item?.players);
-            map[id] = {
-              players,
-              updated: item?.fetchedAt ?? null,
-              stale: item?.stale ?? false,
-              stuck: item?.stuck ?? false,
-              stuckDays: Number.isFinite(Number(item?.stuckDays)) ? Math.round(Number(item.stuckDays)) : null,
-              stuckSince: item?.stuckSince ?? null,
-              stuckLatestAt: item?.stuckLatestAt ?? null,
-              stuckValue: Number.isFinite(Number(item?.stuckValue)) ? Math.round(Number(item.stuckValue)) : null,
-              stuckRunLength: Number.isFinite(Number(item?.stuckRunLength))
-                ? Math.round(Number(item.stuckRunLength))
-                : null,
-            };
-          });
-        }
-
-      setData((prev) => {
-        const merged = {};
-        for (const g of GAMES) {
-          const next = map[g.id] ?? { players: null, updated: null };
-          const prevEntry = prev?.[g.id];
-          if (Number.isFinite(next.players)) {
-            merged[g.id] = next;
-          } else if (prevEntry && Number.isFinite(prevEntry.players)) {
-            merged[g.id] = { ...prevEntry, stale: true };
-          } else {
-            merged[g.id] = next;
-          }
-        }
-        return merged;
-      });
-
-      if (json.fetchedAt) {
-        const parsed = Date.parse(json.fetchedAt);
-        if (Number.isFinite(parsed)) {
-          setLastUpdated(new Date(parsed));
-        }
-      }
-
-      fetchLobbyStats(force);
-      return true;
-    } catch (e) {
-      lastFetchRef.current = 0;
-      setError(String(e?.message || e));
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  }, [enabled, fetchLobbyStats]);
-
-  const hydrateFromCache = useCallback(async () => {
     if (!enabled) return;
-    try {
-      const json = await fetchLatestPlayersShared();
-      if (!json?.ok || !Array.isArray(json.items)) return;
-
-      const hydrated = {};
-      for (const item of json.items) {
-        if (!item || typeof item.id !== "string") continue;
-        const playersVal = finiteNumberOrNull(item.players);
-        hydrated[item.id] = {
-          players: playersVal,
-          updated: item.fetchedAt || null,
-          stale: item?.stale ?? false,
-          stuck: item?.stuck ?? false,
-          stuckDays: Number.isFinite(Number(item?.stuckDays)) ? Math.round(Number(item.stuckDays)) : null,
-          stuckSince: item?.stuckSince || null,
-          stuckLatestAt: item?.stuckLatestAt || null,
-          stuckValue: Number.isFinite(Number(item?.stuckValue)) ? Math.round(Number(item.stuckValue)) : null,
-          stuckRunLength: Number.isFinite(Number(item?.stuckRunLength))
-            ? Math.round(Number(item.stuckRunLength))
-            : null,
-        };
-      }
-
-      setData((prev) => (Object.keys(prev).length ? prev : hydrated));
-      if (json.updatedAt) {
-        setLastUpdated((prev) => (prev ? prev : new Date(json.updatedAt)));
-      }
-      fetchLobbyStats(true);
-    } catch {
-      // ignorerar cachefel
-    }
-  }, [enabled, fetchLobbyStats]);
-
-  // initial + events
-  useEffect(() => {
-    fetchLobbyStats(true);
-  }, [fetchLobbyStats]);
+    const now = Date.now();
+    if (!force && document.visibilityState !== "visible") return;
+    if (!force && !error && now - lastFetchRef.current < MIN_COOLDOWN_MS) return;
+    lastFetchRef.current = now;
+    await Promise.all([refreshPlayers({ force }), refreshStats({ force })]);
+  }, [enabled, error, refreshPlayers, refreshStats]);
 
   useEffect(() => {
-    if (!enabled) {
-      setLoading(false);
-      return () => {};
-    }
-    let active = true;
-    fetchAll(false).then((loaded) => {
-      if (active && loaded === false) hydrateFromCache();
-    });
-    const onFocus = () => fetchAll(false);
-    const onVis = () => fetchAll(false);
-    window.addEventListener("focus", onFocus);
-    window.addEventListener("visibilitychange", onVis);
-    const unsubscribe = subscribeLiveDataSource("players", () => fetchAll(false), PLAYERS_POLL_INTERVAL_MS);
+    if (!enabled) return;
+    lastFetchRef.current = Date.now();
+    const refresh = () => fetchAll(false);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    const unsubscribe = subscribeLiveDataSource("players", refresh, PLAYERS_POLL_INTERVAL_MS);
     return () => {
-      active = false;
-      window.removeEventListener("focus", onFocus);
-      window.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
       unsubscribe();
     };
-  }, [enabled, fetchAll, hydrateFromCache]);
+  }, [enabled, fetchAll]);
 
   const hourlyReady = Boolean(enabled && hourlyAccessKey && hourlyRequest?.key === hourlyAccessKey);
   const hourlyBaseline = hourlyReady ? hourlyRequest.baseline : null;
@@ -278,11 +167,11 @@ export function PlayersLiveProvider({ children, enabled = true }) {
       GAMES,
       lobbyStats: { ...lobbyStats, hourlyBaseline, hourlyComparison },
       hourlyView,
-      hourlyLoading,
-      hourlyError,
+      hourlyLoading: hourlyReady && hourlyLoading,
+      hourlyError: hourlyReady ? hourlyError : "",
       refreshHourlyStats: fetchHourlyStats,
     }),
-    [data, loading, error, lastUpdated, fetchAll, lobbyStats, hourlyBaseline, hourlyComparison, hourlyView, hourlyLoading, hourlyError, fetchHourlyStats]
+    [data, loading, error, lastUpdated, fetchAll, lobbyStats, hourlyBaseline, hourlyComparison, hourlyView, hourlyReady, hourlyLoading, hourlyError, fetchHourlyStats]
   );
 
   return <PlayersLiveContext.Provider value={value}>{children}</PlayersLiveContext.Provider>;
