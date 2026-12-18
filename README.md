@@ -107,10 +107,12 @@ Omsättningsprognosens Q3-estimat 564,8 MEUR (Live 481,8 och RNG 83,0) finns i `
 
 ## Kontroller och publika informationssidor
 
-[Quality checks](.github/workflows/quality.yml) körs vid pull requests och kan startas manuellt i GitHub Actions. Jobbet installerar från låsfilen med Node.js 22 och kör lint, testsviten med en tillfällig Redis-instans, produktionsbygget och webbläsartesterna i den ordningen. Det kräver inga produktionsnycklar och publicerar ingenting.
+[Quality checks](.github/workflows/quality.yml) körs vid pull requests och push till `main` och kan startas manuellt i GitHub Actions. Jobbet installerar från låsfilen med Node.js 22 och kör lint, formateringskontroll, tester med tillfällig Redis, produktionsbygge och webbläsartester. Det kräver inga produktionsnycklar. Webbläsartesterna i CI återanvänder bygget med `PLAYWRIGHT_PREBUILT=1`.
 
-- `npm test` kör logik- och regressionstester.
-- `npm run lint` kontrollerar kodstilen och `npm run build` verifierar produktionsbygget.
+- `npm test` kör logik- och regressionstester. `npm run test:coverage` kör samma tester och skriver `coverage.info` för källfiler som laddats av Node-testerna. GitHub Actions sparar rapporten i 14 dagar.
+- `npm run lint` kontrollerar bland annat React-regler. Befintliga avvikelser för `set-state-in-effect` räknas per fil i `eslint-suppressions.json`. Kör `npx eslint . --prune-suppressions` när du har åtgärdat en avvikelse.
+- `npm run format:check` kontrollerar gemensamma UI-komponenter, blankningsvyn och utvalda vyer med Prettier. `npm run format` formaterar samma filer.
+- `npm run build` verifierar produktionsbygget.
 - Installera testwebbläsaren med `npx playwright install chromium` och kör `npm run test:e2e` för dator- och mobilflöden. Testerna bygger appen och startar en lokal produktionsserver på port 3100 med simulerade API-svar för konto- och marknadsdata. Inga riktiga konton skapas och inga notifieringar skickas.
 
 Projektet använder Node 22, Next 16 och en gemensam instans av yahoo-finance2 v4. Starta inte en annan Next-process i samma arbetskatalog samtidigt som webbläsartesterna; testerna bygger i samma `.next`-katalog. Testutdata ligger i ignorerade `test-results/` och `playwright-report/`.

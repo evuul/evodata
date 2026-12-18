@@ -2,7 +2,7 @@
 
 // Full-width deep-dive view for the financial overview card.
 
-import ChartBlock from "./ChartBlock";
+import ChartBlock from "@/Components/ui/ChartBlock";
 import FinancialToolbar from "./FinancialToolbar";
 import { Box, Stack, Typography } from "@mui/material";
 import {

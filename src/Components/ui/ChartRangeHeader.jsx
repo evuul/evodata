@@ -1,7 +1,7 @@
 // Keeps the period buttons together when the chart heading wraps.
 import { Chip, Stack, Typography } from "@mui/material";
 
-export default function ShortChartHeader({ children, ranges, selected, onChange }) {
+export default function ChartRangeHeader({ children, ranges, selected, onChange }) {
   return (
     <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
       <Typography sx={{ fontSize: 13, color: "var(--sub)", mr: "auto" }}>{children}</Typography>

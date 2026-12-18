@@ -1,5 +1,6 @@
 // Plots quarterly player totals and the forecast accuracy breakdown.
 
+import ChartBlock from "./ui/ChartBlock";
 import { Box, Typography } from "@mui/material";
 import { labelFromPeriod } from "./forecastPeriods";
 import {
@@ -12,18 +13,11 @@ import {
   Area,
 } from "recharts";
 export default function ForecastPlayerChart({ translate, forecastPeriod, qData, isMobile, chartYAxisMax }) {
+  const title = translate("Live-spelare över tid", "Live players over time");
   return (
-    <Box
-      sx={{
-        background: "var(--inset, #252d39)",
-        borderRadius: "16px",
-        border: "1px solid rgba(148,163,184,0.18)",
-        p: { xs: 1, md: 2 },
-        minWidth: 0,
-        display: "flex",
-        flexDirection: "column",
-        gap: 1.5,
-      }}
+    <ChartBlock
+      label={title}
+      sx={{ p: { xs: 1, md: 2 }, display: "flex", flexDirection: "column", gap: 1.5 }}
     >
       <Box
         sx={{
@@ -35,7 +29,7 @@ export default function ForecastPlayerChart({ translate, forecastPeriod, qData, 
         }}
       >
         <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: "1.05rem", md: "1.25rem" } }}>
-          {translate("Live-spelare över tid", "Live players over time")} · {labelFromPeriod(forecastPeriod)}
+          {title} · {labelFromPeriod(forecastPeriod)}
         </Typography>
         <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.85rem" }}>
           {qData.length > 0
@@ -77,7 +71,10 @@ export default function ForecastPlayerChart({ translate, forecastPeriod, qData, 
                 }}
                 formatter={(value, _name, { payload }) => {
                   const base = Number(value).toLocaleString("sv-SE");
-                  return [translate(`${base} spelare`, `${base} players`), translate("Live-snitt", "Live average")];
+                  return [
+                    translate(`${base} spelare`, `${base} players`),
+                    translate("Live-snitt", "Live average"),
+                  ];
                 }}
                 labelStyle={{ color: "var(--sub, #cbd5e1)" }}
               />
@@ -103,10 +100,12 @@ export default function ForecastPlayerChart({ translate, forecastPeriod, qData, 
               color: "var(--sub, #cbd5e1)",
             }}
           >
-            <Typography>{translate("Ingen live-data att visa ännu.", "No live data to display yet.")}</Typography>
+            <Typography>
+              {translate("Ingen live-data att visa ännu.", "No live data to display yet.")}
+            </Typography>
           </Box>
         )}
       </Box>
-    </Box>
+    </ChartBlock>
   );
 }

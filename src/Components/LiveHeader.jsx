@@ -6,7 +6,7 @@ import React from "react";
 import dynamic from "next/dynamic";
 import { Box, CircularProgress } from "@mui/material";
 import styles from "./Dashboard.module.css";
-import { useDashboardTheme } from "./DashboardTheme";
+import { useDashboardTheme } from "@/Components/ui/DashboardTheme";
 import LiveHeaderTopBar from "./LiveHeaderTopBar";
 import LiveHeaderOverviewSection from "./LiveHeaderOverviewSection";
 import LiveHeaderPanelSwitcher from "./LiveHeaderPanelSwitcher";
@@ -31,7 +31,7 @@ const PanelLoader = () => (
 const LiveAiFairValuePanel = dynamic(() => import("./LiveAiFairValue"), { ssr: false, loading: PanelLoader });
 const FinancialOverviewPanel = dynamic(() => import("./FinancialOverviewCard"), { ssr: false, loading: PanelLoader });
 const GameshowEarningsPanel = dynamic(() => import("./LiveShowIntelligence"), { ssr: false, loading: PanelLoader });
-const ShortIntelligencePanel = dynamic(() => import("./ShortIntellegence"), { ssr: false, loading: PanelLoader });
+const ShortIntelligencePanel = dynamic(() => import("./short-interest/ShortInterest"), { ssr: false, loading: PanelLoader });
 const LivePlayersControlPanel = dynamic(() => import("./LivePlayersControlPanel"), { ssr: false, loading: PanelLoader });
 const LiveMoneyCounterPanel = dynamic(() => import("./LiveMoneyCounter"), { ssr: false, loading: PanelLoader });
 const LiveStockBuyBackInfoPanel = dynamic(() => import("./LiveStockBuyBackInfo"), { ssr: false, loading: PanelLoader });

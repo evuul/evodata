@@ -7,6 +7,7 @@ import { fetchOverviewShared } from "@/lib/csOverviewClient";
 import { normalizeLobbyTrendRows } from "@/lib/lobbyTrendEstimates";
 import { dailyWindow } from "@/lib/dashboardOverview";
 import { useTranslate } from "@/context/LocaleContext";
+import DashboardCard from "./ui/DashboardCard";
 import s from "./Dashboard.module.css";
 
 export default function DashboardTrend({ today }) {
@@ -32,9 +33,9 @@ export default function DashboardTrend({ today }) {
   const available = points.filter((row) => row.avgPlayers !== null);
   const title = t("Spelare i lobbyn", "Lobby players");
   return (
-    <article className={s.card}>
-      <div className={s.line}>
-        <h2>{title}</h2>
+    <DashboardCard
+      title={title}
+      actions={
         <div className={s.segment}>
           {[7, 30, 90].map((n) => (
             <button key={n} aria-pressed={days === n} onClick={() => setDays(n)}>
@@ -42,7 +43,8 @@ export default function DashboardTrend({ today }) {
             </button>
           ))}
         </div>
-      </div>
+      }
+    >
       <small>
         {t("Dagsgenomsnitt", "Daily average")} · {available.length}/{days} {t("dagar", "days")}
       </small>
@@ -56,7 +58,9 @@ export default function DashboardTrend({ today }) {
           {t("Historik saknas. Försök igen", "History unavailable. Retry")}
         </button>
       ) : !available.length ? (
-        <p>{!rows ? t("Laddar…", "Loading…") : t("Ingen historik för perioden", "No history for this period")}</p>
+        <p>
+          {!rows ? t("Laddar…", "Loading…") : t("Ingen historik för perioden", "No history for this period")}
+        </p>
       ) : (
         <ResponsiveContainer width="100%" height={210}>
           <AreaChart data={points} margin={{ top: 16, right: 22, left: 0, bottom: 0 }}>
@@ -97,8 +101,10 @@ export default function DashboardTrend({ today }) {
         </ResponsiveContainer>
       )}
       {available.some((row) => row.estimated || row.partial) && (
-        <small>{t("Innehåller uppskattade eller ofullständiga dagar.", "Includes estimated or partial days.")}</small>
+        <small>
+          {t("Innehåller uppskattade eller ofullständiga dagar.", "Includes estimated or partial days.")}
+        </small>
       )}
-    </article>
+    </DashboardCard>
   );
 }

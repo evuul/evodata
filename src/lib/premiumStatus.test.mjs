@@ -32,3 +32,8 @@ test("fails closed after the Premium period ends", () => {
   assert.equal(status.remainingDays, 0);
   assert.equal(status.active, false);
 });
+
+test("premium status rejects invalid expiries while retaining permanent accounts", () => {
+  assert.equal(buildPremiumStatus({ isSubscriber: true, subscriberUntil: "invalid" }, NOW).active, false);
+  assert.equal(buildPremiumStatus({ isSubscriber: true }, NOW).active, true);
+});

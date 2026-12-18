@@ -1,3 +1,4 @@
+// Checks live, historical and unavailable short-interest estimates.
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -40,4 +41,13 @@ test("buildDaysToCoverEstimate falls back to the latest historical short value",
   assert.equal(summary.currentShortInterestPercent, 5.28);
   assert.equal(summary.currentShortInterestShares, 10_519_165);
   assert.equal(summary.daysToCoverEstimate, 21.04);
+});
+
+test("missing percentages stay unknown and an explicit zero is retained", () => {
+  const estimate = (percent) => buildDaysToCoverEstimate([], ["2026-06-05"], 1000, null, {
+    currentShortInterestPercent: percent,
+    currentShortInterestDate: "2026-06-05",
+  });
+  assert.equal(estimate(null).daysToCoverEstimate, null);
+  assert.equal(estimate(0).daysToCoverEstimate, 0);
 });

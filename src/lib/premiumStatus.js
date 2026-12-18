@@ -1,5 +1,7 @@
 // Derives the user-facing Premium period and remaining access time.
 
+import { isSubscriberActive } from "./subscriberAccess.js";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const finiteNonNegative = (value) => {
@@ -22,7 +24,7 @@ export function buildPremiumStatus(user, now = Date.now()) {
     startedAt: Number.isFinite(subscriberStartedAt) ? new Date(subscriberStartedAt) : null,
     expiresAt: Number.isFinite(subscriberUntil) ? new Date(subscriberUntil) : null,
     remainingDays,
-    active: Boolean(user?.isSubscriber) && (remainingDays == null || remainingDays > 0),
+    active: isSubscriberActive(user, now),
   };
 }
 

@@ -71,10 +71,7 @@ export default function useRevenueForecast({ financialReports, averagePlayersDat
     () => getLatestReportedPeriod(financialReportList),
     [financialReportList]
   );
-  const forecastPeriod = useMemo(
-    () => resolveForecastPeriod({ currentPeriod, latestReportedPeriod }),
-    [currentPeriod, latestReportedPeriod]
-  );
+  const forecastPeriod = resolveForecastPeriod({ currentPeriod, latestReportedPeriod });
   const forecastParts = periodKeyToParts(forecastPeriod) || { year: currentYear, quarter: currentQuarter };
   const forecastIndex = quarterToIndex(forecastParts.year, forecastParts.quarter);
   const forecastPreviousPeriod = formatPeriodKey(forecastIndex - 1);
@@ -410,7 +407,7 @@ export default function useRevenueForecast({ financialReports, averagePlayersDat
     () => buildForecastAccuracySummary(tableRows, {
       tolerancePercent: forecastRange?.uncertaintyPercent,
     }),
-    [forecastRange?.uncertaintyPercent, tableRows],
+    [forecastRange, tableRows],
   );
   const latestForecastOutcome = useMemo(
     () => buildRevenueForecastOutcomes(revenueForecastHistory, financialReportList).at(-1),
@@ -425,7 +422,7 @@ export default function useRevenueForecast({ financialReports, averagePlayersDat
           ? Math.abs(row.errorPercent) <= forecastRange.uncertaintyPercent
           : null,
     })),
-    [forecastRange?.uncertaintyPercent, tableRows],
+    [forecastRange, tableRows],
   );
 
   return {

@@ -572,3 +572,125 @@ test("holding tabs fit on small screens without writing portfolio changes", asyn
     expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   }
 });
+
+test("expired subscribers cannot open the extended feed", async ({ page }) => {
+  const user = { ...testUser, isSubscriber: true, subscriberUntil: "2020-01-01T00:00:00Z" };
+  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: true, user } }));
+  const requests = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/extended-lobby") requests.push(request.url());
+  });
+  await page.goto("/?panel=extended");
+  await expect(page.getByRole("link", { name: "Läs om Premium" })).toBeVisible();
+  expect(requests).toEqual([]);
+});
+
+test("holding drafts survive a rejected save and clear after retry", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  const trades = [];
+  await page.route("**/api/user/profile", (route) => {
+    if (route.request().method() === "PUT") {
+      trades.push(route.request().postDataJSON());
+      if (trades.length === 1) return route.fulfill({ status: 503, json: { error: "Test failure" } });
+    }
+    return route.fulfill({ json: { ...testUser, ok: true, profile: { shares: 12, avgCost: 800 } } });
+  });
+  await page.goto("/mina-sidor");
+  await page.getByRole("button", { name: "Hantera innehav", exact: true }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("tab", { name: "Köp/Öka" }).click();
+  const shares = dialog.getByLabel("Antal aktier", { exact: true });
+  await shares.fill("2");
+  await dialog.getByLabel("Pris per aktie (SEK)").fill("800");
+  const save = dialog.getByRole("button", { name: "Uppdatera GAV" });
+  await save.click();
+  await expect.poll(() => trades.length).toBe(1);
+  await expect(save).toBeEnabled();
+  await expect(shares).toHaveValue("2");
+  await save.click();
+  await expect(shares).toHaveValue("");
+  expect(trades[1]).toEqual(trades[0]);
+  expect(trades[1]).toMatchObject({ action: "buy", shares: 2, price: 800, buyDate: expect.any(String) });
+  await dialog.getByRole("tab", { name: "Sälj/Minska" }).click();
+  const sell = dialog.getByLabel("Antal aktier att sälja");
+  await sell.fill("1");
+  await dialog.getByLabel("Säljkurs per aktie (SEK)").fill("900");
+  await dialog.getByRole("button", { name: "Minska antal" }).click();
+  await expect(sell).toHaveValue("");
+  expect(trades[2]).toMatchObject({ action: "sell", shares: 1, price: 900, sellDate: expect.any(String) });
+});
+
+test("failed alert preference changes restore the previous switch value", async ({ page }) => {
+  await mockApis(page, { signedIn: true });
+  const updates = [];
+  await page.route("**/api/user/notifications", (route) => {
+    if (route.request().method() === "PUT") {
+      updates.push(route.request().postDataJSON());
+      return route.fulfill({ status: 503, json: { error: "Test failure" } });
+    }
+    return route.fulfill({ json: { notifications: {} } });
+  });
+  await page.goto("/mina-sidor");
+  await page.getByRole("button", { name: "Öppna notiser" }).click();
+  const toggle = page.getByLabel("Nytt lobby-ATH", { exact: true });
+  const before = await toggle.isChecked();
+  await toggle.click();
+  await expect.poll(() => updates).toEqual([{ lobbyAthEmail: !before }]);
+  await expect(toggle).toBeEnabled();
+  await expect(toggle).toBeChecked({ checked: before });
+});
+
+test("stock API rejects an empty symbol before contacting a data source", async ({ request }) => {
+  const response = await request.get("/api/stock?symbol=%20");
+  expect(response.status()).toBe(400);
+  expect(await response.json()).toEqual({ error: "Stock symbol required" });
+});
+
+test("overview cards restore their appearance after changing theme in another tab", async ({ page, context }) => {
+  await mockApis(page, { signedIn: true });
+  await page.goto("/");
+  const games = page.getByRole("region", { name: "Livespel", exact: true });
+  const trend = page.getByRole("article", { name: "Spelare i lobbyn" });
+  await expect(games.getByRole("listitem")).toHaveCount(10);
+  await expect(trend).toHaveCSS("background-color", "rgb(32, 32, 34)");
+  await page.evaluate(() => document.fonts.ready);
+  const capture = () => games.screenshot({ animations: "disabled" });
+  const original = await capture();
+  const otherTab = await context.newPage();
+  await mockApis(otherTab, { signedIn: true });
+  await otherTab.goto("/");
+  await expect(otherTab.getByRole("heading", { name: "Översikt", exact: true })).toBeVisible();
+  await otherTab.getByRole("button", { name: "Byt till skifferblå" }).click();
+  await expect(games).toHaveCSS("background-color", "rgb(48, 59, 74)");
+  await expect(trend).toHaveCSS("background-color", "rgb(48, 59, 74)");
+  expect((await capture()).equals(original)).toBe(false);
+  await otherTab.getByRole("button", { name: "Byt till grafit" }).click();
+  await expect(games).toHaveCSS("background-color", "rgb(32, 32, 34)");
+  await otherTab.close();
+  expect((await capture()).equals(original)).toBe(true);
+});
+
+test("hourly comparison fetches once on demand and is hidden after membership expires", async ({ page, isMobile }) => {
+  await mockApis(page, { signedIn: true });
+  let calls = 0;
+  let user = { ...testUser, isSubscriber: true };
+  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: true, user } }));
+  await page.route("**/api/casinoscores/lobby/hourly", (route) => {
+    calls++;
+    return route.fulfill({ json: { ok: true, baseline: null } });
+  });
+  await page.goto("/?panel=live");
+  const picker = page.getByRole("combobox", { name: "Välj gameshow-vy" });
+  const hourly = page.getByRole(isMobile ? "option" : "button", { name: "Timsnitt", exact: true });
+  if (isMobile) await picker.click();
+  await expect(hourly).toBeVisible();
+  expect(calls).toBe(0);
+  await hourly.click();
+  await expect.poll(() => calls).toBe(1);
+  user = { ...user, subscriberUntil: "2020-01-01" };
+  await page.reload();
+  if (isMobile) await picker.click();
+  await expect(page.getByText("Asia Tracker", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(hourly).toHaveCount(0);
+  expect(calls).toBe(1);
+});

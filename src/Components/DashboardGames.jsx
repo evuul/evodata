@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { useTranslate } from "@/context/LocaleContext";
 import { INITIAL_VISIBLE_LIVE } from "@/lib/liveHeaderPlayers";
+import DashboardCard from "./ui/DashboardCard";
 import s from "./Dashboard.module.css";
 
 export default function DashboardGames({ games, locale, loading }) {
@@ -15,13 +16,15 @@ export default function DashboardGames({ games, locale, loading }) {
   const visible = expanded ? games : games.slice(0, INITIAL_VISIBLE_LIVE);
   const canExpand = games.length > INITIAL_VISIBLE_LIVE;
   return (
-    <section className={s.card} aria-labelledby={id}>
-      <div className={s.line}>
-        <h2 id={id}>{t("Livespel", "Live games")}</h2>
+    <DashboardCard
+      as="section"
+      title={t("Livespel", "Live games")}
+      actions={
         <small>
           {visible.length} {t("av", "of")} {games.length} · {t("Spelare", "Players")}
         </small>
-      </div>
+      }
+    >
       <ol
         className={s.gameList}
         id={id + "-list"}
@@ -60,6 +63,6 @@ export default function DashboardGames({ games, locale, loading }) {
           {expanded ? t("Visa färre", "Show less") : t("Visa alla livespel", "Show all live games")}
         </button>
       )}
-    </section>
+    </DashboardCard>
   );
 }

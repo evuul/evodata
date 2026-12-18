@@ -37,13 +37,12 @@ export default function CapitalAllocationCard({ dividendData, buybackData, finan
   const { rate: fxRate } = useFxRateContext();
   const translate = useTranslate();
   const { data: buybackResponse } = useBuybackData({ enabled: BUYBACKS_ACTIVE });
+  const { combined, old, current } = buybackResponse ?? {};
   const remoteBuybackData = useMemo(() => {
-    if (Array.isArray(buybackResponse?.combined)) return buybackResponse.combined;
-    if (Array.isArray(buybackResponse?.old) && Array.isArray(buybackResponse?.current)) {
-      return combineBuybackSnapshots(buybackResponse.old, buybackResponse.current);
-    }
+    if (Array.isArray(combined)) return combined;
+    if (Array.isArray(old) && Array.isArray(current)) return combineBuybackSnapshots(old, current);
     return null;
-  }, [buybackResponse]);
+  }, [combined, old, current]);
   const effectiveBuybackData = useMemo(
     () => Array.isArray(remoteBuybackData) ? remoteBuybackData : (Array.isArray(buybackData) ? buybackData : []),
     [remoteBuybackData, buybackData]

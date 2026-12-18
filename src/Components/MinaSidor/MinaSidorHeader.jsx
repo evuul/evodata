@@ -2,7 +2,7 @@
 
 // Renders account controls and the shared live market summary on Mina Sidor.
 
-import { ThemeButton } from "../DashboardTheme";
+import { ThemeButton } from "@/Components/ui/DashboardTheme";
 import { useState } from "react";
 import NextLink from "next/link";
 import {
@@ -43,7 +43,7 @@ const PlayerAlertToggle = ({ label, description, checked, disabled, onChange, ac
         checked={Boolean(checked)}
         disabled={Boolean(disabled)}
         onChange={(event) => onChange?.(Boolean(event.target.checked))}
-        inputProps={{ "aria-label": label }}
+        slotProps={{ input: { "aria-label": label } }}
         sx={{
           "& .MuiSwitch-thumb": { backgroundColor: "#f8fafc" },
           "& .MuiSwitch-track": { backgroundColor: "rgba(148,163,184,0.25)" },
@@ -271,6 +271,7 @@ export default function MinaSidorHeader({
                 </Typography>
                 <Switch
                   size="small"
+                  slotProps={{ input: { "aria-label": translate("Trader vy (P/L)", "Trader view (P/L)") } }}
                   checked={Boolean(isTraderMode)}
                   onChange={(event) => onToggleTraderMode?.(Boolean(event.target.checked))}
                   sx={{

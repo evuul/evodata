@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchShortHistory, fetchShortSnapshotDetails } from "@/lib/shortSnapshotClient";
 import { fetchShortActivityShared } from "@/lib/marketDataClient";
-import { totalSharesData } from "./buybacks/utils";
+import { totalSharesData } from "@/lib/registeredShares";
 import { useStockPriceContext } from "@/context/StockPriceContext";
 
 export const VIEW_OPTIONS = [
@@ -17,19 +17,15 @@ export const BLANKING_RANGES = [7, 30, 90];
 export const TRADING_RANGES_DESKTOP = [14, 30, 90];
 export const TRADING_RANGES_MOBILE = [7, 14, 30];
 
-export const LATEST_TOTAL_SHARES =
-  totalSharesData?.[totalSharesData.length - 1]?.totalShares || null;
+export const LATEST_TOTAL_SHARES = totalSharesData?.[totalSharesData.length - 1]?.totalShares || null;
 
 export const formatPercent = (value, digits = 2) =>
   Number.isFinite(value) ? `${value.toFixed(digits)}%` : "–";
 
-export const formatNumber = (value) =>
-  Number.isFinite(value) ? value.toLocaleString("sv-SE") : "–";
+export const formatNumber = (value) => (Number.isFinite(value) ? value.toLocaleString("sv-SE") : "–");
 
 export const formatMillion = (value, digits = 1) =>
-  Number.isFinite(value)
-    ? value.toLocaleString("sv-SE", { maximumFractionDigits: digits })
-    : "–";
+  Number.isFinite(value) ? value.toLocaleString("sv-SE", { maximumFractionDigits: digits }) : "–";
 
 export const shortLabel = (dateStr) => {
   try {
@@ -58,12 +54,8 @@ export const buildTradingSeries = (items) =>
     date: item.date,
     xLabel: shortLabel(item.date),
     volumeShares: item.volumeShares,
-    volumeM: Number.isFinite(item.volumeShares)
-      ? item.volumeShares / 1_000_000
-      : null,
-    volumeAverage5M: Number.isFinite(item.volumeAverage5)
-      ? item.volumeAverage5 / 1_000_000
-      : null,
+    volumeM: Number.isFinite(item.volumeShares) ? item.volumeShares / 1_000_000 : null,
+    volumeAverage5M: Number.isFinite(item.volumeAverage5) ? item.volumeAverage5 / 1_000_000 : null,
     shortSharePct: item.shortShareOfVolumePercent,
     shortShareAvg5: item.shortShareOfVolumeAverage5,
     shortChangeShares: item.shortChangeShares,
@@ -85,7 +77,8 @@ export const computeBlankingSummary = (series, stockPrice, liveSnapshot = null) 
   const latestHistory = series.length ? series[series.length - 1] : null;
   const previous = series.length > 1 ? series[series.length - 2] : null;
   const livePercent = Number.isFinite(liveSnapshot?.totalPercent) ? Number(liveSnapshot.totalPercent) : null;
-  const latestPercent = livePercent ?? (Number.isFinite(Number(latestHistory?.percent)) ? Number(latestHistory.percent) : null);
+  const latestPercent =
+    livePercent ?? (Number.isFinite(Number(latestHistory?.percent)) ? Number(latestHistory.percent) : null);
   const latestDate = liveSnapshot?.observedDate ?? latestHistory?.date ?? null;
   const sameDate =
     Boolean(liveSnapshot?.observedDate) &&
@@ -99,22 +92,18 @@ export const computeBlankingSummary = (series, stockPrice, liveSnapshot = null) 
     Number.isFinite(livePercent) && Number.isFinite(latestHistory?.percent)
       ? Number((livePercent - Number(latestHistory.percent)).toFixed(2))
       : null;
-  const deltaPP = sameDate ? historyDelta : liveDelta ?? historyDelta;
+  const deltaPP = sameDate ? historyDelta : (liveDelta ?? historyDelta);
 
   const totalShares =
     Number.isFinite(latestPercent) && LATEST_TOTAL_SHARES
       ? Math.round((latestPercent / 100) * LATEST_TOTAL_SHARES)
       : null;
   const deltaShares =
-    deltaPP != null && LATEST_TOTAL_SHARES
-      ? Math.round((deltaPP / 100) * LATEST_TOTAL_SHARES)
-      : null;
+    deltaPP != null && LATEST_TOTAL_SHARES ? Math.round((deltaPP / 100) * LATEST_TOTAL_SHARES) : null;
 
   const price = stockPrice?.price?.regularMarketPrice?.raw;
-  const totalValue =
-    totalShares != null && Number.isFinite(price) ? totalShares * price : null;
-  const valueDelta =
-    deltaShares != null && Number.isFinite(price) ? deltaShares * price : null;
+  const totalValue = totalShares != null && Number.isFinite(price) ? totalShares * price : null;
+  const valueDelta = deltaShares != null && Number.isFinite(price) ? deltaShares * price : null;
 
   return {
     latestPercent,
@@ -173,15 +162,13 @@ const buildLatestTradingSummary = (latestTrading, meta = null) => {
   if (!latestTrading && !meta) return null;
   return {
     date: latestTrading?.date ? fullLabel(latestTrading.date) : null,
-    volumeM: Number.isFinite(latestTrading?.volumeShares)
-      ? latestTrading.volumeShares / 1_000_000
-      : null,
+    volumeM: Number.isFinite(latestTrading?.volumeShares) ? latestTrading.volumeShares / 1_000_000 : null,
     shortPercent: Number.isFinite(latestTrading?.shortShareOfVolumePercent)
       ? formatPercent(latestTrading.shortShareOfVolumePercent)
       : null,
     netChange: Number.isFinite(latestTrading?.shortChangeShares)
       ? `${latestTrading.shortChangeShares > 0 ? "+" : latestTrading.shortChangeShares < 0 ? "-" : ""}${formatNumber(
-          Math.abs(latestTrading.shortChangeShares)
+          Math.abs(latestTrading.shortChangeShares),
         )}`
       : "–",
     daysToCover: Number.isFinite(meta?.daysToCoverEstimate)
@@ -237,22 +224,19 @@ export function useShortIntelligenceModel({ isMobile, translate }) {
     setBlankingLoading(true);
     try {
       const history = await fetchShortHistory({ force });
-      const rows = history.items
-        .map((item, idx, arr) => {
-          const prev = idx > 0 ? arr[idx - 1] : null;
-          const prevPercent = prev != null ? prev.percent : null;
-          const delta =
-            prevPercent != null &&
-            Number.isFinite(prevPercent) &&
-            Number.isFinite(item.percent)
-              ? Number(item.percent - prevPercent).toFixed(2)
-              : null;
-          return {
-            date: item.date,
-            percent: item.percent,
-            delta: delta != null ? Number(delta) : null,
-          };
-        });
+      const rows = history.items.map((item, idx, arr) => {
+        const prev = idx > 0 ? arr[idx - 1] : null;
+        const prevPercent = prev != null ? prev.percent : null;
+        const delta =
+          prevPercent != null && Number.isFinite(prevPercent) && Number.isFinite(item.percent)
+            ? Number(item.percent - prevPercent).toFixed(2)
+            : null;
+        return {
+          date: item.date,
+          percent: item.percent,
+          delta: delta != null ? Number(delta) : null,
+        };
+      });
       setBlankingData(rows);
       setBlankingUpdatedAt(history.updatedAt);
     } catch (error) {
@@ -262,35 +246,41 @@ export function useShortIntelligenceModel({ isMobile, translate }) {
     }
   }, []);
 
-  const fetchShortSnapshot = useCallback(async (force = false) => {
-    setShortSnapshotLoading(true);
-    try {
-      const details = await fetchShortSnapshotDetails({ force });
-      setShortSnapshot(details.snapshot);
-      setPublicPositions(details.publicPositions);
-      setPublicPositionsError(details.publicPositionsError);
-    } catch (error) {
-      console.error("Failed to fetch live short snapshot", error);
-      setShortSnapshot(null);
-      setPublicPositions([]);
-      setPublicPositionsError(
-        error instanceof Error
-          ? error.message
-          : translate("Kunde inte hämta publika blankare", "Could not fetch public short positions")
-      );
-    } finally {
-      setShortSnapshotLoading(false);
-    }
-  }, [translate]);
+  const fetchShortSnapshot = useCallback(
+    async (force = false) => {
+      setShortSnapshotLoading(true);
+      try {
+        const details = await fetchShortSnapshotDetails({ force });
+        setShortSnapshot(details.snapshot);
+        setPublicPositions(details.publicPositions);
+        setPublicPositionsError(details.publicPositionsError);
+      } catch (error) {
+        console.error("Failed to fetch live short snapshot", error);
+        setShortSnapshot(null);
+        setPublicPositions([]);
+        setPublicPositionsError(
+          error instanceof Error
+            ? error.message
+            : translate("Kunde inte hämta publika blankare", "Could not fetch public short positions"),
+        );
+      } finally {
+        setShortSnapshotLoading(false);
+      }
+    },
+    [translate],
+  );
 
-  const loadBlanking = useCallback(async (force = false) => {
-    setBlankingLoading(true);
-    try {
-      await Promise.all([fetchBlanking(force), fetchShortSnapshot(force)]);
-    } finally {
-      setBlankingLoading(false);
-    }
-  }, [fetchBlanking, fetchShortSnapshot]);
+  const loadBlanking = useCallback(
+    async (force = false) => {
+      setBlankingLoading(true);
+      try {
+        await Promise.all([fetchBlanking(force), fetchShortSnapshot(force)]);
+      } finally {
+        setBlankingLoading(false);
+      }
+    },
+    [fetchBlanking, fetchShortSnapshot],
+  );
 
   const refreshBlanking = useCallback(() => loadBlanking(true), [loadBlanking]);
 
@@ -326,13 +316,13 @@ export function useShortIntelligenceModel({ isMobile, translate }) {
         setTradingError(
           error instanceof Error
             ? error.message
-            : translate("Kunde inte hämta handelsdata", "Could not fetch trading data")
+            : translate("Kunde inte hämta handelsdata", "Could not fetch trading data"),
         );
       } finally {
         if (!signal.aborted) setTradingLoading(false);
       }
     },
-    [translate]
+    [translate],
   );
 
   useEffect(() => {
@@ -347,12 +337,12 @@ export function useShortIntelligenceModel({ isMobile, translate }) {
 
   const blankingSeries = useMemo(
     () => buildBlankingSeries(mergeLiveSnapshotIntoHistory(blankingData, shortSnapshot), blankingRange),
-    [blankingData, shortSnapshot, blankingRange]
+    [blankingData, shortSnapshot, blankingRange],
   );
 
   const blankingSummary = useMemo(
     () => computeBlankingSummary(blankingSeries, stockPrice, shortSnapshot),
-    [blankingSeries, stockPrice, shortSnapshot]
+    [blankingSeries, stockPrice, shortSnapshot],
   );
 
   const blankingDomain = useMemo(() => buildBlankingDomain(blankingSeries), [blankingSeries]);
@@ -375,7 +365,7 @@ export function useShortIntelligenceModel({ isMobile, translate }) {
 
   const latestTradingSummary = useMemo(
     () => buildLatestTradingSummary(latestTrading, latestTradingMeta),
-    [latestTrading, latestTradingMeta]
+    [latestTrading, latestTradingMeta],
   );
 
   const activeLoading = view === "blanking" ? blankingLoading || shortSnapshotLoading : tradingLoading;

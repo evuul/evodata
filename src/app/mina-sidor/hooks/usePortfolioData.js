@@ -1,18 +1,21 @@
 
 // Loads portfolio data and derives holdings, dividend, buyback and live-player metrics.
 
+import { isSubscriberActive } from "@/lib/subscriberAccess";
 import { useState, useMemo, useEffect } from "react";
 import dividendData from "@/app/data/dividendData.json";
 import buybackDataStatic from "@/app/data/buybackData.json";
 import amountOfShares from "@/app/data/amountOfShares.json";
 import { computeTraderPnl } from "@/Components/MinaSidor/pnl";
-import { isBuyEligibleForDividend, resolveDividendExDate } from "@/lib/dividendEligibility";
+import { dividendsFromLots, dividendsFromTransactions, resolveDividendTotal } from "@/lib/portfolioDividends";
 import {
     computeFullBuybackMandateSummary,
     computePersonalCurrentProgramSummary,
 } from "@/lib/buybackOwnership";
 import { buildLiveHeaderPlayerMetrics } from "@/lib/liveHeaderPlayers";
 import { buildPortfolioSessionState } from "@/lib/portfolioSession";
+
+const historicalDividends = Array.isArray(dividendData?.historicalDividends) ? dividendData.historicalDividends : [];
 
 const NO_DIVIDEND_PROPOSAL = {
     date: "2026-03-18",
@@ -37,7 +40,7 @@ export function usePortfolioData({
     const [error, setError] = useState("");
     const [profileIdentity, setProfileIdentity] = useState({ firstName: "", lastName: "", email: "" });
     const isAdminUser = Boolean(user?.isAdmin);
-    const isSubscriber = Boolean(user?.isSubscriber);
+    const isSubscriber = isSubscriberActive(user);
     const isFounder = Boolean(user?.isFounder);
     const founderSince = typeof user?.founderSince === "string" ? user.founderSince : null;
     const [founderPublic, setFounderPublic] = useState(false);
@@ -198,11 +201,7 @@ export function usePortfolioData({
     );
 
     const lastDividend = useMemo(() => {
-        const historical = Array.isArray(dividendData?.historicalDividends)
-            ? dividendData.historicalDividends
-            : [];
-        if (!historical.length) return null;
-        return [...historical]
+        return [...historicalDividends]
             .filter((row) => row?.date)
             .sort((a, b) => new Date(a.date) - new Date(b.date))
             .slice(-1)[0] ?? null;
@@ -252,139 +251,23 @@ export function usePortfolioData({
         return profile.shares * todaysChangePerShare;
     }, [profile.shares, todaysChangePerShare]);
 
-    const dividendsReceivedValue = Number(dividendsReceived);
-    const hasManualDividends = dividendsReceived !== "" && Number.isFinite(dividendsReceivedValue);
-    const importedDividendTotal = Number(profile?.importedDividendTotal);
-    const importedDividendTotalSafe =
-        Number.isFinite(importedDividendTotal) && importedDividendTotal >= 0
-            ? importedDividendTotal
-            : null;
-    const acquisitionDateValue =
-        typeof profile?.acquisitionDate === "string" && profile.acquisitionDate.trim()
-            ? profile.acquisitionDate.trim().slice(0, 10)
-            : null;
-
-    const estimatedDividendsFromDate = useMemo(() => {
-        const lots = Array.isArray(profile?.lots) ? profile.lots : [];
-        const historical = Array.isArray(dividendData?.historicalDividends) ? dividendData.historicalDividends : [];
-        if (!historical.length) return null;
-        if (lots.length) {
-            const total = lots.reduce((sum, lot) => {
-                const lotShares = Number(lot?.shares ?? 0);
-                if (!(lotShares > 0) || !lot?.date) return sum;
-                const lotDividend = historical.reduce((acc, row) => {
-                    const perShare = Number(row?.dividendPerShare);
-                    if (!Number.isFinite(perShare) || perShare <= 0) return acc;
-                    return isBuyEligibleForDividend(lot.date, row) ? acc + perShare : acc;
-                }, 0);
-                return sum + lotDividend * lotShares;
-            }, 0);
-            return total;
-        }
-        if (!acquisitionDateValue || !(profile.shares > 0)) return null;
-        const sumPerShare = historical.reduce((sum, row) => {
-            const perShare = Number(row?.dividendPerShare);
-            if (!Number.isFinite(perShare) || perShare <= 0) return sum;
-            return isBuyEligibleForDividend(acquisitionDateValue, row) ? sum + perShare : sum;
-        }, 0);
-        return sumPerShare * profile.shares;
-    }, [acquisitionDateValue, profile?.lots, profile.shares]);
-
-    const estimatedDividendsFromTransactionsMeta = useMemo(() => {
-        const historical = Array.isArray(dividendData?.historicalDividends) ? dividendData.historicalDividends : [];
-        const txs = Array.isArray(profile?.transactions) ? profile.transactions : [];
-        if (!historical.length || !txs.length) return null;
-
-        const normalizedTxs = txs
-            .map((tx) => ({
-                type: tx?.type === "buy" || tx?.type === "sell" ? tx.type : null,
-                date: typeof tx?.date === "string" ? tx.date.slice(0, 10) : null,
-                shares: Math.abs(Math.round(Number(tx?.shares))),
-            }))
-            .filter(
-                (tx) =>
-                    (tx.type === "buy" || tx.type === "sell") &&
-                    /^\d{4}-\d{2}-\d{2}$/.test(String(tx.date || "")) &&
-                    Number.isFinite(tx.shares) &&
-                    tx.shares > 0
-            )
-            .sort((a, b) => {
-                const c = a.date.localeCompare(b.date);
-                if (c !== 0) return c;
-                if (a.type !== b.type) return a.type === "buy" ? -1 : 1;
-                return 0;
-            });
-
-        if (!normalizedTxs.length) return null;
-
-        const dividends = historical
-            .map((row) => ({
-                exDate: resolveDividendExDate(row),
-                dividendPerShare: Number(row?.dividendPerShare),
-            }))
-            .filter(
-                (row) =>
-                    /^\d{4}-\d{2}-\d{2}$/.test(String(row.exDate || "")) &&
-                    Number.isFinite(row.dividendPerShare) &&
-                    row.dividendPerShare > 0
-            )
-            .sort((a, b) => a.exDate.localeCompare(b.exDate));
-
-        if (!dividends.length) return null;
-
-        let txIndex = 0;
-        let holdings = 0;
-        let total = 0;
-        let counted = 0;
-        let firstIncludedExDate = null;
-        let lastIncludedExDate = null;
-
-        for (const div of dividends) {
-            while (txIndex < normalizedTxs.length && normalizedTxs[txIndex].date < div.exDate) {
-                const tx = normalizedTxs[txIndex];
-                if (tx.type === "buy") holdings += tx.shares;
-                else holdings = Math.max(0, holdings - tx.shares);
-                txIndex += 1;
-            }
-            if (holdings > 0) {
-                total += holdings * div.dividendPerShare;
-                counted += 1;
-                if (!firstIncludedExDate) firstIncludedExDate = div.exDate;
-                lastIncludedExDate = div.exDate;
-            }
-        }
-
-        return {
-            total,
-            counted,
-            firstIncludedExDate,
-            lastIncludedExDate,
-        };
-    }, [profile?.transactions]);
-
-    const estimatedDividendsFromTransactions = Number.isFinite(estimatedDividendsFromTransactionsMeta?.total)
-        ? estimatedDividendsFromTransactionsMeta.total
-        : null;
-
-    const autoEstimatedDividends =
-        Number.isFinite(importedDividendTotalSafe)
-            ? importedDividendTotalSafe
-            : Number.isFinite(estimatedDividendsFromTransactions)
-            ? estimatedDividendsFromTransactions
-            : Number.isFinite(estimatedDividendsFromDate)
-                ? estimatedDividendsFromDate
-                : null;
-
-    const dividendsReceivedSafe =
-        dividendInputMode === "manual"
-            ? hasManualDividends
-                ? dividendsReceivedValue
-                : Number.isFinite(autoEstimatedDividends)
-                    ? autoEstimatedDividends
-                    : 0
-            : Number.isFinite(autoEstimatedDividends)
-                ? autoEstimatedDividends
-                : 0;
+    const estimatedDividendsFromDate = useMemo(
+        () => dividendsFromLots(profile, historicalDividends),
+        [profile]
+    );
+    const transactions = profile?.transactions;
+    const estimatedDividendsFromTransactionsMeta = useMemo(
+        () => dividendsFromTransactions(transactions, historicalDividends),
+        [transactions]
+    );
+    const estimatedDividendsFromTransactions = estimatedDividendsFromTransactionsMeta?.total ?? null;
+    const dividendsReceivedSafe = resolveDividendTotal({
+        mode: dividendInputMode,
+        manual: dividendsReceived,
+        imported: profile?.importedDividendTotal,
+        transactions: estimatedDividendsFromTransactions,
+        purchases: estimatedDividendsFromDate,
+    });
 
     const totalReturnWithDividends = totalValue + dividendsReceivedSafe - totalCost;
     const totalReturnPctWithDividends =

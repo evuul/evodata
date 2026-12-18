@@ -8,20 +8,22 @@ import { buybackMetrics } from "@/lib/dashboardOverview";
 import { buildDataStatus } from "@/lib/dataStatus";
 import DataStatusLine from "./DataStatusLine";
 import DashboardTrend from "./DashboardTrend";
+import DashboardCard from "./ui/DashboardCard";
 import s from "./Dashboard.module.css";
 
 function Section({ title, action, onClick, children }) {
   return (
-    <article className={s.card}>
-      <div className={s.line}>
-        <h2>{title}</h2>
+    <DashboardCard
+      title={title}
+      actions={
         <button onClick={onClick}>
           {action}
           <FiArrowUpRight />
         </button>
-      </div>
+      }
+    >
       {children}
-    </article>
+    </DashboardCard>
   );
 }
 
@@ -36,7 +38,11 @@ function Buybacks({ model }) {
     stale: Boolean(summary?.syncError),
   });
   return (
-    <Section title={t("Återköp", "Buybacks")} action={t("Se detaljer", "Details")} onClick={(e) => go(e, "buybacks")}>
+    <Section
+      title={t("Återköp", "Buybacks")}
+      action={t("Se detaljer", "Details")}
+      onClick={(e) => go(e, "buybacks")}
+    >
       <div className={s.line}>
         <small>{t("Utnyttjat mandat", "Mandate used")}</small>
         <strong className={s.gold}>
@@ -44,7 +50,11 @@ function Buybacks({ model }) {
         </strong>
       </div>
       {percent !== null && (
-        <progress aria-label={t("Utnyttjat mandat", "Mandate used")} value={Math.min(100, percent)} max="100" />
+        <progress
+          aria-label={t("Utnyttjat mandat", "Mandate used")}
+          value={Math.min(100, percent)}
+          max="100"
+        />
       )}
       <div className={s.row}>
         {t("Återköpta aktier", "Shares repurchased")}
@@ -52,12 +62,15 @@ function Buybacks({ model }) {
       </div>
       <div className={s.row}>
         {t("Snittkurs", "Average price")}
-        <b>{average === null ? "—" : average.toLocaleString(locale, { maximumFractionDigits: 2 }) + " SEK"}</b>
+        <b>
+          {average === null ? "—" : average.toLocaleString(locale, { maximumFractionDigits: 2 }) + " SEK"}
+        </b>
       </div>
       {Number.isFinite(summary?.weeklyBuybackEstimate?.estimatedShares) && (
         <small>
           {t("Veckoestimat", "Weekly estimate")} · ≈{" "}
-          {Math.round(summary.weeklyBuybackEstimate.estimatedShares).toLocaleString(locale)} {t("aktier", "shares")}
+          {Math.round(summary.weeklyBuybackEstimate.estimatedShares).toLocaleString(locale)}{" "}
+          {t("aktier", "shares")}
         </small>
       )}
       <DataStatusLine status={status} locale={locale} translate={t} />
@@ -105,7 +118,11 @@ export default function LiveHeaderOverviewSection({ model: m }) {
       </div>
       <Metrics model={m} />
       <div className={s.pair}>
-        <Section title={t("Mest spelade just nu", "Most played now")} action={all} onClick={(e) => go(e, "live")}>
+        <Section
+          title={t("Mest spelade just nu", "Most played now")}
+          action={all}
+          onClick={(e) => go(e, "live")}
+        >
           <div className={s.line}>
             <small>{t("Spel", "Game")}</small>
             <small>{t("Spelare", "Players")}</small>

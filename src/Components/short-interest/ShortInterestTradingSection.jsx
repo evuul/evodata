@@ -2,8 +2,8 @@
 
 // Trading-vy för short intelligence-dashboarden.
 
-import ShortChartHeader from "./ShortChartHeader";
-import ChartBlock from "./ChartBlock";
+import ChartRangeHeader from "@/Components/ui/ChartRangeHeader";
+import ChartBlock from "@/Components/ui/ChartBlock";
 import { Box, Typography } from "@mui/material";
 import {
   ResponsiveContainer,
@@ -17,7 +17,7 @@ import {
 } from "recharts";
 import { formatPercent, formatMillion } from "./useShortIntelligenceModel";
 
-export default function ShortIntellegenceTradingSection({
+export default function ShortInterestTradingSection({
   isMobile,
   translate,
   tradingRanges,
@@ -36,11 +36,14 @@ export default function ShortIntellegenceTradingSection({
       : null;
 
   return (
-    <Box sx={{ display:"grid", minWidth:0, gridTemplateColumns:"minmax(0,1fr)", gap:1.25 }}>
-      <ChartBlock label={translate("Handel och andelar", "Trading and shares")} sx={{ display: "grid", gap: 1, gridTemplateColumns: "minmax(0, 1fr)" }}>
-        <ShortChartHeader ranges={tradingRanges} selected={tradingRange} onChange={setTradingRange}>
+    <Box sx={{ display: "grid", minWidth: 0, gridTemplateColumns: "minmax(0,1fr)", gap: 1.25 }}>
+      <ChartBlock
+        label={translate("Handel och andelar", "Trading and shares")}
+        sx={{ display: "grid", gap: 1, gridTemplateColumns: "minmax(0, 1fr)" }}
+      >
+        <ChartRangeHeader ranges={tradingRanges} selected={tradingRange} onChange={setTradingRange}>
           {translate("Blankarandel och handelsvolym", "Short share and trading volume")}
-        </ShortChartHeader>
+        </ChartRangeHeader>
 
         <Box sx={{ height: isMobile ? 270 : "clamp(300px, 42vh, 500px)" }}>
           {tradingError ? (
@@ -90,14 +93,18 @@ export default function ShortIntellegenceTradingSection({
                     axisLine={{ stroke: "rgba(74,222,128,0.35)" }}
                     width={isMobile ? 40 : 56}
                     tickFormatter={(value) => `${formatMillion(value, 2)}${isMobile ? "M" : ""}`}
-                    label={isMobile ? undefined : {
-                      value: translate("Miljoner aktier", "Million shares"),
-                      angle: -90,
-                      position: "insideLeft",
-                      offset: 12,
-                      fill: "rgba(74,222,128,0.85)",
-                      fontSize: 12,
-                    }}
+                    label={
+                      isMobile
+                        ? undefined
+                        : {
+                            value: translate("Miljoner aktier", "Million shares"),
+                            angle: -90,
+                            position: "insideLeft",
+                            offset: 12,
+                            fill: "rgba(74,222,128,0.85)",
+                            fontSize: 12,
+                          }
+                    }
                   />
                   <YAxis
                     yAxisId="right"
@@ -112,12 +119,7 @@ export default function ShortIntellegenceTradingSection({
                     tickFormatter={(value) => (isMobile ? `${value.toFixed(0)}%` : `${value.toFixed(1)}%`)}
                   />
                   <RechartsTooltip content={tradingTooltip} />
-                  <Bar
-                    yAxisId="left"
-                    dataKey="volumeM"
-                    fill="rgba(74,222,128,0.65)"
-                    radius={[6, 6, 0, 0]}
-                  />
+                  <Bar yAxisId="left" dataKey="volumeM" fill="rgba(74,222,128,0.65)" radius={[6, 6, 0, 0]} />
                   <Line
                     yAxisId="right"
                     type="monotone"
@@ -150,7 +152,10 @@ export default function ShortIntellegenceTradingSection({
               }}
             >
               <Typography>
-                {translate("Ingen handelsstatistik för vald period.", "No trading data for the selected period.")}
+                {translate(
+                  "Ingen handelsstatistik för vald period.",
+                  "No trading data for the selected period.",
+                )}
               </Typography>
             </Box>
           )}
@@ -217,7 +222,7 @@ export default function ShortIntellegenceTradingSection({
             <Typography sx={{ color: "var(--sub, #cbd5e1)", fontSize: "0.85rem" }}>
               {translate(
                 `Netto blankning: ${latestTradingSummary ? latestTradingSummary.netChange : "–"} aktier`,
-                `Net shorting: ${latestTradingSummary ? latestTradingSummary.netChange : "–"} shares`
+                `Net shorting: ${latestTradingSummary ? latestTradingSummary.netChange : "–"} shares`,
               )}
             </Typography>
           </Box>

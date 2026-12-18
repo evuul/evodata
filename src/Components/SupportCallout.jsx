@@ -2,6 +2,7 @@
 
 // Offers eligible signed-in users a clear, non-blocking path to Premium membership.
 
+import { hasPremiumAccess } from "@/lib/subscriberAccess";
 import NextLink from "next/link";
 import { Box, Button, Stack, Typography } from "@mui/material";
 import WorkspacePremiumRounded from "@mui/icons-material/WorkspacePremiumRounded";
@@ -12,9 +13,7 @@ import { PREMIUM_PROGRAM } from "@/config/premiumProgram";
 export default function SupportCallout() {
   const { user } = useAuth();
   const translate = useTranslate();
-  const hasPremiumAccess = Boolean(user?.isAdmin || user?.isFounder || user?.isSubscriber);
-
-  if (hasPremiumAccess) return null;
+  if (hasPremiumAccess(user)) return null;
 
   return (
     <Box
