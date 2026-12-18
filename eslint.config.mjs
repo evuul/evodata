@@ -1,17 +1,13 @@
-// Applies Next.js and React lint rules across the repository.
-
+// Enforce React rules for new code. Existing effect violations are tracked by ESLint's suppression file.
 import nextVitals from "eslint-config-next/core-web-vitals";
 
-const eslintConfig = [
+const config = [
+  { ignores: [".local/**", "coverage/**", "test-results/**", "playwright-report/**"] },
   ...nextVitals,
   {
-    rules: {
-      // These compiler checks need a separate migration of existing stateful panels.
-      "react-hooks/set-state-in-effect": "off",
-      "react-hooks/preserve-manual-memoization": "off",
-      "react-hooks/refs": "off",
-    },
+    files: ["src/Components/ui/**/*.{js,jsx}", "src/Components/short-interest/**/*.{js,jsx}"],
+    rules: { "no-undef": "error", "no-unused-vars": "error" },
   },
 ];
 
-export default eslintConfig;
+export default config;

@@ -2,7 +2,7 @@
 
 // Overview block for the live buyback dashboard.
 
-import ChartBlock from "./ChartBlock";
+import ChartBlock from "@/Components/ui/ChartBlock";
 import { Box, Chip, CircularProgress, LinearProgress, Stack, Typography } from "@mui/material";
 import {
   ResponsiveContainer,

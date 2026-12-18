@@ -24,8 +24,8 @@ import {
   fullLabel,
   useShortIntelligenceModel,
 } from "./useShortIntelligenceModel";
-import ShortIntellegenceBlankingSection from "./ShortIntellegenceBlankingSection";
-import ShortIntellegenceTradingSection from "./ShortIntellegenceTradingSection";
+import ShortInterestBlankingSection from "./ShortInterestBlankingSection";
+import ShortInterestTradingSection from "./ShortInterestTradingSection";
 
 const ShortTooltip = ({ active, payload }) => {
   const translate = useTranslate();
@@ -108,7 +108,7 @@ const TradingTooltip = ({ active, payload }) => {
   );
 };
 
-const ShortIntellegence = () => {
+const ShortInterest = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const translate = useTranslate();
@@ -139,7 +139,16 @@ const ShortIntellegence = () => {
   } = useShortIntelligenceModel({ isMobile, translate });
 
   return (
-    <Box sx={{ width: "100%", minWidth: 0, color: "var(--ink)", p: { xs: 1.25, sm: 2 }, display: "grid", gap: 1.25 }}>
+    <Box
+      sx={{
+        width: "100%",
+        minWidth: 0,
+        color: "var(--ink)",
+        p: { xs: 1.25, sm: 2 },
+        display: "grid",
+        gap: 1.25,
+      }}
+    >
       <Stack direction="row" gap={0.75} flexWrap="wrap" alignItems="center">
         {blankingUpdatedAt && (
           <Chip
@@ -163,7 +172,10 @@ const ShortIntellegence = () => {
         )}
         {shortSnapshot?.observedDate && (
           <Chip
-            label={translate(`FI live ${shortSnapshot.observedDate}`, `FI live ${shortSnapshot.observedDate}`)}
+            label={translate(
+              `FI live ${shortSnapshot.observedDate}`,
+              `FI live ${shortSnapshot.observedDate}`,
+            )}
             size="small"
             sx={{
               backgroundColor: "rgba(45,212,191,0.15)",
@@ -290,7 +302,8 @@ const ShortIntellegence = () => {
               py: 0.75,
               "&.Mui-selected": {
                 color: "#f8fafc",
-                backgroundColor: option.value === "blanking" ? "rgba(96,165,250,0.3)" : "rgba(250,204,21,0.28)",
+                backgroundColor:
+                  option.value === "blanking" ? "rgba(96,165,250,0.3)" : "rgba(250,204,21,0.28)",
               },
             }}
           >
@@ -317,7 +330,7 @@ const ShortIntellegence = () => {
         )}
 
         {view === "blanking" ? (
-          <ShortIntellegenceBlankingSection
+          <ShortInterestBlankingSection
             isMobile={isMobile}
             translate={translate}
             blankingRange={blankingRange}
@@ -332,7 +345,7 @@ const ShortIntellegence = () => {
             blankingTooltip={<ShortTooltip />}
           />
         ) : (
-          <ShortIntellegenceTradingSection
+          <ShortInterestTradingSection
             isMobile={isMobile}
             translate={translate}
             tradingRanges={tradingRanges}
@@ -351,4 +364,4 @@ const ShortIntellegence = () => {
   );
 };
 
-export default ShortIntellegence;
+export default ShortInterest;

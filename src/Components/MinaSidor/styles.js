@@ -1,9 +1,7 @@
 // Shared card, form and status styles for account views.
-export const cardBase = {
-  background: "var(--panel)",
-  borderRadius: "16px",
-  border: "1px solid var(--edge)",
-};
+import { cardSurface, insetSurface } from "../ui/surfaces";
+
+export const cardBase = cardSurface;
 
 export const equalHeightCard = {
   height: "100%",
@@ -12,11 +10,7 @@ export const equalHeightCard = {
   justifyContent: "space-between",
 };
 
-export const softCardBase = {
-  background: "var(--inset)",
-  borderRadius: "16px",
-  border: "1px solid var(--edge)",
-};
+export const softCardBase = insetSurface;
 
 export const compactCard = {
   background: "var(--panel)",

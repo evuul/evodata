@@ -1,0 +1,37 @@
+/* The account page also renders dialogs into the body through MUI portals. */
+[data-theme="slate"],
+body:has([data-theme="slate"][data-account]) {
+  --inset: #242f3e;
+  --bg: #172b42;
+  --chrome: #14253a;
+  --panel: #303b4a;
+  --edge: #465568;
+  --ink: #f8fafc;
+  --sub: #cbd6e4;
+  --sky: #83d0ff;
+  --sea: #91ebca;
+  --gold: #ffda99;
+  --soft: #304966;
+  --pill: #20364e;
+}
+
+[data-theme="graphite"],
+body:has([data-theme="graphite"][data-account]) {
+  --inset: #29292c;
+  --bg: #101011;
+  --chrome: #171719;
+  --panel: #202022;
+  --edge: #373739;
+  --ink: #f5f5f3;
+  --sub: #b4b4b9;
+  --sky: #8ae2cc;
+  --sea: #78dfab;
+  --gold: #edc078;
+  --pill: #202022;
+  --soft: #303032;
+}
+
+[data-theme],
+body:has([data-account]) {
+  --card-radius: 16px;
+}

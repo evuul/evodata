@@ -17,7 +17,10 @@
     "backup:upstash": "node scripts/upstashBackup.mjs",
     "restore:local-redis": "node scripts/restoreBackupToRedis.mjs",
     "analyze:hourly:local": "node scripts/localHourlyBaseline.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "format": "prettier --write \"src/Components/ui\" \"src/Components/short-interest\" \"src/Components/{LiveAiFairValue,DashboardGames,DashboardTrend,LiveHeaderOverviewSection,ForecastPlayerChart}.jsx\"",
+    "format:check": "prettier --check \"src/Components/ui\" \"src/Components/short-interest\" \"src/Components/{LiveAiFairValue,DashboardGames,DashboardTrend,LiveHeaderOverviewSection,ForecastPlayerChart}.jsx\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=\"**/*.test.mjs\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.info \"src/**/*.test.mjs\""
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -41,6 +44,7 @@
   "devDependencies": {
     "@playwright/test": "^1.64.1",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.5.1"
+    "eslint-config-next": "16.5.1",
+    "prettier": "3.10.3"
   }
 }

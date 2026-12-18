@@ -1,7 +1,9 @@
-# Verify pull requests with isolated Redis data and mocked browser APIs.
+# Verify pull requests and main with isolated Redis data and mocked browser APIs.
 name: Quality checks
 
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -27,21 +29,32 @@ jobs:
           --health-timeout 3s
           --health-retries 10
     env:
+      NEXT_PUBLIC_API_BASE_URL: ""
+      NEXT_PUBLIC_AUTH_DISABLED: "false"
       NEXT_TELEMETRY_DISABLED: "1"
       AUTH_TEST_REDIS_URL: redis://127.0.0.1:6379/1
       HOURLY_TEST_REDIS_URL: redis://127.0.0.1:6379/2
       LOBBY_DAILY_TEST_REDIS_URL: redis://127.0.0.1:6379/3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npm test
+      - run: npm run format:check
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: node-coverage
+          path: coverage.info
+          if-no-files-found: error
+          retention-days: 14
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+        env:
+          PLAYWRIGHT_PREBUILT: "1"

@@ -1,16 +1,19 @@
 // Helpers for the short activity summary and current short-interest resolution.
 
-import { getTotalSharesForDate } from "../Components/buybacks/utils.js";
+import { getTotalSharesForDate } from "./registeredShares.js";
 import { EVO_LEI } from "./fiShortRegister.js";
 import { resolveFiShortSnapshot } from "./fiShortSnapshot.js";
 
+function parsePercent(value) {
+  if (value == null || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
 export function buildDaysToCoverEstimate(shortHistory, tradingDates, totalVolume, latestTrading, currentShortContext = null) {
   const latestShort = Array.isArray(shortHistory) && shortHistory.length ? shortHistory[shortHistory.length - 1] : null;
-  const currentShortInterestPercent = Number.isFinite(Number(currentShortContext?.currentShortInterestPercent))
-    ? Number(currentShortContext.currentShortInterestPercent)
-    : Number.isFinite(Number(latestShort?.percent))
-      ? Number(latestShort.percent)
-      : null;
+  const currentShortInterestPercent = parsePercent(currentShortContext?.currentShortInterestPercent)
+    ?? parsePercent(latestShort?.percent);
   const currentShortInterestDate = currentShortContext?.currentShortInterestDate ?? latestShort?.date ?? null;
   const currentShortInterestShares =
     currentShortInterestPercent != null && Number.isFinite(getTotalSharesForDate(currentShortInterestDate))
@@ -43,9 +46,7 @@ export async function resolveCurrentShortContext(shortHistory) {
 
   try {
     const liveSnapshot = await resolveFiShortSnapshot({ lei: EVO_LEI });
-    const livePercent = Number.isFinite(Number(liveSnapshot?.totalPercent))
-      ? Number(liveSnapshot.totalPercent)
-      : null;
+    const livePercent = parsePercent(liveSnapshot?.totalPercent);
     if (livePercent != null) {
       const currentDate = liveSnapshot?.observedDate ?? latestHistoricalShort?.date ?? null;
       const totalShares = currentDate ? getTotalSharesForDate(currentDate) : null;
@@ -63,9 +64,7 @@ export async function resolveCurrentShortContext(shortHistory) {
     // fall back to the historical series below
   }
 
-  const historicalPercent = Number.isFinite(Number(latestHistoricalShort?.percent))
-    ? Number(latestHistoricalShort.percent)
-    : null;
+  const historicalPercent = parsePercent(latestHistoricalShort?.percent);
   const historicalDate = latestHistoricalShort?.date ?? null;
   const historicalShares =
     historicalPercent != null && Number.isFinite(getTotalSharesForDate(historicalDate))

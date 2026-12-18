@@ -2,8 +2,8 @@
 
 // Blankning-vy för short intelligence-dashboarden.
 
-import ShortChartHeader from "./ShortChartHeader";
-import ChartBlock from "./ChartBlock";
+import ChartRangeHeader from "@/Components/ui/ChartRangeHeader";
+import ChartBlock from "@/Components/ui/ChartBlock";
 import {
   Box,
   Chip,
@@ -27,7 +27,7 @@ import {
 } from "recharts";
 import { BLANKING_RANGES, formatNumber, formatMillion, fullLabel } from "./useShortIntelligenceModel";
 
-export default function ShortIntellegenceBlankingSection({
+export default function ShortInterestBlankingSection({
   isMobile,
   translate,
   blankingRange,
@@ -43,10 +43,16 @@ export default function ShortIntellegenceBlankingSection({
 }) {
   return (
     <Box sx={{ display: "grid", minWidth: 0, gridTemplateColumns: "minmax(0,1fr)", gap: 1.25 }}>
-      <ChartBlock label={translate("Blankningshistorik", "Short interest history")} sx={{ display: "grid", gap: 1, gridTemplateColumns: "minmax(0, 1fr)" }}>
-        <ShortChartHeader ranges={BLANKING_RANGES} selected={blankingRange} onChange={setBlankingRange}>
-          {translate("FI:s offentliga positioner rapporteras med fördröjning.", "Public FI positions are reported with a delay.")}
-        </ShortChartHeader>
+      <ChartBlock
+        label={translate("Blankningshistorik", "Short interest history")}
+        sx={{ display: "grid", gap: 1, gridTemplateColumns: "minmax(0, 1fr)" }}
+      >
+        <ChartRangeHeader ranges={BLANKING_RANGES} selected={blankingRange} onChange={setBlankingRange}>
+          {translate(
+            "FI:s offentliga positioner rapporteras med fördröjning.",
+            "Public FI positions are reported with a delay.",
+          )}
+        </ChartRangeHeader>
 
         <Box sx={{ height: isMobile ? 270 : "clamp(300px, 42vh, 500px)" }}>
           {blankingSeries.length ? (
@@ -86,7 +92,9 @@ export default function ShortIntellegenceBlankingSection({
                     axisLine={{ stroke: "rgba(148,163,184,0.25)" }}
                     domain={blankingDomain}
                     width={isMobile ? 45 : 56}
-                    tickFormatter={(value) => value.toLocaleString(undefined, { maximumFractionDigits: 2 }) + "%"}
+                    tickFormatter={(value) =>
+                      value.toLocaleString(undefined, { maximumFractionDigits: 2 }) + "%"
+                    }
                   />
                   <RechartsTooltip content={blankingTooltip} />
                   <Area
@@ -112,7 +120,9 @@ export default function ShortIntellegenceBlankingSection({
                 color: "var(--sub, #cbd5e1)",
               }}
             >
-              <Typography>{translate("Ingen blankningshistorik att visa.", "No short history to display.")}</Typography>
+              <Typography>
+                {translate("Ingen blankningshistorik att visa.", "No short history to display.")}
+              </Typography>
             </Box>
           )}
         </Box>
@@ -123,13 +133,20 @@ export default function ShortIntellegenceBlankingSection({
           display: "grid",
           gridTemplateColumns: "repeat(2,minmax(0,1fr))",
           gap: 1,
-          "& > div": { background: "var(--inset)", border: "1px solid var(--edge)", borderRadius: "12px", p: 1.25 },
+          "& > div": {
+            background: "var(--inset)",
+            border: "1px solid var(--edge)",
+            borderRadius: "12px",
+            p: 1.25,
+          },
           "& span": { color: "var(--sub)", display: "block", fontSize: 13 },
         }}
       >
         <Box>
           <span>{translate("Uppskattat antal aktier", "Estimated shares")}</span>
-          <strong>{blankingSummary.totalShares != null ? formatNumber(blankingSummary.totalShares) : "–"}</strong>
+          <strong>
+            {blankingSummary.totalShares != null ? formatNumber(blankingSummary.totalShares) : "–"}
+          </strong>
           <span>{blankingSummary.latestDate && fullLabel(blankingSummary.latestDate)}</span>
         </Box>
         <Box>
@@ -198,17 +215,27 @@ export default function ShortIntellegenceBlankingSection({
             </Box>
           ) : shortSnapshotLoading && !publicPositions.length ? (
             <Box sx={{ p: 2.5, color: "var(--sub, #cbd5e1)" }}>
-              <Typography>{translate("Hämtar publika positioner...", "Loading public positions...")}</Typography>
+              <Typography>
+                {translate("Hämtar publika positioner...", "Loading public positions...")}
+              </Typography>
             </Box>
           ) : publicPositions.length ? (
             <TableContainer sx={{ maxHeight: 420 }}>
-              <Table stickyHeader size="small" aria-label={translate("Aktuella positioner", "Current positions")}>
+              <Table
+                stickyHeader
+                size="small"
+                aria-label={translate("Aktuella positioner", "Current positions")}
+              >
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ backgroundColor: "rgba(148,163,184,0.16)", fontWeight: 700, color: "#f8fafc" }}>
+                    <TableCell
+                      sx={{ backgroundColor: "rgba(148,163,184,0.16)", fontWeight: 700, color: "#f8fafc" }}
+                    >
                       {translate("Positionsinnehavare", "Holder")}
                     </TableCell>
-                    <TableCell sx={{ backgroundColor: "rgba(148,163,184,0.16)", fontWeight: 700, color: "#f8fafc" }}>
+                    <TableCell
+                      sx={{ backgroundColor: "rgba(148,163,184,0.16)", fontWeight: 700, color: "#f8fafc" }}
+                    >
                       ISIN
                     </TableCell>
                     <TableCell
@@ -217,7 +244,9 @@ export default function ShortIntellegenceBlankingSection({
                     >
                       {translate("Position i procent (%)", "Position in percent (%)")}
                     </TableCell>
-                    <TableCell sx={{ backgroundColor: "rgba(148,163,184,0.16)", fontWeight: 700, color: "#f8fafc" }}>
+                    <TableCell
+                      sx={{ backgroundColor: "rgba(148,163,184,0.16)", fontWeight: 700, color: "#f8fafc" }}
+                    >
                       {translate("Positionsdatum", "Position date")}
                     </TableCell>
                     <TableCell
@@ -248,7 +277,10 @@ export default function ShortIntellegenceBlankingSection({
           ) : (
             <Box sx={{ p: 2.5, color: "var(--sub, #cbd5e1)" }}>
               <Typography>
-                {translate("Inga publika blankare över 0,5% just nu.", "No public shorts above 0.5% right now.")}
+                {translate(
+                  "Inga publika blankare över 0,5% just nu.",
+                  "No public shorts above 0.5% right now.",
+                )}
               </Typography>
             </Box>
           )}

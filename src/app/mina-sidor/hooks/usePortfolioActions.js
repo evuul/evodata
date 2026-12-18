@@ -29,66 +29,38 @@ export function usePortfolioActions({ token, user, profile, setProfile, setLoadi
         });
     };
 
-    const handleBuy = async ({ shares, price, buyDate }) => {
-        if (!(shares > 0) || !(price > 0) || !buyDate) {
+    const recordTrade = async (action, shares, price, date) => {
+        if (!(shares > 0) || !(price > 0) || !date) {
             setError(translate("Ange antal, pris och datum.", "Enter shares, price and date."));
-            return;
+            return false;
         }
+        const trade = { shares, price, [action === "buy" ? "buyDate" : "sellDate"]: date };
         try {
             setLoading(true);
             const data = await fetchAuthJson(token, "/api/user/profile", {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "buy", shares, price, buyDate }),
+                body: JSON.stringify({ action, ...trade }),
             });
             setProfile(normalizePortfolioProfile(data.profile ?? profile));
-            pushActivity({
-                type: "buy",
-                shares,
-                price,
-                buyDate,
-                timestamp: new Date().toISOString(),
-            });
+            pushActivity({ type: action, ...trade, timestamp: new Date().toISOString() });
             setError("");
+            return true;
         } catch (err) {
             setError(err?.message || "Något gick fel.");
+            return false;
         } finally {
             setLoading(false);
         }
     };
 
-    const handleSell = async ({ shares, price, sellDate }) => {
-        if (!(shares > 0) || !(price > 0) || !sellDate) {
-            setError(translate("Ange antal, pris och datum.", "Enter shares, price and date."));
-            return;
-        }
-        try {
-            setLoading(true);
-            const data = await fetchAuthJson(token, "/api/user/profile", {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "sell", shares, price, sellDate }),
-            });
-            setProfile(normalizePortfolioProfile(data.profile ?? profile));
-            pushActivity({
-                type: "sell",
-                shares,
-                price,
-                sellDate,
-                timestamp: new Date().toISOString(),
-            });
-            setError("");
-        } catch (err) {
-            setError(err?.message || "Något gick fel.");
-        } finally {
-            setLoading(false);
-        }
-    };
+    const handleBuy = ({ shares, price, buyDate }) => recordTrade("buy", shares, price, buyDate);
+    const handleSell = ({ shares, price, sellDate }) => recordTrade("sell", shares, price, sellDate);
 
     const handleSet = async ({ shares, avgCost, acquisitionDate }) => {
         if (!(shares >= 0) || !(avgCost >= 0)) {
             setError(translate("Ange giltiga värden.", "Enter valid values."));
-            return null; // Return null to indicate failure
+            return false;
         }
         try {
             setLoading(true);
@@ -108,7 +80,7 @@ export function usePortfolioActions({ token, user, profile, setProfile, setLoadi
                 timestamp: new Date().toISOString(),
             });
             setError("");
-            return true; // Return true to indicate success
+            return true;
         } catch (err) {
             setError(err?.message || "Något gick fel.");
             return false;

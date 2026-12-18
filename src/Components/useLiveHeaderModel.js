@@ -2,6 +2,7 @@
 
 // State, derived labels and refresh logic for the live header dashboard.
 
+import { isSubscriberActive } from "@/lib/subscriberAccess";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStockPriceContext } from "../context/StockPriceContext";
@@ -41,6 +42,7 @@ export function useLiveHeaderModel() {
   } = usePlayersLive();
   const { isAuthenticated, user, token, logout } = useAuth();
   const isAdminView = Boolean(user?.isAdmin);
+  const subscriberActive = isSubscriberActive(user);
   const accountBadge = useMemo(() => {
     if (isAdminView) {
       return { kind: "admin", label: "ADMIN", description: "Admin access" };
@@ -48,11 +50,11 @@ export function useLiveHeaderModel() {
     if (user?.isFounder) {
       return { kind: "founder", label: "FOUNDER", description: "Founder" };
     }
-    if (user?.isSubscriber) {
+    if (subscriberActive) {
       return { kind: "premium", label: "PREMIUM", description: "Premium" };
     }
     return null;
-  }, [isAdminView, user?.isFounder, user?.isSubscriber]);
+  }, [isAdminView, user?.isFounder, subscriberActive]);
   const router = useRouter();
   const { locale, setLocale } = useLocale();
   const translate = useTranslate();

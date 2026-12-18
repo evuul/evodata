@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Menu, MenuItem } from "@mui/material";
 import { FiCalendar, FiHeart, FiTrendingUp, FiAward } from "react-icons/fi";
 import { LOCALE_OPTIONS } from "@/context/LocaleContext";
-import { ThemeButton } from "./DashboardTheme";
+import { ThemeButton } from "@/Components/ui/DashboardTheme";
 import s from "./Dashboard.module.css";
 
 export default function LiveHeaderTopBar({ model, theme }) {

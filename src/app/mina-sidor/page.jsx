@@ -2,12 +2,12 @@
 
 // Renders the authenticated portfolio dashboard and coordinates its feature sections.
 
-import { useDashboardTheme } from "@/Components/DashboardTheme";
+import { useDashboardTheme } from "@/Components/ui/DashboardTheme";
 import styles from "@/Components/Dashboard.module.css";
 import { canViewExtendedLobby } from "@/lib/subscriberAccess";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Box, Button, CircularProgress, Divider, Stack, Typography } from "@mui/material";
+import { Box, CircularProgress, Divider, Stack, Typography } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale, useTranslate } from "@/context/LocaleContext";
@@ -32,9 +32,10 @@ import { getStockholmTodayYmd } from "@/lib/livePlayersControlPanel";
 
 import { usePortfolioData } from "@/app/mina-sidor/hooks/usePortfolioData";
 import { usePortfolioActions } from "@/app/mina-sidor/hooks/usePortfolioActions";
+import { useHoldingsForm } from "./hooks/useHoldingsForm";
 import { useAdminTools } from "@/app/mina-sidor/hooks/useAdminTools";
 import { useMinaSidorInbox } from "@/app/mina-sidor/hooks/useMinaSidorInbox";
-import { fetchAuthJson } from "@/lib/clientApi";
+import { useAccountSettings } from "./hooks/useAccountSettings";
 import { buildMinaSidorViewHref, normalizeMinaSidorView } from "@/lib/minaSidorNavigation";
 
 const SectionLoader = () => <Box sx={{ minHeight: 220 }} />;
@@ -170,32 +171,28 @@ function MinaSidorContent() {
 
   // --- Admin Tools Hook ---
   const inboxIdentity = profileIdentity?.email || user?.email || "";
-  const adminTools = useAdminTools({ token, identity: inboxIdentity, effectiveIsAdmin, locale, translate });
-  const {
-    adminPanel, setAdminPanel
-  } = adminTools;
+  const adminTools = useAdminTools({ token, identity: inboxIdentity, effectiveIsAdmin, translate });
 
   // --- Local State ---
   const [ownershipView, setOwnershipView] = useState("after");
-  const [manageOpen, setManageOpen] = useState(false);
   const [transactionsOpen, setTransactionsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [adminSupportInboxOpen, setAdminSupportInboxOpen] = useState(false);
 
-  // Manage Modal State (local to page or extract? keeping local as it's UI state)
-  const [buyShares, setBuyShares] = useState("");
-  const [buyPrice, setBuyPrice] = useState("");
-  const [buyDate, setBuyDate] = useState("");
-  const [sellShares, setSellShares] = useState("");
-  const [sellPrice, setSellPrice] = useState("");
-  const [sellDate, setSellDate] = useState("");
-  const [setShares, setSetShares] = useState("");
-  const [setAvgCost, setSetAvgCost] = useState("");
-  const [setAcquisitionDate, setSetAcquisitionDate] = useState("");
+  const holdings = useHoldingsForm({
+    profile, email: user?.email, handleBuy, handleSell, handleSet, handleImportTransactions,
+    setDividendsReceived, setDividendInputMode,
+  });
 
-  const [notificationsSaving, setNotificationsSaving] = useState(false);
-  const [founderVisibilitySaving, setFounderVisibilitySaving] = useState(false);
+  const {
+    onTraderModeChange, savePlayerAlertPreference, notificationsSaving,
+    saveFounderVisibility, founderVisibilitySaving, handleSaveProfileSettings,
+    handleChangePasswordSettings, handleDeleteAccount,
+  } = useAccountSettings({
+    token, email: user?.email, changePassword, logout, router, translate, setError,
+    setProfileIdentity, setIsTraderMode, isFounder, founderPublic, setFounderPublic,
+  });
 
   const {
     supportIndicator,
@@ -251,124 +248,6 @@ function MinaSidorContent() {
     handleOpenSupport();
   }, [handleOpenSupport, isAuthenticated]);
 
-  // --- Handlers ---
-
-  const handleOpenManage = () => {
-    setSetShares(profile.shares ? String(profile.shares) : "");
-    setSetAvgCost(profile.avgCost ? String(profile.avgCost) : "");
-    setSetAcquisitionDate(
-      typeof profile.acquisitionDate === "string" && profile.acquisitionDate.trim()
-        ? profile.acquisitionDate.slice(0, 10)
-        : ""
-    );
-    setBuyDate(new Date().toISOString().slice(0, 10));
-    setSellDate(new Date().toISOString().slice(0, 10));
-    setManageOpen(true);
-  };
-
-  const onDividendsChange = (e) => {
-    const value = e.target.value;
-    setDividendsReceived(value);
-    if (user?.email) {
-      try {
-        window.localStorage.setItem(`evodata.holdings.dividends:${user.email}`, value);
-      } catch { }
-    }
-  };
-
-  const onDividendModeChange = (nextMode) => {
-    if (nextMode !== "manual" && nextMode !== "acquisition") return;
-    setDividendInputMode(nextMode);
-    if (user?.email) {
-      try {
-        window.localStorage.setItem(`evodata.holdings.dividendMode:${user.email}`, nextMode);
-      } catch { }
-    }
-  };
-
-  const onImportTransactions = async (payload) => {
-    await handleImportTransactions(payload);
-    onDividendModeChange("acquisition");
-    setManageOpen(false);
-  };
-
-  const onTraderModeChange = (checked) => {
-    setIsTraderMode(checked);
-    if (user?.email) {
-      try {
-        window.localStorage.setItem(`evodata.ui.traderMode:${user.email}`, checked ? "1" : "0");
-      } catch { }
-    }
-  };
-
-  const savePlayerAlertPreference = async (key, setValue, nextValue, previousValue) => {
-    if (!token) return;
-    try {
-      setNotificationsSaving(true);
-      const payload = await fetchAuthJson(token, "/api/user/notifications", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ [key]: Boolean(nextValue) }),
-      });
-      setValue(Boolean(payload?.notifications?.[key]));
-    } catch (err) {
-      setValue(Boolean(previousValue));
-      setError(err?.message || translate("Kunde inte spara inställningen.", "Could not save setting."));
-    } finally {
-      setNotificationsSaving(false);
-    }
-  };
-
-  const saveFounderVisibility = async (nextValue) => {
-    if (!token || !isFounder) return;
-    const previousValue = founderPublic;
-    setFounderPublic(Boolean(nextValue));
-    try {
-      setFounderVisibilitySaving(true);
-      const payload = await fetchAuthJson(token, "/api/user/founder-visibility", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ visible: Boolean(nextValue) }),
-      });
-      setFounderPublic(Boolean(payload?.founderPublic));
-    } catch (err) {
-      setFounderPublic(previousValue);
-      setError(err?.message || translate("Kunde inte spara Founder-inställningen.", "Could not save Founder setting."));
-    } finally {
-      setFounderVisibilitySaving(false);
-    }
-  };
-
-  const handleSaveProfileSettings = async ({ firstName, lastName }) => {
-    if (!token) throw new Error(translate("Inte inloggad.", "Not logged in."));
-    const payload = await fetchAuthJson(token, "/api/user/account", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ firstName, lastName }),
-    });
-    setProfileIdentity((prev) => ({
-      ...prev,
-      firstName: payload?.user?.firstName ?? firstName,
-      lastName: payload?.user?.lastName ?? lastName,
-    }));
-  };
-
-  const handleChangePasswordSettings = async ({ currentPassword, newPassword }) => {
-    if (!token) throw new Error(translate("Inte inloggad.", "Not logged in."));
-    await changePassword({ token, currentPassword, newPassword });
-  };
-
-  const handleDeleteAccount = async ({ currentPassword, confirmation }) => {
-    if (!token) throw new Error(translate("Inte inloggad.", "Not logged in."));
-    await fetchAuthJson(token, "/api/user/account", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ currentPassword, confirmation }),
-    });
-    logout();
-    router.push("/");
-  };
-
   const hasExtendedLobbyAccess = canViewExtendedLobby(user);
   const activeView = normalizeMinaSidorView(searchParams.get("vy"), {
     isAdmin: effectiveIsAdmin,
@@ -393,7 +272,7 @@ function MinaSidorContent() {
   const dashboardTodayYmd = getStockholmTodayYmd();
 
   return (
-    <Box className={styles.account} data-theme={theme.name}>
+    <Box className={styles.account} data-account="" data-theme={theme.name}>
       <Box sx={{ px: { xs: 1.5, sm: 3, md: 4 }, py: { xs: 1.25, md: 2 } }}>
         <Stack spacing={{ xs: 1.5, md: 2 }} alignItems="center">
           <Box sx={contentWrapSx}>
@@ -409,33 +288,12 @@ function MinaSidorContent() {
               gameAthEmailEnabled={gameAthEmailEnabled}
               dailyAvgEmailEnabled={dailyAvgEmailEnabled}
               notificationsSaving={notificationsSaving}
-              onToggleLobbyAthEmail={(nextValue) => {
-                setLobbyAthEmailEnabled(Boolean(nextValue));
-                savePlayerAlertPreference(
-                  "lobbyAthEmail",
-                  setLobbyAthEmailEnabled,
-                  nextValue,
-                  lobbyAthEmailEnabled
-                );
-              }}
-              onToggleGameAthEmail={(nextValue) => {
-                setGameAthEmailEnabled(Boolean(nextValue));
-                savePlayerAlertPreference(
-                  "gameAthEmail",
-                  setGameAthEmailEnabled,
-                  nextValue,
-                  gameAthEmailEnabled
-                );
-              }}
-              onToggleDailyAvgEmail={(nextValue) => {
-                setDailyAvgEmailEnabled(Boolean(nextValue));
-                savePlayerAlertPreference(
-                  "dailyAvgEmail",
-                  setDailyAvgEmailEnabled,
-                  nextValue,
-                  dailyAvgEmailEnabled
-                );
-              }}
+              onToggleLobbyAthEmail={(next) =>
+                savePlayerAlertPreference("lobbyAthEmail", setLobbyAthEmailEnabled, next, lobbyAthEmailEnabled)}
+              onToggleGameAthEmail={(next) =>
+                savePlayerAlertPreference("gameAthEmail", setGameAthEmailEnabled, next, gameAthEmailEnabled)}
+              onToggleDailyAvgEmail={(next) =>
+                savePlayerAlertPreference("dailyAvgEmail", setDailyAvgEmailEnabled, next, dailyAvgEmailEnabled)}
               isAdminView={effectiveIsAdmin}
               onPreviewUserSupportNotice={() => triggerSupportPreview("user")}
               onPreviewAdminSupportNotice={() => triggerSupportPreview("admin")}
@@ -501,7 +359,7 @@ function MinaSidorContent() {
                   avgCost={profile.avgCost}
                   currentPrice={currentPrice}
                   dividendsReceived={dividendsReceivedSafe}
-                  onManage={handleOpenManage}
+                  onManage={holdings.openDialog}
                 />
                 <SectionHeading>{translate("Din avkastning", "Your return")}</SectionHeading>
                 <ReturnBreakdownCard
@@ -528,7 +386,7 @@ function MinaSidorContent() {
                       Array.isArray(dividendData?.historicalDividends) ? dividendData.historicalDividends : []
                     }
                     todayYmd={dashboardTodayYmd}
-                    onManage={handleOpenManage}
+                    onManage={holdings.openDialog}
                     onManageTransactions={() => setTransactionsOpen(true)}
                   />
                 </DeferredSection>
@@ -611,8 +469,6 @@ function MinaSidorContent() {
                 <SectionHeading>{translate("Admin", "Admin")}</SectionHeading>
                 <PremiumStatusCard user={user} locale={locale} translate={translate} preview />
                 <AdminPanel
-                  adminPanel={adminPanel}
-                  setAdminPanel={setAdminPanel}
                   translate={translate}
                   locale={locale}
                   {...adminTools}
@@ -629,34 +485,14 @@ function MinaSidorContent() {
         </Stack>
       </Box>
 
-      {manageOpen ? <ManageHoldingsModal
-        open={manageOpen}
-        onClose={() => setManageOpen(false)}
+      {holdings.fields.open ? <ManageHoldingsModal
+        {...holdings.fields}
         translate={translate}
         currentShares={profile.shares}
         currentAvgCost={profile.avgCost}
-        buyShares={buyShares}
-        buyPrice={buyPrice}
-        buyDate={buyDate}
-        sellShares={sellShares}
-        sellPrice={sellPrice}
-        sellDate={sellDate}
-        setShares={setShares}
-        setAvgCost={setAvgCost}
         dividendsReceived={dividendsReceived}
-        onDividendsChange={onDividendsChange}
         breakEvenDisplay={breakEvenDisplay}
         breakEvenPaidBack={breakEvenPaidBack}
-        onBuySharesChange={(event) => setBuyShares(event.target.value)}
-        onBuyPriceChange={(event) => setBuyPrice(event.target.value)}
-        onBuyDateChange={(event) => setBuyDate(event.target.value)}
-        onSellSharesChange={(event) => setSellShares(event.target.value)}
-        onSellPriceChange={(event) => setSellPrice(event.target.value)}
-        onSellDateChange={(event) => setSellDate(event.target.value)}
-        onSetSharesChange={(event) => setSetShares(event.target.value)}
-        onSetAvgCostChange={(event) => setSetAvgCost(event.target.value)}
-        acquisitionDate={setAcquisitionDate}
-        onAcquisitionDateChange={(event) => setSetAcquisitionDate(event.target.value)}
         estimatedDividendsFromDate={
           Number.isFinite(dividendsReceivedSafe) && dividendInputMode === "acquisition"
             ? dividendsReceivedSafe
@@ -665,11 +501,6 @@ function MinaSidorContent() {
             : estimatedDividendsFromDate
         }
         dividendInputMode={dividendInputMode}
-        onDividendInputModeChange={onDividendModeChange}
-        onBuy={() => handleBuy({ shares: Number(buyShares), price: Number(buyPrice), buyDate }).then(() => { setBuyShares(""); setBuyPrice(""); setBuyDate(""); })}
-        onSell={() => handleSell({ shares: Number(sellShares), price: Number(sellPrice), sellDate }).then(() => { setSellShares(""); setSellPrice(""); setSellDate(""); })}
-        onSet={() => handleSet({ shares: Number(setShares), avgCost: Number(setAvgCost), acquisitionDate: setAcquisitionDate }).then((success) => { if (success) setManageOpen(false); })}
-        onImportTransactions={onImportTransactions}
         loading={loading}
       /> : null}
 

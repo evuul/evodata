@@ -2,7 +2,7 @@
 
 // Public product teaser that explains EvoTracker without exposing subscriber data.
 
-import { ThemeButton, useDashboardTheme } from "./DashboardTheme";
+import { ThemeButton, useDashboardTheme } from "@/Components/ui/DashboardTheme";
 import styles from "./Dashboard.module.css";
 import NextLink from "next/link";
 import {

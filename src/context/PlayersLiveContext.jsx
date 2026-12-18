@@ -2,6 +2,7 @@
 
 // Provides shared live player counts and lobby statistics to authenticated dashboard views.
 
+import { hasPremiumAccess } from "@/lib/subscriberAccess";
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { GAMES as GAME_CONFIG } from "@/config/games";
 import { useHourlyLobbyComparison } from "@/hooks/useHourlyLobbyComparison";
@@ -26,7 +27,7 @@ const PlayersLiveContext = createContext(undefined);
 
 export function PlayersLiveProvider({ children, enabled = true }) {
   const { token, user } = useAuth();
-  const hasHourlyAccess = Boolean(user?.isAdmin || user?.isFounder || user?.isSubscriber);
+  const hasHourlyAccess = hasPremiumAccess(user);
   const hourlyAccessKey = hasHourlyAccess ? String(user?.email || "").trim().toLowerCase() : null;
   const [data, setData] = useState({}); // { [id]: { players, updated, error? } }
   const [loading, setLoading] = useState(false);
@@ -36,9 +37,9 @@ export function PlayersLiveProvider({ children, enabled = true }) {
     todayPeak: null,
     yesterdayPeak: null,
     lobbyAth: null,
-    hourlyBaseline: null,
     updatedAt: null,
   });
+  const [hourlyRequest, setHourlyRequest] = useState(null);
   const [hourlyLoading, setHourlyLoading] = useState(false);
   const [hourlyError, setHourlyError] = useState("");
   const lastFetchRef = useRef(0);
@@ -81,15 +82,13 @@ export function PlayersLiveProvider({ children, enabled = true }) {
 
     const requestState = { accessKey: hourlyAccessKey, at: now };
     lastHourlyStatsFetchRef.current = requestState;
+    setHourlyRequest((current) => current?.key === hourlyAccessKey ? current : { key: hourlyAccessKey, baseline: null });
     setHourlyLoading(true);
     setHourlyError("");
     try {
       const json = await fetchHourlyLobbyBaseline(token);
       if (activeHourlyAccessKeyRef.current !== hourlyAccessKey || lastHourlyStatsFetchRef.current !== requestState) return null;
-      setLobbyStats((current) => ({
-        ...current,
-        hourlyBaseline: json?.baseline ?? null,
-      }));
+      setHourlyRequest({ key: hourlyAccessKey, baseline: json?.baseline ?? null });
       return json;
     } catch (error) {
       if (activeHourlyAccessKeyRef.current !== hourlyAccessKey || lastHourlyStatsFetchRef.current !== requestState) return null;
@@ -110,10 +109,7 @@ export function PlayersLiveProvider({ children, enabled = true }) {
     lastHourlyStatsFetchRef.current = { accessKey: null, at: 0 };
     setHourlyLoading(false);
     setHourlyError("");
-    setLobbyStats((current) => ({
-      ...current,
-      hourlyBaseline: null,
-    }));
+    setHourlyRequest(null);
   }, [hourlyAccessKey]);
 
   const fetchAll = useCallback(async (force = false) => {
@@ -254,11 +250,12 @@ export function PlayersLiveProvider({ children, enabled = true }) {
     };
   }, [enabled, fetchAll, hydrateFromCache]);
 
+  const hourlyReady = Boolean(enabled && hourlyAccessKey && hourlyRequest?.key === hourlyAccessKey);
+  const hourlyBaseline = hourlyReady ? hourlyRequest.baseline : null;
   const hourlyView = useHourlyLobbyComparison({
-    baseline: lobbyStats.hourlyBaseline,
+    baseline: hourlyBaseline,
     liveGames: data,
-    enabled: enabled && hasHourlyAccess && lastHourlyStatsFetchRef.current.accessKey === hourlyAccessKey
-      && activeHourlyAccessKeyRef.current === hourlyAccessKey,
+    enabled: hourlyReady,
     refreshBaseline: fetchHourlyStats,
   });
   const hourlyComparison = useMemo(() => {
@@ -279,13 +276,13 @@ export function PlayersLiveProvider({ children, enabled = true }) {
       lastUpdated,
       refresh: (force = false) => fetchAll(force),
       GAMES,
-      lobbyStats: { ...lobbyStats, hourlyComparison },
+      lobbyStats: { ...lobbyStats, hourlyBaseline, hourlyComparison },
       hourlyView,
       hourlyLoading,
       hourlyError,
       refreshHourlyStats: fetchHourlyStats,
     }),
-    [data, loading, error, lastUpdated, fetchAll, lobbyStats, hourlyComparison, hourlyView, hourlyLoading, hourlyError, fetchHourlyStats]
+    [data, loading, error, lastUpdated, fetchAll, lobbyStats, hourlyBaseline, hourlyComparison, hourlyView, hourlyLoading, hourlyError, fetchHourlyStats]
   );
 
   return <PlayersLiveContext.Provider value={value}>{children}</PlayersLiveContext.Provider>;
