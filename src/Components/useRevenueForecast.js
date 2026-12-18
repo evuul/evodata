@@ -13,7 +13,6 @@ import {
   calculateQuarterlyPlayers,
   PLAYER_ADJUSTMENT_FACTOR,
   QUARTERS,
-  normalizeYmd,
   labelFromPeriod,
   formatMillion,
 } from "./forecastPeriods";
@@ -27,6 +26,7 @@ import {
   buildForecastRange,
   buildForecastAccuracySummary,
 } from "@/lib/liveShowForecast";
+import { forecastPlayerDays } from "@/lib/forecastPlayerDays";
 import useForecastPlayerHistory from "./useForecastPlayerHistory";
 import useForecastCalibration from "./useForecastCalibration";
 import { buildRevenueForecastOutcomes } from "@/lib/revenueForecastOutcome";
@@ -81,7 +81,7 @@ export default function useRevenueForecast({ financialReports, averagePlayersDat
   );
 
   const {
-    overviewError, overviewLoading, overviewGeneratedAt, todayYmd, mergedPlayersData,
+    overview, overviewError, overviewLoading, overviewGeneratedAt, todayYmd, mergedPlayersData,
   } = useForecastPlayerHistory({
     currentPeriod, previousPeriod, twoBeforePeriod, forecastPeriod, averagePlayersData,
   });
@@ -91,14 +91,30 @@ export default function useRevenueForecast({ financialReports, averagePlayersDat
     [currentDate, forecastParts.year, forecastParts.quarter]
   );
 
-  const quarterlyPlayers = useMemo(
-    () => applyQuarterSnapshots(
+  const isCurrentForecastPeriod = forecastPeriod === currentPeriod;
+  const { rows: qData, coverage: playerCoverage, average: liveAveragePlayersRaw } = useMemo(
+    () => forecastPlayerDays(mergedPlayersData, overview, {
+      year: forecastParts.year, quarter: forecastParts.quarter, today: todayYmd,
+    }),
+    [mergedPlayersData, overview, forecastParts.year, forecastParts.quarter, todayYmd]
+  );
+
+  const quarterlyPlayers = useMemo(() => {
+    const history = applyQuarterSnapshots(
       calculateQuarterlyPlayers(mergedPlayersData),
       QUARTERLY_PLAYER_SNAPSHOTS,
       PLAYER_ADJUSTMENT_FACTOR
-    ),
-    [mergedPlayersData]
-  );
+    );
+    if (!playerCoverage.estimatedDays || QUARTERLY_PLAYER_SNAPSHOTS[forecastPeriod]) return history;
+    return {
+      ...history,
+      [forecastPeriod]: {
+        avgPlayers: liveAveragePlayersRaw,
+        adjustedAvgPlayers: Math.round(liveAveragePlayersRaw * PLAYER_ADJUSTMENT_FACTOR),
+        days: playerCoverage.availableDays,
+      },
+    };
+  }, [mergedPlayersData, forecastPeriod, liveAveragePlayersRaw, playerCoverage]);
 
   const revenueData = useMemo(() => {
     if (
@@ -240,62 +256,6 @@ export default function useRevenueForecast({ financialReports, averagePlayersDat
     forecastTwoBeforePeriod,
   ]);
 
-  const qData = useMemo(() => {
-    if (!forecastPeriod) return [];
-    return mergedPlayersData
-      .filter((item) => {
-        const date = new Date(item.Datum);
-        if (Number.isNaN(date.getTime())) return false;
-        return date.getFullYear() === forecastParts.year && getQuarter(date) === forecastParts.quarter;
-      })
-      .sort((a, b) => new Date(a.Datum) - new Date(b.Datum))
-      .map((item) => {
-        const rawPlayers = Number(item.Players) || 0;
-        return {
-          date: item.Datum,
-          players: rawPlayers,
-          rawPlayers,
-        };
-      });
-  }, [mergedPlayersData, forecastPeriod, forecastParts.year, forecastParts.quarter]);
-
-  const isCurrentForecastPeriod = forecastPeriod === currentPeriod;
-
-  const liveAveragePlayersRaw = useMemo(() => {
-    if (!qData.length) return null;
-    const trimmed = (() => {
-      const last = qData[qData.length - 1];
-      const lastYmd = normalizeYmd(last?.date);
-      if (lastYmd && lastYmd === todayYmd) return qData.slice(0, -1);
-      return qData;
-    })();
-    if (!trimmed.length) return null;
-    const sum = trimmed.reduce((acc, item) => acc + (Number(item.rawPlayers) || 0), 0);
-    return Math.round(sum / trimmed.length);
-  }, [qData, todayYmd]);
-
-  const playerCoverage = useMemo(() => {
-    const expectedDays = isCurrentForecastPeriod
-      ? Math.max(quarterProgress.elapsedDays - 1, 0)
-      : quarterProgress.totalDays;
-    const latestYmd = normalizeYmd(qData.at(-1)?.date);
-    const observedDays =
-      latestYmd === todayYmd ? Math.max(qData.length - 1, 0) : qData.length;
-    const ratio = expectedDays > 0 ? observedDays / expectedDays : 1;
-
-    return {
-      observedDays,
-      expectedDays,
-      incomplete: expectedDays > 0 && ratio < 0.95,
-    };
-  }, [
-    isCurrentForecastPeriod,
-    qData,
-    quarterProgress.elapsedDays,
-    quarterProgress.totalDays,
-    todayYmd,
-  ]);
-
   const forecastQuarterPlayersRaw = quarterlyPlayers[forecastPeriod]?.avgPlayers ?? null;
 
   const baseAveragePlayers = liveAveragePlayersRaw ?? forecastQuarterPlayersRaw ?? 0;
@@ -356,9 +316,7 @@ export default function useRevenueForecast({ financialReports, averagePlayersDat
 
   const combinedForecastEstimate = useMemo(() => {
     if (!rngForecast || rngForecast.nextPeriod !== forecastPeriod) return null;
-    const targetPlayers =
-      quarterlyPlayers[forecastPeriod]?.avgPlayers ??
-      baseAveragePlayers;
+    const targetPlayers = baseAveragePlayers;
     const targetBaseline = baselineForPeriod(forecastPeriod);
     const liveValue =
       Number.isFinite(targetPlayers) && targetPlayers > 0 && Number.isFinite(targetBaseline)
@@ -391,7 +349,6 @@ export default function useRevenueForecast({ financialReports, averagePlayersDat
     baselineForPeriod,
     forecastCalibrationFactor,
     forecastPeriod,
-    quarterlyPlayers,
     rngForecast,
     totalRevenueData,
   ]);

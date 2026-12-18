@@ -63,3 +63,28 @@ test("forecast preserves the Q3 estimate and moves the calibrated model to Q4", 
   await expect(page.getByRole("region", { name: "Forecast versus actual", exact: true })).toContainText("+7.35%");
   expect(errors).toEqual([]);
 });
+
+test("forecast counts recovered dates once and uses them in the revenue estimate", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-10-04T08:00:00Z") });
+  await mockApis(page, { signedIn: true });
+  await page.route("**/api/auth/session", route =>
+    route.fulfill({ json: { authenticated: true, user: { ...testUser, isSubscriber: true } } }));
+  await page.route("**/api/casinoscores/lobby/overview**", route => route.fulfill({ json: {
+    forecastDailyTotals: [
+      { date: "2026-10-01", avgPlayers: 70000 },
+      { date: "2026-10-02", avgPlayers: 80000, partial: true },
+    ],
+    forecastEstimates: [{ date: "2026-10-03", avgPlayers: 79320, estimated: true }],
+    dailyQuality: {
+      "2026-10-02": { partial: true },
+      "2026-10-03": { estimateMethod: "per-game-weekday-slots", estimated: true },
+    },
+  } }));
+  await page.goto("/?panel=gameshow");
+  const panel = page.locator('[data-panel="gameshow"]');
+  await expect(panel).toContainText("3/3 dagar · 1 kompletta · 1 partiella · 1 uppskattade");
+  await expect(panel).toContainText(/76\s440/);
+  await expect(panel).toContainText("500,2");
+  await expect(panel.getByRole("region", { name: "Live-spelare över tid" }).locator("circle")).toHaveCount(2);
+  expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});

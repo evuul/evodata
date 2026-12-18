@@ -96,3 +96,11 @@ export function resolveDividendTotal({ mode, manual, imported, transactions, pur
   }
   return transactions ?? purchases ?? 0;
 }
+
+// An explicit zero is a valid manual amount. Imported trades otherwise use their dates.
+export function resolveDividendMode(storedMode, amount, transactions) {
+  if (storedMode === "acquisition") return "acquisition";
+  const hasManualAmount = String(amount ?? "").trim() !== "" && Number.isFinite(Number(amount));
+  if (storedMode === "manual" && hasManualAmount) return "manual";
+  return Array.isArray(transactions) && transactions.length ? "acquisition" : "manual";
+}

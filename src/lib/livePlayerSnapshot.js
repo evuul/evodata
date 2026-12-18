@@ -45,3 +45,27 @@ export function normalizeLatestPlayerSnapshotItem(item, now = Date.now()) {
     stuckRunLength: stuck ? roundedOrNull(item?.stuckRunLength) : 0,
   };
 }
+
+// Keep the last known count for games omitted from a partial response.
+export function mergePlayerCounts(games, previous, items) {
+  const byId = new Map((Array.isArray(items) ? items : []).map((item) => [item?.id, item]));
+  return Object.fromEntries(games.map(({ id }) => {
+    const item = byId.get(id);
+    const players = finiteNumberOrNull(item?.players);
+    if (players == null && Number.isFinite(previous?.[id]?.players)) {
+      return [id, { ...previous[id], stale: true }];
+    }
+    if (!item) return [id, { players: null, updated: null }];
+    return [id, {
+      players,
+      updated: item.fetchedAt ?? null,
+      stale: item.stale ?? false,
+      stuck: item.stuck ?? false,
+      stuckDays: roundedOrNull(item.stuckDays),
+      stuckSince: item.stuckSince ?? null,
+      stuckLatestAt: item.stuckLatestAt ?? null,
+      stuckValue: roundedOrNull(item.stuckValue),
+      stuckRunLength: roundedOrNull(item.stuckRunLength),
+    }];
+  }));
+}

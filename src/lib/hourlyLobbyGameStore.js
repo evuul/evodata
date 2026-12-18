@@ -132,3 +132,12 @@ export async function getHourlyGameObservations({ now = Date.now(), getRedis = g
   }
   return points;
 }
+
+// Fetch only the closed day and its selected reference dates. Keep the raw archive server-side.
+export async function readHourlyGameDay(date, getRedis = getKv) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Invalid archive date");
+  const redis = await getRedis();
+  if (!redis) return [];
+  const values = await redis.hgetall(PREFIX + date);
+  return Object.values(values ?? {}).map((raw) => typeof raw === "string" ? JSON.parse(raw) : raw);
+}

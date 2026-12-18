@@ -73,7 +73,11 @@ export default function ForecastPlayerChart({ translate, forecastPeriod, qData, 
                   const base = Number(value).toLocaleString("sv-SE");
                   return [
                     translate(`${base} spelare`, `${base} players`),
-                    translate("Live-snitt", "Live average"),
+                    payload.estimated
+                      ? translate("Uppskattat dygn", "Estimated day")
+                      : payload.partial
+                        ? translate("Partiellt dygn", "Partial day")
+                        : translate("Live-snitt", "Live average"),
                   ];
                 }}
                 labelStyle={{ color: "var(--sub, #cbd5e1)" }}
@@ -86,7 +90,19 @@ export default function ForecastPlayerChart({ translate, forecastPeriod, qData, 
                 fill="url(#playersGradient)"
                 fillOpacity={1}
                 isAnimationActive={false}
-                dot={false}
+                dot={({ cx, cy, payload }) =>
+                  payload.estimated || payload.partial ? (
+                    <circle
+                      key={payload.date}
+                      cx={cx}
+                      cy={cy}
+                      r={3.5}
+                      fill={payload.estimated ? "var(--gold)" : "var(--sky)"}
+                    />
+                  ) : (
+                    <g key={payload.date} />
+                  )
+                }
               />
             </AreaChart>
           </ResponsiveContainer>

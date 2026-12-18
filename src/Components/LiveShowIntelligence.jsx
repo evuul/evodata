@@ -64,8 +64,8 @@ const LiveShowIntelligence = ({ financialReports, averagePlayersData }) => {
         {playerCoverage.incomplete && (
           <Box role="status" aria-live="polite" sx={{ color: "var(--gold)", fontSize: 13, flex: "1 1 270px" }}>
             {translate(
-              `Underlag för ${playerCoverage.observedDays} av ${playerCoverage.expectedDays} avslutade dagar. Historiska snitt väger därför tyngre.`,
-              `Data for ${playerCoverage.observedDays} of ${playerCoverage.expectedDays} completed days. Historical averages carry more weight.`,
+              `Underlag för ${playerCoverage.availableDays} av ${playerCoverage.expectedDays} avslutade dagar. Dagar utan underlag ingår inte i snittet.`,
+              `Data for ${playerCoverage.availableDays} of ${playerCoverage.expectedDays} completed days. Days without data are excluded from the average.`,
             )}
           </Box>
         )}

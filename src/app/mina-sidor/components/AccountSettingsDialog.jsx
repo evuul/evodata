@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Alert,
   Box,
@@ -39,8 +39,8 @@ export function AccountSettingsDialog({
 }) {
   const [tab, setTab] = useState("profile");
 
-  const [profileFirstName, setProfileFirstName] = useState("");
-  const [profileLastName, setProfileLastName] = useState("");
+  const [profileFirstName, setProfileFirstName] = useState(String(firstName || ""));
+  const [profileLastName, setProfileLastName] = useState(String(lastName || ""));
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState("");
   const [profileSuccess, setProfileSuccess] = useState("");
@@ -56,23 +56,6 @@ export function AccountSettingsDialog({
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState("");
-
-  useEffect(() => {
-    if (!open) return;
-    setTab("profile");
-    setProfileFirstName(String(firstName || ""));
-    setProfileLastName(String(lastName || ""));
-    setProfileError("");
-    setProfileSuccess("");
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    setPasswordError("");
-    setPasswordSuccess("");
-    setDeletePassword("");
-    setDeleteConfirmation("");
-    setDeleteError("");
-  }, [open, firstName, lastName]);
 
   const handleSaveProfile = async () => {
     const nextFirst = String(profileFirstName || "").trim();

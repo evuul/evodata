@@ -88,10 +88,7 @@ export function useMinaSidorInbox({ token, identity, isAuthenticated, effectiveI
   }, [identity, isAuthenticated, privateMessages, token, translate]);
 
   useEffect(() => {
-    if (!token || !isAuthenticated) {
-      setSupportIndicator(null);
-      return;
-    }
+    if (!token || !isAuthenticated) return;
     let cancelled = false;
     const run = async () => {
       if (cancelled || !isPageVisible()) return;

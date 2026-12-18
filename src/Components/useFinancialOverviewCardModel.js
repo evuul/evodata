@@ -2,7 +2,7 @@
 
 // Data- och vylogik för financial overview-kortet.
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useFxRateContext } from "../context/FxRateContext";
 import { useTranslate } from "@/context/LocaleContext";
 import {
@@ -38,9 +38,11 @@ export function useFinancialOverviewCardModel({ financialReports, dividendData, 
   const translate = useTranslate();
   const { rate: fxRate } = useFxRateContext();
   const [metric, setMetric] = useState("revenue");
-  const [viewMode, setViewMode] = useState("quarterly");
+  const [requestedMode, setViewMode] = useState("quarterly");
+  const viewMode = metric === "dividend" ? "annual" : requestedMode;
   const [wideMetric, setWideMetric] = useState("revenue");
-  const [wideViewMode, setWideViewMode] = useState("quarterly");
+  const [requestedWideMode, setWideViewMode] = useState("quarterly");
+  const wideViewMode = wideMetric === "dividend" ? "annual" : requestedWideMode;
   const [wideRange, setWideRange] = useState("5y");
   const [regulatedView, setRegulatedView] = useState("quarterly");
   const [regulatedPlotMode, setRegulatedPlotMode] = useState("relationship");
@@ -84,18 +86,6 @@ export function useFinancialOverviewCardModel({ financialReports, dividendData, 
       })),
     [translate]
   );
-
-  useEffect(() => {
-    if (metric === "dividend" && viewMode !== "annual") {
-      setViewMode("annual");
-    }
-  }, [metric, viewMode]);
-
-  useEffect(() => {
-    if (wideMetric === "dividend" && wideViewMode !== "annual") {
-      setWideViewMode("annual");
-    }
-  }, [wideMetric, wideViewMode]);
 
   const reports = useMemo(
     () => toSortedReports(financialReports?.financialReports),

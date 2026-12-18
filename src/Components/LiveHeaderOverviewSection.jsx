@@ -82,6 +82,11 @@ function Metrics({ model: m }) {
   const { translate: t, handlePanelChange: go } = m;
   return (
     <div className={s.metrics}>
+      <button onClick={(e) => go(e, "live")}>
+        <small>{t("Spelare", "Players")}</small>
+        <strong>{m.playersValue?.toLocaleString(m.locale) ?? "—"}</strong>
+        <small>{m.lobbyAthLabel}</small>
+      </button>
       <button onClick={(e) => go(e, "fairvalue")}>
         <small>{t("Aktiekurs", "Share price")} · EVO</small>
         <strong>{m.loadingPrice ? "—" : m.priceDisplay}</strong>
@@ -92,11 +97,6 @@ function Metrics({ model: m }) {
         <small>{t("Börsvärde", "Market cap")}</small>
         <strong>{m.fmtCap(m.marketCap)}</strong>
         <small>{[m.ytdLabel, m.gainsLossLabel].filter(Boolean).join(" · ")}</small>
-      </button>
-      <button onClick={(e) => go(e, "live")}>
-        <small>{t("Spelare", "Players")}</small>
-        <strong>{m.playersValue?.toLocaleString(m.locale) ?? "—"}</strong>
-        <small>{m.lobbyAthLabel}</small>
       </button>
     </div>
   );

@@ -2,7 +2,7 @@
 
 // Saves panel shortcuts in this browser without storing account or portfolio data.
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Box, Button } from "@mui/material";
 import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import StarBorderRoundedIcon from "@mui/icons-material/StarBorderRounded";
@@ -14,17 +14,14 @@ export default function DashboardFavorites({ activePanel, panelGroups, onPanelCh
   const translate = useTranslate();
   const options = useMemo(() => panelGroups.flatMap((group) => group.options), [panelGroups]);
   const values = useMemo(() => options.map((option) => option.value), [options]);
-  const [favorites, setFavorites] = useState([]);
-  const [ready, setReady] = useState(false);
+  const [saved, setSaved] = useState(() => readStoredJson(FAVORITES_STORAGE_KEY, []));
+  const favorites = normalizeFavoritePanels(saved, values);
 
-  useEffect(() => {
-    setFavorites(normalizeFavoritePanels(readStoredJson(FAVORITES_STORAGE_KEY, []), values));
-    setReady(true);
-  }, [values]);
-
-  useEffect(() => {
-    if (ready) writeStoredJson(FAVORITES_STORAGE_KEY, favorites);
-  }, [favorites, ready]);
+  function toggleCurrent() {
+    const next = toggleFavoritePanel(favorites, activePanel, values);
+    writeStoredJson(FAVORITES_STORAGE_KEY, next);
+    setSaved(next);
+  }
 
   const selected = favorites.includes(activePanel);
   const currentLabel = options.find((option) => option.value === activePanel)?.label;
@@ -43,7 +40,7 @@ export default function DashboardFavorites({ activePanel, panelGroups, onPanelCh
           `${selected ? "Ta bort" : "Spara"} ${currentLabel} ${selected ? "från" : "som"} favorit`,
           `${selected ? "Remove" : "Save"} ${currentLabel} ${selected ? "from" : "as"} favourites`,
         )}
-        onClick={() => setFavorites((current) => toggleFavoritePanel(current, activePanel, values))}
+        onClick={toggleCurrent}
         startIcon={selected ? <StarRoundedIcon /> : <StarBorderRoundedIcon />}
         sx={{
           minWidth: 44,

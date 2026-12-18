@@ -2,7 +2,7 @@
 
 // Restores language preferences safely and keeps assistive technology in sync.
 
-import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, useCallback } from "react";
 import { readStoredString, writeStoredString } from "@/lib/clientStorage";
 
 const DEFAULT_LOCALE = "sv";
@@ -32,31 +32,40 @@ function normalizeLocale(value) {
   return SUPPORTED_LOCALES.includes(normalized) ? normalized : DEFAULT_LOCALE;
 }
 
+function subscribeLocale(notify) {
+  window.addEventListener("storage", notify);
+  window.addEventListener("evodata-locale-change", notify);
+  return () => {
+    window.removeEventListener("storage", notify);
+    window.removeEventListener("evodata-locale-change", notify);
+  };
+}
+
+function getBrowserLocale() {
+  const stored = readStoredString(STORAGE_KEY);
+  return stored ? normalizeLocale(stored) : resolveBrowserLocale();
+}
+
 export const LocaleProvider = ({ children }) => {
-  // Hydration-safe: start with deterministic default, then hydrate from storage/browser in effect
-  const [locale, setLocaleState] = useState(DEFAULT_LOCALE);
+  const browserLocale = useSyncExternalStore(subscribeLocale, getBrowserLocale, () => DEFAULT_LOCALE);
+  const [override, setOverride] = useState(null);
+  const locale = override ?? browserLocale;
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const stored = readStoredString(STORAGE_KEY);
-    if (stored) {
-      setLocaleState(normalizeLocale(stored));
-      return;
-    }
-    setLocaleState(resolveBrowserLocale());
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    writeStoredString(STORAGE_KEY, locale);
     document.documentElement.lang = locale;
   }, [locale]);
 
-  const setLocale = (nextLocale) => {
-    setLocaleState(normalizeLocale(nextLocale));
-  };
+  const setLocale = useCallback((value) => {
+    const next = normalizeLocale(value);
+    if (writeStoredString(STORAGE_KEY, next)) {
+      setOverride(null);
+      window.dispatchEvent(new Event("evodata-locale-change"));
+    } else {
+      setOverride(next);
+    }
+  }, []);
 
-  const value = useMemo(() => ({ locale, setLocale }), [locale]);
+  const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 };

@@ -1,13 +1,13 @@
-
 // Loads portfolio data and derives holdings, dividend, buyback and live-player metrics.
 
 import { isSubscriberActive } from "@/lib/subscriberAccess";
 import { useState, useMemo, useEffect } from "react";
+import { readStoredString } from "@/lib/clientStorage";
 import dividendData from "@/app/data/dividendData.json";
 import buybackDataStatic from "@/app/data/buybackData.json";
 import amountOfShares from "@/app/data/amountOfShares.json";
 import { computeTraderPnl } from "@/Components/MinaSidor/pnl";
-import { dividendsFromLots, dividendsFromTransactions, resolveDividendTotal } from "@/lib/portfolioDividends";
+import { dividendsFromLots, dividendsFromTransactions, resolveDividendMode, resolveDividendTotal } from "@/lib/portfolioDividends";
 import {
     computeFullBuybackMandateSummary,
     computePersonalCurrentProgramSummary,
@@ -26,8 +26,6 @@ const NO_DIVIDEND_PROPOSAL = {
 
 export function usePortfolioData({
     user,
-    isAuthenticated,
-    initialized,
     stockPrice,
     playersLive,
     playerGames,
@@ -35,46 +33,29 @@ export function usePortfolioData({
     fxRate,
     loadBuybacks = true,
 }) {
-    const [profile, setProfile] = useState({ shares: 0, avgCost: 0, acquisitionDate: null, lots: [] });
-    const [loading, setLoading] = useState(true);
+    const [session] = useState(() => buildPortfolioSessionState(user));
+    const [profile, setProfile] = useState(session.profile);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const [profileIdentity, setProfileIdentity] = useState({ firstName: "", lastName: "", email: "" });
+    const [profileIdentity, setProfileIdentity] = useState(session.identity);
     const isAdminUser = Boolean(user?.isAdmin);
     const isSubscriber = isSubscriberActive(user);
     const isFounder = Boolean(user?.isFounder);
     const founderSince = typeof user?.founderSince === "string" ? user.founderSince : null;
-    const [founderPublic, setFounderPublic] = useState(false);
-    const [lobbyAthEmailEnabled, setLobbyAthEmailEnabled] = useState(false);
-    const [gameAthEmailEnabled, setGameAthEmailEnabled] = useState(false);
-    const [dailyAvgEmailEnabled, setDailyAvgEmailEnabled] = useState(false);
+    const [founderPublic, setFounderPublic] = useState(session.founderPublic);
+    const [lobbyAthEmailEnabled, setLobbyAthEmailEnabled] = useState(session.notifications.lobbyAthEmail);
+    const [gameAthEmailEnabled, setGameAthEmailEnabled] = useState(session.notifications.gameAthEmail);
+    const [dailyAvgEmailEnabled, setDailyAvgEmailEnabled] = useState(session.notifications.dailyAvgEmail);
 
-    const [dividendsReceived, setDividendsReceived] = useState("");
-    const [dividendInputMode, setDividendInputMode] = useState("manual");
-    const [hasStoredDividendMode, setHasStoredDividendMode] = useState(false);
-    const [isTraderMode, setIsTraderMode] = useState(false);
+    const readPreference = (key) => user?.email ? readStoredString(`${key}:${user.email}`) : "";
+    const [dividendsReceived, setDividendsReceived] = useState(() => readPreference("evodata.holdings.dividends"));
+    const [storedMode] = useState(() => readPreference("evodata.holdings.dividendMode"));
+    const [chosenMode, setDividendInputMode] = useState(null);
+    const dividendInputMode = chosenMode ?? resolveDividendMode(storedMode, dividendsReceived, profile.transactions);
+    const [isTraderMode, setIsTraderMode] = useState(() => readPreference("evodata.ui.traderMode") === "1");
     const [buybackData, setBuybackData] = useState(
         Array.isArray(buybackDataStatic) ? buybackDataStatic : []
     );
-
-    // -- Session Hydration --
-
-    useEffect(() => {
-        if (!initialized) return;
-        if (!isAuthenticated || !user) {
-            setLoading(false);
-            return;
-        }
-
-        const sessionState = buildPortfolioSessionState(user);
-        setProfileIdentity(sessionState.identity);
-        setLobbyAthEmailEnabled(sessionState.notifications.lobbyAthEmail);
-        setGameAthEmailEnabled(sessionState.notifications.gameAthEmail);
-        setDailyAvgEmailEnabled(sessionState.notifications.dailyAvgEmail);
-        setFounderPublic(sessionState.founderPublic);
-        setProfile(sessionState.profile);
-        setError("");
-        setLoading(false);
-    }, [initialized, isAuthenticated, user]);
 
     useEffect(() => {
         if (!loadBuybacks) return undefined;
@@ -96,52 +77,6 @@ export function usePortfolioData({
             cancelled = true;
         };
     }, [loadBuybacks]);
-
-    // -- Local Storage Sync --
-
-    useEffect(() => {
-        if (!user?.email) return;
-        try {
-            const stored = window.localStorage.getItem(`evodata.holdings.dividends:${user.email}`);
-            if (stored) setDividendsReceived(stored);
-        } catch { }
-    }, [user?.email]);
-
-    useEffect(() => {
-        if (!user?.email) return;
-        try {
-            const stored = window.localStorage.getItem(`evodata.holdings.dividendMode:${user.email}`);
-            if (stored === "manual" || stored === "acquisition") {
-                setDividendInputMode(stored);
-                setHasStoredDividendMode(true);
-            } else {
-                setHasStoredDividendMode(false);
-            }
-        } catch { }
-    }, [user?.email]);
-
-    // Auto-pick date-based dividends for imported users unless they have an explicit manual setup.
-    useEffect(() => {
-        const txCount = Array.isArray(profile?.transactions) ? profile.transactions.length : 0;
-        if (txCount <= 0) return;
-        if (dividendInputMode === "acquisition") return;
-
-        const manualValue = Number(dividendsReceived);
-        const hasManualValue =
-            String(dividendsReceived ?? "").trim() !== "" && Number.isFinite(manualValue);
-
-        if (!hasStoredDividendMode || !hasManualValue) {
-            setDividendInputMode("acquisition");
-        }
-    }, [dividendInputMode, dividendsReceived, hasStoredDividendMode, profile?.transactions]);
-
-    useEffect(() => {
-        if (!user?.email) return;
-        try {
-            const raw = window.localStorage.getItem(`evodata.ui.traderMode:${user.email}`) || "";
-            setIsTraderMode(raw === "1");
-        } catch { }
-    }, [user?.email]);
 
     // -- Calculations --
 

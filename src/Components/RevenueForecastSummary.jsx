@@ -85,7 +85,7 @@ export default function RevenueForecastSummary({
   const summaryTrendColor = hasTotalComparison ? (forecast.delta >= 0 ? "#34d399" : "#f87171") : trendTextColor;
   const coveragePercent =
     playerCoverage.expectedDays > 0
-      ? Math.min(100, Math.round((playerCoverage.observedDays / playerCoverage.expectedDays) * 100))
+      ? Math.min(100, Math.round((playerCoverage.availableDays / playerCoverage.expectedDays) * 100))
       : 100;
 
   return (
@@ -308,13 +308,13 @@ export default function RevenueForecastSummary({
         </Box>
         <Box>
           <StatusCard
-            label={translate("Datatäckning", "Data coverage")}
+            label={translate("Dagar i prognosen", "Days in forecast")}
             value={`${coveragePercent}%`}
-            helper={`${playerCoverage.observedDays}/${playerCoverage.expectedDays} ${translate(
-              "avslutade dagar",
-              "completed days",
-            )}`}
-            accent={playerCoverage.incomplete ? "#fde68a" : "#6ee7b7"}
+            helper={translate(
+              `${playerCoverage.availableDays}/${playerCoverage.expectedDays} dagar · ${playerCoverage.completeDays} kompletta · ${playerCoverage.partialDays} partiella · ${playerCoverage.estimatedDays} uppskattade`,
+              `${playerCoverage.availableDays}/${playerCoverage.expectedDays} days · ${playerCoverage.completeDays} complete · ${playerCoverage.partialDays} partial · ${playerCoverage.estimatedDays} estimated`,
+            )}
+            accent={playerCoverage.incomplete || playerCoverage.estimatedDays || playerCoverage.partialDays ? "#fde68a" : "#6ee7b7"}
           />
         </Box>
       </Box>

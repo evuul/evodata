@@ -3,7 +3,7 @@
 // Live games grid for the live players control panel.
 
 import GameLabel from "./GameLabel";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Box, Chip, CircularProgress, FormControl, Grid, InputLabel, MenuItem, Select, Stack, Typography } from "@mui/material";
 
 export default function LivePlayersControlPanelLiveGamesSection({
@@ -16,20 +16,12 @@ export default function LivePlayersControlPanelLiveGamesSection({
   showAllLive,
   onToggleShowAllLive,
 }) {
-  const [selectedGameId, setSelectedGameId] = useState("");
+  const [selectedGameId, setSelectedGameId] = useState(() => String(liveGamesList[0]?.id ?? ""));
   const selectedGame = useMemo(
     () => liveGamesList.find((item) => String(item.id) === selectedGameId) ?? liveGamesList[0] ?? null,
     [liveGamesList, selectedGameId]
   );
   const selectedGameIndex = selectedGame ? liveGamesList.findIndex((item) => item.id === selectedGame.id) : -1;
-
-  useEffect(() => {
-    if (!liveGamesList.length) {
-      setSelectedGameId("");
-    } else if (!liveGamesList.some((item) => String(item.id) === selectedGameId)) {
-      setSelectedGameId(String(liveGamesList[0].id));
-    }
-  }, [liveGamesList, selectedGameId]);
 
   const renderPlayersLabel = (item) =>
     item.stuck

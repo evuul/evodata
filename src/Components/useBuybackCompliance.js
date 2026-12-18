@@ -2,7 +2,8 @@
 
 // Loads trading volumes and calculates compliance and projected repurchases.
 
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useMemo } from "react";
+import { useAsyncResource } from "@/hooks/useAsyncResource";
 import { BUYBACKS_ACTIVE } from "./buybackSettings";
 import { fetchShortActivityShared } from "@/lib/marketDataClient";
 import {
@@ -14,39 +15,23 @@ import {
 } from "@/lib/buybackCompliance";
 import { CURRENT_BUYBACK_MANDATE_START_DATE } from "@/lib/buybackMandate";
 
+const emptyVolumes = new Map();
+
+async function loadVolumes() {
+  const json = await fetchShortActivityShared(365);
+  if (json?.ok === false) throw new Error(json.error || json.message || "Kunde inte hämta handelsvolymer");
+  const volumes = new Map();
+  for (const item of Array.isArray(json?.items) ? json.items : []) {
+    const volume = Number(item?.volumeShares);
+    if (item?.date && Number.isFinite(volume) && volume > 0) volumes.set(item.date, volume);
+  }
+  return volumes;
+}
+
 export default function useBuybackCompliance({ combinedBuybacks }) {
-  const [complianceLoading, setComplianceLoading] = useState(false);
-  const [complianceError, setComplianceError] = useState('');
-  const [tradingVolumeByDate, setTradingVolumeByDate] = useState(new Map());
-
-  const fetchCompliance = useCallback(async () => {
-    if (!BUYBACKS_ACTIVE) return;
-    setComplianceLoading(true);
-    setComplianceError('');
-    try {
-      const json = await fetchShortActivityShared(365);
-      const items = Array.isArray(json?.items) ? json.items : [];
-      const volumeMap = new Map();
-      for (const item of items) {
-        const date = item?.date;
-        const volume = Number(item?.volumeShares);
-        if (!date || !Number.isFinite(volume) || volume <= 0) continue;
-        volumeMap.set(date, volume);
-      }
-      setTradingVolumeByDate(volumeMap);
-      if (json?.ok === false) {
-        setComplianceError(json?.error || json?.message || 'Kunde inte hämta handelsvolymer');
-      }
-    } catch (e) {
-      setComplianceError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setComplianceLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchCompliance();
-  }, [fetchCompliance]);
+  const { data, error, loading: complianceLoading } = useAsyncResource(loadVolumes, BUYBACKS_ACTIVE);
+  const tradingVolumeByDate = data ?? emptyVolumes;
+  const complianceError = error?.message ?? "";
 
   const complianceSeries = useMemo(
     () => buildBuybackComplianceSeries(combinedBuybacks, tradingVolumeByDate, { startDate: CURRENT_BUYBACK_MANDATE_START_DATE }),
