@@ -782,3 +782,20 @@ test("reopening settings restores the profile and clears unsaved password fields
   await tab.click();
   await expect(current).toHaveValue("");
 });
+
+test("overview orders players, price and market cap and keeps each shortcut", async ({ page, isMobile }) => {
+  await mockApis(page, { signedIn: true });
+  await page.goto("/");
+  const metrics = page.getByText("Börsvärde", { exact: true }).locator("../..").getByRole("button");
+  await expect(metrics).toHaveText([/^Spelare/, /^Aktiekurs/, /^Börsvärde/]);
+  const boxes = await metrics.evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect()));
+  expect(boxes[0].x).toBeLessThan(boxes[1].x);
+  if (isMobile) expect(boxes[2].top).toBeGreaterThan(boxes[0].top);
+  else expect(boxes[1].x).toBeLessThan(boxes[2].x);
+  for (const [index, panel] of ["live", "fairvalue", "financial"].entries()) {
+    await metrics.nth(index).click();
+    await expect(page).toHaveURL(new RegExp("panel=" + panel));
+    await page.goBack();
+    await expect(metrics.first()).toBeVisible();
+  }
+});
