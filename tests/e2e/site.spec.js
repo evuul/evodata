@@ -905,7 +905,7 @@ test("guests and other admins send heartbeats without requesting or displaying c
     await page.goto("/");
     expect(new URL((await heartbeat).url()).search).toBe("");
     if (user) await expect(page.getByRole("button", { name: "EvoTracker", exact: true })).toBeVisible();
-    await expect(page.getByRole("status", { name: "72 online" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /online/i })).toHaveCount(0);
   }
 });
 
@@ -916,11 +916,11 @@ test("owner sees the count next to the logo and it refreshes every 30 seconds", 
   let calls = 0;
   await page.route("**/api/presence?count=1", (route) => {
     calls++;
-    return calls === 3 ? route.fulfill({ status: 503 }) : route.fulfill({ json: { count: 100 + calls } });
+    return calls === 3 ? route.fulfill({ status: 503 }) : route.fulfill({ json: { count: 100 + calls, authenticated: 100, guests: calls } });
   });
   await page.goto("/");
   const logo = page.getByRole("button", { name: "EvoTracker", exact: true });
-  const indicator = page.getByRole("status", { name: /online/ });
+  const indicator = page.getByRole("button", { name: /online/i });
   await expect(indicator).toHaveAccessibleName("101 online");
   for (const width of [page.viewportSize().width, 320, 375, 1152]) {
     await page.setViewportSize({ width, height: 800 });
@@ -931,10 +931,41 @@ test("owner sees the count next to the logo and it refreshes every 30 seconds", 
     expect(Math.abs(menu.y + menu.height / 2 - online.y - online.height / 2)).toBeLessThan(3);
     expect(menu.x + menu.width).toBeLessThanOrEqual(width);
   }
+  await page.setViewportSize({ width: test.info().project.name === "mobile" ? 320 : 1280, height: 800 });
+  await indicator.click();
+  const panel = page.getByRole("region", { name: "Besökare online" });
+  await expect(panel).toBeVisible();
+  const bounds = await panel.boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width);
+  await expect(panel.locator("dt")).toHaveText(["Inloggade", "Gäster"]);
+  await expect(panel.locator("dd")).toHaveText(["100", "1"]);
   await page.clock.fastForward(30000);
   await expect(indicator).toHaveAccessibleName("102 online");
+  await expect(panel.locator("dd")).toHaveText(["100", "2"]);
   await page.clock.fastForward(30000);
-  await expect(indicator).toHaveCount(0);
+  await expect(panel).toContainText("Kunde inte hämta antalet");
+  await expect(panel.locator("dd")).toHaveCount(0);
   await page.clock.fastForward(30000);
   await expect(indicator).toHaveAccessibleName("104 online");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await indicator.click();
+  await logo.click();
+  await expect(panel).toBeHidden();
+});
+
+test("the unverified owner can see verification instructions but cannot request counts", async ({ page }) => {
+  const user = { ...testUser, presenceVerificationRequired: true, canViewPresence: false };
+  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: true, user } }));
+  const requests = [];
+  page.on("request", req => {
+    if (req.url().includes("/api/presence")) requests.push(new URL(req.url()).search);
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Online – verifiera e-postadress" }).click();
+  const panel = page.getByRole("region", { name: "Besökare online" });
+  await expect(panel).toContainText("Glömt ditt lösenord?");
+  await expect(panel.locator("dd")).toHaveCount(0);
+  expect(requests).toEqual([""]);
 });

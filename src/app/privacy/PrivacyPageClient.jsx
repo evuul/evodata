@@ -27,7 +27,7 @@ const sections = [
   },
   {
     title: ["Besökare online", "Visitors online"],
-    text: ["För att räkna aktiva webbläsare används en slumpmässig cookie som förnyas var 30:e sekund när sidan är synlig. Både cookien och räknarens uppgift i Redis löper ut efter 75 sekunder utan kontakt. Räknaren sparar varken kontouppgifter eller sidvisningshistorik. Bara sidans ägare kan se totalsiffran.", "A random cookie counts active browsers and is refreshed every 30 seconds while the page is visible. Both the cookie and the Redis entry expire after 75 seconds without contact. The counter stores no account data or browsing history. Only the site owner can see the total."],
+    text: ["För att räkna aktiva webbläsare används en slumpmässig cookie som förnyas var 30:e sekund när sidan är synlig. Både cookien och räknarens uppgift i Redis löper ut efter 75 sekunder utan kontakt. Räknaren sparar varken kontouppgifter eller sidvisningshistorik. Bara sidans verifierade ägare ser antalet aktiva webbläsare och hur många som är inloggade respektive gäster.", "A random cookie counts active browsers and is refreshed every 30 seconds while the page is visible. Both the cookie and the Redis entry expire after 75 seconds without contact. The counter stores no account data or browsing history. Only the verified site owner can see the total and the split between signed-in and guest browsers."],
   },
   {
     title: ["Drift och besöksstatistik", "Hosting and usage statistics"],

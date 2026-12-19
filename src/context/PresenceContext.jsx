@@ -8,9 +8,9 @@ const PresenceContext = createContext(null);
 export const usePresence = () => useContext(PresenceContext);
 
 export function PresenceProvider({ children }) {
-  const { initialized, user } = useAuth();
+  const { initialized, isAuthenticated, user } = useAuth();
   const owner = user?.canViewPresence === true;
-  const [count, setCount] = useState(null);
+  const [totals, setTotals] = useState(undefined);
 
   useEffect(() => {
     if (!initialized) return;
@@ -30,7 +30,11 @@ export function PresenceProvider({ children }) {
         });
         if (owner && response.ok) {
           const data = await response.json();
-          if (Number.isSafeInteger(data.count) && data.count > 0) next = data.count;
+          const { count, authenticated, guests } = data;
+          if (Number.isSafeInteger(authenticated) && authenticated > 0 &&
+              Number.isSafeInteger(guests) && guests >= 0 && count === authenticated + guests) {
+            next = { count, authenticated, guests };
+          }
         }
       } catch {
         // Retry on the next interval without interrupting the dashboard.
@@ -38,7 +42,7 @@ export function PresenceProvider({ children }) {
         clearTimeout(timeout);
         if (pending === controller) {
           pending = null;
-          if (owner) setCount(next);
+          setTotals(owner ? next : undefined);
         }
       }
     }
@@ -59,7 +63,7 @@ export function PresenceProvider({ children }) {
       stop();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [initialized, owner]);
+  }, [initialized, isAuthenticated, owner]);
 
-  return <PresenceContext.Provider value={owner ? count : null}>{children}</PresenceContext.Provider>;
+  return <PresenceContext.Provider value={owner ? totals : null}>{children}</PresenceContext.Provider>;
 }

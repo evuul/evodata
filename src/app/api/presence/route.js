@@ -12,11 +12,12 @@ export async function POST(request) {
   if (!isTrustedSessionRequest(request)) return empty(403);
   try {
     const wantsCount = request.nextUrl.searchParams.get("count") === "1";
-    if (wantsCount && !canViewPresence((await resolveRequestUser(request))?.user)) return empty(403);
+    const account = await resolveRequestUser(request);
+    if (wantsCount && !canViewPresence(account?.user)) return empty(403);
 
     const id = browserId(request.cookies.get(cookie)?.value);
-    const count = await recordPresence(id);
-    const response = wantsCount ? NextResponse.json({ count }, { headers }) : empty(204);
+    const totals = await recordPresence(id, Boolean(account));
+    const response = wantsCount ? NextResponse.json(totals, { headers }) : empty(204);
     response.cookies.set(cookie, id, {
       httpOnly: true,
       secure: request.nextUrl.protocol === "https:",

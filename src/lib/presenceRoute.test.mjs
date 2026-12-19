@@ -16,15 +16,22 @@ const request = (query = "") => POST(new NextRequest("https://example.test/api/p
 }));
 
 test("the public response is empty and only the verified owner can read the total", async t => {
+  const groups = [];
   const user = { email: process.env.ADMIN_EMAIL, emailVerifiedAt: "2025-01-01T00:00:00Z" };
   t.mock.method(globalThis, "fetch", async (url, init) => {
     const session = { email: user.email, expiresAt: new Date(Date.now() + 60000).toISOString() };
     if (String(url).includes("/get/")) return Response.json({ result: JSON.stringify(session) });
     const commands = JSON.parse(init.body);
     if (commands[0] === "GET") return Response.json({ result: JSON.stringify(user) });
-    return Response.json(Array.isArray(commands[0]) ? [{ result: 23 }] : { result: 23 });
+    const script = Array.isArray(commands[0]) ? commands[0] : commands;
+    groups.push(script.at(-1));
+    return Response.json(Array.isArray(commands[0]) ? [{ result: [9, 14] }] : { result: [9, 14] });
   });
-  const guest = await request();
+  const guest = await POST(new NextRequest("https://example.test/api/presence?authenticated=true", {
+    method: "POST",
+    headers: { origin: "https://example.test" },
+  }));
+  assert.deepEqual(groups, ["2"]);
   assert.equal(guest.status, 204);
   assert.equal(await guest.text(), "");
   const cookie = guest.cookies.get("evodata_presence");
@@ -36,8 +43,9 @@ test("the public response is empty and only the verified owner can read the tota
   user.email = PRIMARY_ADMIN_EMAIL;
   const owner = await request("?count=1");
   assert.equal(owner.status, 200);
+  assert.deepEqual(groups, ["2", "1"]);
   assert.equal(owner.headers.get("cache-control"), "private, no-store");
-  assert.deepEqual(await owner.json(), { count: 23 });
+  assert.deepEqual(await owner.json(), { count: 23, authenticated: 9, guests: 14 });
   user.emailVerifiedAt = null;
   assert.equal((await request("?count=1")).status, 403);
 });
