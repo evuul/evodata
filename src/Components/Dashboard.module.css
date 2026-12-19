@@ -64,6 +64,40 @@
   padding: 10px 24px;
   border-bottom: 1px solid var(--edge);
 }
+.identity,
+.online {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.online {
+  gap: 4px;
+  color: var(--sea);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.online::before {
+  content: "";
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+@media (max-width: 1150px) {
+  .online span {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .identity:has(.online) .brand svg {
+    display: none;
+  }
+  .identity:has(.online) + .pills + .actions button {
+    min-width: 32px;
+    padding-inline: 3px;
+  }
+}
 .brand {
   font-size: 21px !important;
   font-weight: 750 !important;

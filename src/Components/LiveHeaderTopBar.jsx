@@ -6,6 +6,7 @@ import { Menu, MenuItem } from "@mui/material";
 import { FiCalendar, FiHeart, FiTrendingUp, FiAward } from "react-icons/fi";
 import { LOCALE_OPTIONS } from "@/context/LocaleContext";
 import { ThemeButton } from "@/Components/ui/DashboardTheme";
+import { usePresence } from "@/context/PresenceContext";
 import s from "./Dashboard.module.css";
 
 export default function LiveHeaderTopBar({ model, theme }) {
@@ -28,15 +29,28 @@ export default function LiveHeaderTopBar({ model, theme }) {
     donationNudgeText,
     donationNudgeClickLabel,
   } = model;
+  const count = usePresence();
   const close = () => setUserMenuAnchor(null);
   const support = t("Stötta sidan", "Contribute");
   return (
     <>
       <header className={s.header}>
-        <button className={s.brand} onClick={(e) => go(e, "overview")}>
-          <FiTrendingUp />
-          EvoTracker
-        </button>
+        <div className={s.identity}>
+          <button className={s.brand} onClick={(e) => go(e, "overview")}>
+            <FiTrendingUp />
+            EvoTracker
+          </button>
+          {count !== null && (
+            <span
+              className={s.online}
+              role="status"
+              aria-label={`${count} online`}
+              title={t("Aktiva webbläsare de senaste 75 sekunderna", "Active browsers in the last 75 seconds")}
+            >
+              {count}<span> online</span>
+            </span>
+          )}
+        </div>
         <div className={s.pills}>
           <button onClick={(e) => go(e, "short")}>{shortLabel}</button>
           <button onClick={(e) => go(e, "calendar")} title={event?.title}>

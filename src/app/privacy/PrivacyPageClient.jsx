@@ -26,6 +26,10 @@ const sections = [
     text: ["Supportärenden sparar ditt meddelande, din e-postadress och eventuella svar så att jag kan hjälpa dig. Resend används för att skicka konto- och notifieringsmeddelanden. Du styr spelarrelaterade e-postnotiser på Mina sidor.", "Support tickets store your message, email address and replies so I can help you. Resend delivers account and notification emails. You control player-related email notifications on My page."],
   },
   {
+    title: ["Besökare online", "Visitors online"],
+    text: ["För att räkna aktiva webbläsare används en slumpmässig cookie som förnyas var 30:e sekund när sidan är synlig. Både cookien och räknarens uppgift i Redis löper ut efter 75 sekunder utan kontakt. Räknaren sparar varken kontouppgifter eller sidvisningshistorik. Bara sidans ägare kan se totalsiffran.", "A random cookie counts active browsers and is refreshed every 30 seconds while the page is visible. Both the cookie and the Redis entry expire after 75 seconds without contact. The counter stores no account data or browsing history. Only the site owner can see the total."],
+  },
+  {
     title: ["Drift och besöksstatistik", "Hosting and usage statistics"],
     text: ["Tjänsten använder Vercel för webbdrift samt Vercel Analytics och Speed Insights för besöks- och prestandastatistik. Kontodata lagras via Upstash/Redis. Driftleverantörerna kan behandla tekniska uppgifter som behövs för att leverera och skydda tjänsten. Donationer hanteras separat av Buy Me a Coffee; ange aldrig kortuppgifter i EvoTracker.", "The service uses Vercel for hosting and Vercel Analytics and Speed Insights for usage and performance statistics. Account data is stored through Upstash/Redis. Service providers may process technical information needed to deliver and protect the service. Donations are handled separately by Buy Me a Coffee; never enter card details in EvoTracker."],
   },
