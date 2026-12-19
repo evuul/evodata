@@ -9,17 +9,26 @@ export function browserId(value) {
   return uuid.test(value) ? value : randomUUID();
 }
 
-// Prune and count atomically even when heartbeats hit different server instances.
+// The shared hash tag keeps both sets on one Redis shard. A browser can change
+// group on login or logout, so remove it from the other set in the same operation.
 const heartbeat = `
 local now = tonumber(redis.call("TIME")[1])
-redis.call("ZREMRANGEBYSCORE", KEYS[1], "-inf", now - tonumber(ARGV[2]))
-redis.call("ZADD", KEYS[1], now, ARGV[1])
-redis.call("EXPIRE", KEYS[1], ARGV[2])
-return redis.call("ZCARD", KEYS[1])
+for _, key in ipairs(KEYS) do
+  redis.call("ZREMRANGEBYSCORE", key, "-inf", now - tonumber(ARGV[2]))
+end
+local group = tonumber(ARGV[3])
+redis.call("ZREM", KEYS[3 - group], ARGV[1])
+redis.call("ZADD", KEYS[group], now, ARGV[1])
+redis.call("EXPIRE", KEYS[group], ARGV[2])
+return {redis.call("ZCARD", KEYS[1]), redis.call("ZCARD", KEYS[2])}
 `;
 
-export async function recordPresence(id, redis = getKv()) {
+export async function recordPresence(id, signedIn, redis = getKv()) {
   const client = await redis;
   if (!client) throw new Error("Presence unavailable");
-  return client.createScript(heartbeat).eval(["presence:browsers:v1"], [id, String(PRESENCE_SECONDS)]);
+  const [authenticated, guests] = await client.createScript(heartbeat).eval(
+    ["{presence}:authenticated", "{presence}:guests"],
+    [id, String(PRESENCE_SECONDS), signedIn ? "1" : "2"],
+  );
+  return { count: authenticated + guests, authenticated, guests };
 }

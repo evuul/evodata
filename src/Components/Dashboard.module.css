@@ -64,20 +64,67 @@
   padding: 10px 24px;
   border-bottom: 1px solid var(--edge);
 }
-.identity,
-.online {
+.identity {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.online {
+.visitors {
+  position: relative;
+}
+.identity .online {
   gap: 4px;
-  color: var(--sea);
+  min-width: 32px;
+  justify-content: center;
+  padding: 4px;
+  color: var(--sub);
   font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
 }
-.online::before {
+.visitorDetails {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(275px, calc(100vw - 24px));
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 8px 26px #0003;
+}
+.visitorDetails dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin: 12px 0;
+}
+.visitorDetails dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+.visitorDetails p {
+  margin: 10px 0 0;
+  color: var(--sub);
+  font-size: 13px;
+}
+@media (max-width: 500px) {
+  .visitors {
+    position: static;
+  }
+  .visitorDetails {
+    left: 12px;
+    top: 54px;
+  }
+  .identity:has(.online) {
+    gap: 2px;
+  }
+}
+.identity .online[data-active="true"] {
+  color: var(--sea);
+}
+.online[data-active="true"]::before {
   content: "";
   background: currentColor;
   width: 7px;
