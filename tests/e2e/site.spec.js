@@ -955,17 +955,14 @@ test("owner sees the count next to the logo and it refreshes every 30 seconds", 
   await expect(panel).toBeHidden();
 });
 
-test("the unverified owner can see verification instructions but cannot request counts", async ({ page }) => {
-  const user = { ...testUser, presenceVerificationRequired: true, canViewPresence: false };
+test("the original owner sees totals without an email prompt or general admin rights", async ({ page }) => {
+  const user = { ...testUser, isAdmin: false, canViewPresence: true };
   await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: true, user } }));
-  const requests = [];
-  page.on("request", req => {
-    if (req.url().includes("/api/presence")) requests.push(new URL(req.url()).search);
-  });
+  await page.route("**/api/presence?count=1", (route) =>
+    route.fulfill({ json: { count: 7, authenticated: 2, guests: 5 } }));
   await page.goto("/");
-  await page.getByRole("button", { name: "Online – verifiera e-postadress" }).click();
+  await page.getByRole("button", { name: "7 online" }).click();
   const panel = page.getByRole("region", { name: "Besökare online" });
-  await expect(panel).toContainText("Glömt ditt lösenord?");
-  await expect(panel.locator("dd")).toHaveCount(0);
-  expect(requests).toEqual([""]);
+  await expect(panel.locator("dd")).toHaveText(["2", "5"]);
+  await expect(panel).not.toContainText("Glömt ditt lösenord?");
 });

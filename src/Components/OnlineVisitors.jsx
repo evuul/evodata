@@ -3,7 +3,6 @@
 // Show the owner a live browser breakdown or explain why it is unavailable.
 import { useId, useState } from "react";
 import { ClickAwayListener } from "@mui/material";
-import { FiLock } from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslate } from "@/context/LocaleContext";
 import { usePresence } from "@/context/PresenceContext";
@@ -15,12 +14,9 @@ export default function OnlineVisitors() {
   const t = useTranslate();
   const [open, setOpen] = useState(false);
   const id = useId();
-  const locked = user?.presenceVerificationRequired === true;
-  if (!locked && !user?.canViewPresence) return null;
+  if (!user?.canViewPresence) return null;
 
-  const label = locked
-    ? t("Online – verifiera e-postadress", "Online – verify email")
-    : totals ? `${totals.count} online` : t("Besökare online", "Visitors online");
+  const label = totals ? `${totals.count} online` : t("Besökare online", "Visitors online");
 
   return (
     <ClickAwayListener onClickAway={() => setOpen(false)}>
@@ -36,18 +32,13 @@ export default function OnlineVisitors() {
           aria-controls={open ? id : undefined}
           onClick={() => setOpen(!open)}
         >
-          {locked ? <FiLock aria-hidden="true" /> : totals?.count ?? (totals === undefined ? "…" : "–")}
-          <span>{locked ? "Online" : "online"}</span>
+          {totals?.count ?? (totals === undefined ? "…" : "–")}
+          <span>online</span>
         </button>
         {open && (
           <section id={id} className={s.visitorDetails} aria-label={t("Besökare online", "Visitors online")}>
             <strong>{t("Besökare online", "Visitors online")}</strong>
-            {locked ? (
-              <p>{t(
-                "Verifiera din e-postadress för att se antalet. Logga ut, välj ”Glömt ditt lösenord?” på inloggningssidan och följ länken i mejlet. Logga sedan in igen.",
-                "Verify your email to see the count. Sign out, choose “Forgot your password?” on the login page and follow the email link. Then sign in again.",
-              )}</p>
-            ) : totals ? (
+            {totals ? (
               <>
                 <dl>
                   <dt>{t("Inloggade", "Signed in")}</dt><dd>{totals.authenticated}</dd>

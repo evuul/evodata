@@ -7,13 +7,17 @@ import { buildSessionUser } from "./authSession.js";
 import { createLocalRedisAdapter } from "./localRedisAdapter.js";
 import { browserId, PRESENCE_SECONDS, recordPresence } from "./presence.js";
 
-test("only the verified primary admin gets the presence capability", () => {
+test("presence is restricted to the original owner or verified primary address", () => {
   const owner = { email: PRIMARY_ADMIN_EMAIL, emailVerifiedAt: "2026-01-01T00:00:00Z" };
   assert.equal(canViewPresence(owner), true);
   assert.equal(buildSessionUser(owner).canViewPresence, true);
-  assert.equal(buildSessionUser(owner).presenceVerificationRequired, false);
-  assert.equal(buildSessionUser({ email: PRIMARY_ADMIN_EMAIL }).presenceVerificationRequired, true);
-  assert.equal(buildSessionUser({ email: "other@example.com" }).presenceVerificationRequired, false);
+  const original = { email: PRIMARY_ADMIN_EMAIL, createdAt: "2026-05-01T12:00:00Z" };
+  assert.equal(canViewPresence(original), true);
+  assert.equal(buildSessionUser(original).canViewPresence, true);
+  assert.equal(buildSessionUser(original).isAdmin, false);
+  assert.equal(canViewPresence({ ...original, email: "other@example.com" }), false);
+  assert.equal(canViewPresence({ ...original, createdAt: "2026-12-19T00:00:00Z" }), false);
+  assert.equal(canViewPresence({ ...original, createdAt: "invalid" }), false);
   assert.equal(canViewPresence(null), false);
   assert.equal(canViewPresence({ email: PRIMARY_ADMIN_EMAIL, isAdmin: true }), false);
   assert.equal(canViewPresence({ ...owner, email: "other@example.com", isAdmin: true, canViewPresence: true }), false);

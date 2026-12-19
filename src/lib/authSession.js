@@ -7,7 +7,7 @@ import {
   sessionMatchesUserAuthVersion,
 } from "./authStore.js";
 import { readAccount } from "./accountPersistence.js";
-import { canViewPresence, hasAdminAccess, isPrimaryAdminEmail } from "./adminAccess.js";
+import { canViewPresence, hasAdminAccess } from "./adminAccess.js";
 import { normalizePortfolioProfile } from "./portfolioProfile.js";
 import { normalizePlayerAlertPreferences } from "./playerAlertPreferences.js";
 import { findFounderAccess } from "./founderAccess.js";
@@ -111,7 +111,6 @@ export async function resolveRequestUser(request) {
 
 export function buildSessionUser(user) {
   const founderAccess = findFounderAccess(user?.email);
-  const allowedPresence = canViewPresence(user);
   return {
     email: user.email,
     firstName: user.firstName ?? "",
@@ -121,8 +120,7 @@ export function buildSessionUser(user) {
     subscriberStartedAt: user?.subscriberStartedAt ?? null,
     subscriberUntil: user?.subscriberUntil ?? null,
     isAdmin: hasAdminAccess(user),
-    canViewPresence: allowedPresence,
-    presenceVerificationRequired: !allowedPresence && isPrimaryAdminEmail(user.email),
+    canViewPresence: canViewPresence(user),
     isFounder: Boolean(founderAccess),
     founderSince: founderAccess?.recognizedAt ?? null,
     founderPublic: Boolean(founderAccess && user.founderPublic === true),

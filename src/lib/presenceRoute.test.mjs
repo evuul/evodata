@@ -15,7 +15,7 @@ const request = (query = "") => POST(new NextRequest("https://example.test/api/p
   headers: { origin: "https://example.test", cookie: "evodata_session=test" },
 }));
 
-test("the public response is empty and only the verified owner can read the total", async t => {
+test("the public response is empty and only the owner can read the total", async t => {
   const groups = [];
   const user = { email: process.env.ADMIN_EMAIL, emailVerifiedAt: "2025-01-01T00:00:00Z" };
   t.mock.method(globalThis, "fetch", async (url, init) => {
@@ -47,6 +47,9 @@ test("the public response is empty and only the verified owner can read the tota
   assert.equal(owner.headers.get("cache-control"), "private, no-store");
   assert.deepEqual(await owner.json(), { count: 23, authenticated: 9, guests: 14 });
   user.emailVerifiedAt = null;
+  user.createdAt = "2026-05-01T12:00:00Z";
+  assert.deepEqual(await (await request("?count=1")).json(), { count: 23, authenticated: 9, guests: 14 });
+  user.createdAt = "2026-12-20T12:00:00Z";
   assert.equal((await request("?count=1")).status, 403);
 });
 

@@ -1,4 +1,4 @@
-// Accept anonymous heartbeats, but disclose the total only to the verified site owner.
+// Accept anonymous heartbeats, but disclose the total only to the authenticated site owner.
 import { NextResponse } from "next/server.js";
 import { isTrustedSessionRequest, resolveRequestUser } from "../../../lib/authSession.js";
 import { canViewPresence } from "../../../lib/adminAccess.js";
