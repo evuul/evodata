@@ -25,3 +25,7 @@ export function hasAdminAccess(user, env = process.env) {
     && typeof user.emailVerifiedAt === "string"
     && Number.isFinite(Date.parse(user.emailVerifiedAt));
 }
+
+export function canViewPresence(user) {
+  return isPrimaryAdminEmail(user?.email) && hasAdminAccess(user);
+}

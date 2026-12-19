@@ -1,7 +1,9 @@
+// Scope session, presence and live data providers to the application.
 "use client";
 import React from "react";
 import { usePathname } from "next/navigation";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { PresenceProvider } from "@/context/PresenceContext";
 import { StockPriceProvider } from "@/context/StockPriceContext";
 import { PlayersLiveProvider } from "@/context/PlayersLiveContext";
 import { FxRateProvider } from "@/context/FxRateContext";
@@ -32,7 +34,9 @@ export default function Providers({ children }) {
   return (
     <LocaleProvider>
       <AuthProvider restoreSession={shouldRestoreAuthSession(pathname)}>
-        <InnerProviders>{children}</InnerProviders>
+        <PresenceProvider>
+          <InnerProviders>{children}</InnerProviders>
+        </PresenceProvider>
       </AuthProvider>
     </LocaleProvider>
   );

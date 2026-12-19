@@ -887,3 +887,54 @@ test("session service failure offers retry without flashing public content", asy
   await page.getByRole("button", { name: "Försök igen" }).click();
   await expect(page.getByRole("heading", { name: "Översikt", exact: true })).toBeVisible();
 });
+
+test("presence totals reject anonymous and cross-origin requests", async ({ request, baseURL }) => {
+  const denied = await request.post("/api/presence?count=1", { headers: { Origin: baseURL } });
+  expect(denied.status()).toBe(403);
+  expect(denied.headers()["cache-control"]).toContain("no-store");
+  expect(await denied.text()).toBe("");
+  const foreign = await request.post("/api/presence", { headers: { Origin: "https://example.org" } });
+  expect(foreign.status()).toBe(403);
+});
+
+test("guests and other admins send heartbeats without requesting or displaying counts", async ({ page }) => {
+  for (const user of [null, { ...testUser, isAdmin: true }]) {
+    await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: !!user, user } }));
+    await page.route("**/api/presence**", (route) => route.fulfill({ json: { count: 72 } }));
+    const heartbeat = page.waitForRequest("**/api/presence**");
+    await page.goto("/");
+    expect(new URL((await heartbeat).url()).search).toBe("");
+    if (user) await expect(page.getByRole("button", { name: "EvoTracker", exact: true })).toBeVisible();
+    await expect(page.getByRole("status", { name: "72 online" })).toHaveCount(0);
+  }
+});
+
+test("owner sees the count next to the logo and it refreshes every 30 seconds", async ({ page }) => {
+  await page.clock.install();
+  const user = { ...testUser, isAdmin: true, canViewPresence: true };
+  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: true, user } }));
+  let calls = 0;
+  await page.route("**/api/presence?count=1", (route) => {
+    calls++;
+    return calls === 3 ? route.fulfill({ status: 503 }) : route.fulfill({ json: { count: 100 + calls } });
+  });
+  await page.goto("/");
+  const logo = page.getByRole("button", { name: "EvoTracker", exact: true });
+  const indicator = page.getByRole("status", { name: /online/ });
+  await expect(indicator).toHaveAccessibleName("101 online");
+  for (const width of [page.viewportSize().width, 320, 375, 1152]) {
+    await page.setViewportSize({ width, height: 800 });
+    const brand = await logo.boundingBox();
+    const online = await indicator.boundingBox();
+    const menu = await page.getByRole("button", { name: "Kontomeny" }).boundingBox();
+    expect(online.x).toBeGreaterThanOrEqual(brand.x + brand.width);
+    expect(Math.abs(menu.y + menu.height / 2 - online.y - online.height / 2)).toBeLessThan(3);
+    expect(menu.x + menu.width).toBeLessThanOrEqual(width);
+  }
+  await page.clock.fastForward(30000);
+  await expect(indicator).toHaveAccessibleName("102 online");
+  await page.clock.fastForward(30000);
+  await expect(indicator).toHaveCount(0);
+  await page.clock.fastForward(30000);
+  await expect(indicator).toHaveAccessibleName("104 online");
+});
