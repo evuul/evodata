@@ -109,22 +109,24 @@ test("latest Evolution buyback week updates the cumulative program total", () =>
   assert.equal(programRows.reduce((sum, row) => sum + row.Antal_aktier, 0), 8760702);
 });
 
-test("includes the verified 7–11 December 2026 buyback report", () => {
+test("reconciles daily trades and both program totals with the 14–18 December 2026 report", () => {
   const current = readJson(new URL("../app/data/buybackData.json", import.meta.url));
-  const latestWeek = current.filter((row) => row.Datum >= "2026-12-07" && row.Datum <= "2026-12-11");
-  const programRows = current.filter((row) => row.Datum >= "2026-05-19" && row.Datum <= "2026-12-11");
+  const throughFriday = current.filter((row) => row.Datum <= "2026-12-18");
+  const latestWeek = throughFriday.filter((row) => row.Datum >= "2026-12-14");
+  const sharesSince = (start) => throughFriday
+    .filter((row) => row.Datum >= start)
+    .reduce((sum, row) => sum + row.Antal_aktier, 0);
 
-  assert.deepEqual(latestWeek.map((row) => row.Datum), [
-    "2026-12-07",
-    "2026-12-08",
-    "2026-12-09",
-    "2026-12-10",
-    "2026-12-11",
+  assert.deepEqual(latestWeek.map((row) => [row.Datum, row.Antal_aktier, row.Snittkurs, row.Transaktionsvärde]), [
+    ["2026-12-14", 72_000, 884.5908, 63_690_537.60],
+    ["2026-12-15", 89_982, 885.4166, 79_671_556.50],
+    ["2026-12-16", 71_442, 893.9798, 63_867_704.87],
+    ["2026-12-17", 70_000, 894.1937, 62_593_559.00],
+    ["2026-12-18", 73_000, 899.9543, 65_696_663.90],
   ]);
-  assert.equal(latestWeek.reduce((sum, row) => sum + row.Antal_aktier, 0), 258_666);
-  assert.equal(
-    Math.round(latestWeek.reduce((sum, row) => sum + row.Transaktionsvärde, 0) * 100) / 100,
-    230_370_205.87,
-  );
-  assert.equal(programRows.reduce((sum, row) => sum + row.Antal_aktier, 0), 21_225_224);
+  const totalOre = latestWeek.reduce((sum, row) => sum + Math.round(row.Transaktionsvärde * 100), 0);
+  assert.equal(totalOre, 33_552_002_187);
+  assert.equal(sharesSince("2026-12-14"), 376_424);
+  assert.equal(sharesSince("2026-11-08"), 2_189_451);
+  assert.equal(sharesSince("2026-05-19"), 21_601_648);
 });
