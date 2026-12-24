@@ -28,3 +28,17 @@ export function mobileAccentFrameSx(accentColor) {
     },
   };
 }
+
+export const overviewCardSx = (frameColor) => ({
+  ...mobileAccentFrameSx(frameColor),
+  background: "var(--inset, #252d39)",
+  borderRadius: "16px",
+  boxSizing: "border-box",
+  p: { xs: 2, md: 2.5 },
+  width: { xs: "100%", sm: 320 },
+  mx: "auto",
+  minHeight: 180,
+  display: "flex",
+  flexDirection: "column",
+  gap: 1,
+});

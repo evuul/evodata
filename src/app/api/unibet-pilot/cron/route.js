@@ -1,4 +1,4 @@
-// Collects Unibet recovery values and persists history only for primary-feed games marked stuck.
+// Collects lobby observations, updates the Extended record and recovers missing primary readings.
 
 import { requireCronAuth, resolveCronSecret } from "@/lib/cronAuth";
 import { collectUnibetPilotSample } from "@/lib/unibetPilotCollector";
@@ -12,6 +12,7 @@ import {
 } from "@/lib/csStore";
 import { PRIMARY_TRACKED_GAMES, UNIBET_TRACKED_GAMES } from "@/config/games";
 import { buildLiveLobbyItems, fetchLiveLobbyCounts } from "@/lib/csLobbySource";
+import { resolveExtendedLobbyAth } from "@/lib/extendedLobbyAth";
 import { mergeExtendedLobbyPrimaryFallback } from "@/lib/extendedLobby";
 import {
   buildRecoveredLatestPlayersSnapshot,
@@ -54,17 +55,16 @@ async function addPrimaryLobbyFallback(sample) {
     });
     const merged = mergeExtendedLobbyPrimaryFallback(sample, primaryItems);
     const readings = selectRegularLobbyReadings(primaryItems, sample, { now: Date.parse(sample.collectedAt) });
-    if (merged.games.length === sample.games.length) return { ...sample, regularLobbyReadings: readings };
-
-    return {
+    // Keep native values for recovery history when only counts changed. ATH uses the full live merge.
+    const history = merged.games.length === sample.games.length ? sample : {
       ...merged,
-      regularLobbyReadings: readings,
       gameCount: merged.games.length,
       totalPlayers: merged.games.reduce((total, game) => total + Number(game.players || 0), 0),
     };
+    return { history: { ...history, regularLobbyReadings: readings }, extended: merged };
   } catch {
     // A healthy Unibet sample must still be stored when the independent primary source is unavailable.
-    return { ...sample, regularLobbyReadings };
+    return { history: { ...sample, regularLobbyReadings }, extended: sample };
   }
 }
 
@@ -158,15 +158,16 @@ export async function POST(request) {
 
   const startedAt = Date.now();
   try {
-    let sample = await collectUnibetPilotSample();
+    const nativeSample = await collectUnibetPilotSample();
     let hourlyCandidates;
     try {
       // Capture native source readings before primary fallback can assign them a new collection time.
-      hourlyCandidates = await saveHourlyGameObservations(selectHourlyUnibetCandidates(sample), { source: "unibet" });
+      hourlyCandidates = await saveHourlyGameObservations(selectHourlyUnibetCandidates(nativeSample), { source: "unibet" });
     } catch {
       hourlyCandidates = { savedGames: 0, reason: "storage-unavailable" };
     }
-    sample = await addPrimaryLobbyFallback(sample);
+    const { history: sample, extended } = await addPrimaryLobbyFallback(nativeSample);
+    const extendedAth = await resolveExtendedLobbyAth(extended, { collecting: true }).catch(() => null);
     let hourlyPrimaryCandidates;
     let hourlyBase;
     try {
@@ -199,6 +200,7 @@ export async function POST(request) {
         durationMs: sample.durationMs,
         gameCount: sample.gameCount,
         totalPlayers: sample.totalPlayers,
+        extendedAth,
         recovered: persisted,
         tracked,
         materialized,

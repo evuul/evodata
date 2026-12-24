@@ -536,19 +536,28 @@ test("every account section retains the dashboard palette and fits the viewport"
 for (const role of ["isAdmin", "isFounder", "isSubscriber"]) {
   test("Extended lobby and Game Night are available for " + role, async ({ page }) => {
     await mockApis(page, { signedIn: true });
-    await page.clock.setFixedTime(new Date("2026-12-17T10:00:00Z"));
+    await page.clock.setFixedTime(new Date("2026-12-24T10:00:00Z"));
     const user = { ...testUser, [role]: true };
     await page.route("**/api/auth/session", (route) => route.fulfill({ json: { authenticated: true, user } }));
     await page.route("**/api/user/profile", (route) => route.fulfill({ json: { ...user, ok: true } }));
     await page.route("**/api/extended-lobby", (route) =>
       route.fulfill({
-        json: { ok: true, games: [{ id: "game-night", name: "Game Night", category: "gameshows", players: 123 }] },
+        json: {
+          ok: true,
+          games: [{ id: "game-night", name: "Game Night", category: "gameshows", players: 123 }],
+          summary: { players: 123, games: 1 },
+          ath: { value: 159917, date: "2026-12-22", at: "2026-12-22T16:50:29.446Z" },
+        },
       }),
     );
     for (const url of ["/?panel=extended", "/mina-sidor?vy=extended"]) {
       await page.goto(url);
       await expect(page.getByText("New", { exact: true }).first()).toBeVisible();
       await expect(page.getByText(/Game Night/).first()).toBeVisible();
+      await expect(page.getByText("Lobbyns ATH", { exact: true })).toBeVisible();
+      await expect(page.getByText("159 917", { exact: true })).toBeVisible();
+      await expect(page.getByText("Uppnåddes 2026-12-22", { exact: true })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
     }
   });
 }

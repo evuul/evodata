@@ -1,6 +1,7 @@
 // Serves Extended lobby data only to Premium, Founder, and administrator accounts.
 
 import { resolveRequestUser } from "@/lib/authSession";
+import { resolveExtendedLobbyAth } from "@/lib/extendedLobbyAth";
 import { hasExtendedDataAccess } from "@/lib/founderAccess";
 import { PRIMARY_TRACKED_GAMES } from "@/config/games";
 import { buildLiveLobbyItems, fetchLiveLobbyCounts } from "@/lib/csLobbySource";
@@ -61,9 +62,13 @@ export async function GET(request) {
     return json({ ok: false, error: "Extended lobby data is temporarily unavailable" }, 503);
   }
 
+  const merged = mergeExtendedLobbyPrimaryFallback(resolvedSample.sample, primaryFallbackItems);
+  const payload = buildExtendedLobbyPayload(merged);
+  const ath = await resolveExtendedLobbyAth(merged, { payload, stale: resolvedSample.stale }).catch(() => null);
   return json({
     ok: true,
-    ...buildExtendedLobbyPayload(mergeExtendedLobbyPrimaryFallback(resolvedSample.sample, primaryFallbackItems)),
+    ...payload,
+    ath,
     stale: resolvedSample.stale,
     staleAgeMs: resolvedSample.staleAgeMs,
   });

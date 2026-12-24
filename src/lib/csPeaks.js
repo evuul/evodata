@@ -1,6 +1,7 @@
 // Maintains daily and all-time lobby highs with atomic maximum writes.
 
 import { normalizePlayers, normalizeYmd, stockholmYMDFromTs } from "./csMeasurements.js";
+import { STORE_MAX_PEAK_SCRIPT } from "./lobbyPeakScript.js";
 import { getKv, DEBUG } from "./csConnection.js";
 
 const DEFAULT_LOBBY_ATH = (() => {
@@ -21,23 +22,6 @@ let globalAthCache = null;
 
 const DAILY_PEAK_PREFIX = "cs:lobby:today-peak:";
 const dailyPeakMem = new Map(); // key (ymd) -> entry
-
-// Redis keeps the maximum inside one command so concurrent serverless requests cannot regress a peak.
-const STORE_MAX_PEAK_SCRIPT = `
-local candidate = cjson.decode(ARGV[1])
-local existing = redis.call("GET", KEYS[1])
-
-if existing then
-  local ok, current = pcall(cjson.decode, existing)
-  if ok and current and tonumber(current.value) and tonumber(current.value) >= tonumber(candidate.value) then
-    return existing
-  end
-end
-
-local serialized = cjson.encode(candidate)
-redis.call("SET", KEYS[1], serialized)
-return serialized
-`;
 
 function normalizeAthEntry(entry) {
   if (!entry || typeof entry !== "object") return null;

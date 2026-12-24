@@ -28,7 +28,9 @@ import { useAuth } from "@/context/AuthContext";
 import { useLocale, useTranslate } from "@/context/LocaleContext";
 import { fetchAuthJson } from "@/lib/clientApi";
 import { buildDataStatus } from "@/lib/dataStatus";
+import { formatDateTime, getStockholmTodayYmd } from "@/lib/livePlayersControlPanel";
 import DataStatusLine from "./DataStatusLine";
+import LobbyAthCard from "./LobbyAthCard";
 
 const formatNumber = (value, locale) => Number(value || 0).toLocaleString(locale === "en" ? "en-US" : "sv-SE");
 
@@ -169,6 +171,9 @@ export default function ExtendedLobbyPanel({ embedded = false }) {
   }, [category, locale, query, state.data]);
 
   const summary = state.data?.summary;
+  const ath = state.data?.ath;
+  const isToday = ath?.date === getStockholmTodayYmd();
+  const record = ath && { value: ath.value, isToday, dateLabel: isToday ? formatDateTime(ath.at) : ath.date };
   const categoryFilters = ["all", "gameshows", "roulette", "baccarat"];
 
   if (!hasAccess) return <LockedExtendedLobby translate={translate} />;
@@ -215,7 +220,7 @@ export default function ExtendedLobbyPanel({ embedded = false }) {
         ) : null}
 
         {summary ? (
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25}>
+          <Box sx={{ display: "grid", gap: 1.25, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}>
             <SummaryCard
               icon={<GroupsRounded sx={{ color: "#38bdf8", fontSize: 20 }} />}
               label={state.data?.stale ? translate("Senast sparade spelare", "Last saved players") : translate("Live players", "Live players")}
@@ -234,7 +239,8 @@ export default function ExtendedLobbyPanel({ embedded = false }) {
                 : translate("Titlar med aktuell live-data", "Titles with current live data")}
               accent={{ border: "rgba(167,139,250,0.26)", color: "#a78bfa" }}
             />
-          </Stack>
+            <LobbyAthCard record={record} formatValue={value => formatNumber(value, locale)} translate={translate} />
+          </Box>
         ) : null}
 
         <Stack spacing={1.2} sx={{ p: { xs: 1.4, sm: 1.6 }, borderRadius: "14px", border: "1px solid rgba(148,163,184,0.14)", bgcolor: "var(--inset, #252d39)" }}>

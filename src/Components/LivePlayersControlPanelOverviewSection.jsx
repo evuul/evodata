@@ -2,23 +2,9 @@
 
 // Presents the primary live lobby overview cards.
 
-import React from "react";
 import { Box, CircularProgress, Stack, Typography } from "@mui/material";
-import { mobileAccentFrameSx } from "@/lib/liveDashboardPresentation";
-
-const overviewCardSx = (frameColor) => ({
-  ...mobileAccentFrameSx(frameColor),
-  background: "var(--inset, #252d39)",
-  borderRadius: "16px",
-  boxSizing: "border-box",
-  p: { xs: 2, md: 2.5 },
-  width: { xs: "100%", sm: 320 },
-  mx: "auto",
-  minHeight: 180,
-  display: "flex",
-  flexDirection: "column",
-  gap: 1,
-});
+import { overviewCardSx } from "@/lib/liveDashboardPresentation";
+import LobbyAthCard from "./LobbyAthCard";
 
 export default function LivePlayersControlPanelOverviewSection({
   translate,
@@ -185,46 +171,12 @@ export default function LivePlayersControlPanelOverviewSection({
           )}
 
           <Box sx={{ width: { xs: "100%", sm: 320 }, display: "flex", justifyContent: "center" }}>
-            <Box
-              sx={overviewCardSx("rgba(96,165,250,0.42)")}
-            >
-              <Typography
-                variant="overline"
-                sx={{ color: "rgba(191,219,254,0.95)", letterSpacing: 1.2, fontWeight: 600, textAlign: "center" }}
-              >
-                {translate("Lobbyns ATH", "Lobby ATH")}
-              </Typography>
-              {lobbyAthLoading ? (
-                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1 }}>
-                  <CircularProgress size={18} sx={{ color: "#93c5fd" }} />
-                  <Typography variant="body2" sx={{ color: "rgba(191,219,254,0.85)" }}>
-                    {translate("Hämtar historik…", "Fetching history…")}
-                  </Typography>
-                </Box>
-              ) : lobbyAthDisplay ? (
-                <>
-                  <Stack direction="row" spacing={0.9} justifyContent="center" alignItems="center">
-                    <Box sx={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#93c5fd" }} />
-                    <Typography variant="h4" sx={{ fontWeight: 700 }}>
-                      {numberFormatter.format(lobbyAthDisplay.value)}
-                    </Typography>
-                  </Stack>
-                  <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
-                    {lobbyAthDisplay.isToday
-                      ? lobbyAthDisplay.dateLabel
-                        ? translate(`Ny topp idag (${lobbyAthDisplay.dateLabel})`, `New high today (${lobbyAthDisplay.dateLabel})`)
-                        : translate("Ny topp idag", "New high today")
-                      : lobbyAthDisplay.dateLabel
-                      ? translate(`Uppnåddes ${lobbyAthDisplay.dateLabel}`, `Reached ${lobbyAthDisplay.dateLabel}`)
-                      : translate("Datum okänt", "Date unknown")}
-                  </Typography>
-                </>
-              ) : (
-                <Typography variant="body2" sx={{ color: "var(--sub, #cbd5e1)", textAlign: "center" }}>
-                  {translate("Ingen ATH-data kunde beräknas.", "No ATH data could be calculated.")}
-                </Typography>
-              )}
-            </Box>
+            <LobbyAthCard
+              record={lobbyAthDisplay}
+              loading={lobbyAthLoading}
+              formatValue={numberFormatter.format}
+              translate={translate}
+            />
           </Box>
 
           <Box sx={{ width: { xs: "100%", sm: 320 }, display: "flex", justifyContent: "center" }}>

@@ -38,7 +38,7 @@ export function mergeExtendedLobbyPrimaryFallback(
     const pilotId = getUnibetPilotGameId(id);
     const name = String(item?.name || "").replace(/\s+/g, " ").trim();
     const players = Number(item?.players);
-    const existingIndex = games.findIndex((game) => String(game?.id || "").trim() === pilotId);
+    const existingIndex = games.findIndex((game) => getUnibetPilotGameId(String(game?.id || "").trim()) === pilotId);
     if (
       !id ||
       !name ||
